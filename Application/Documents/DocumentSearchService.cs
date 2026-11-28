@@ -63,23 +63,37 @@ public sealed class DocumentSearchService
             .ThenBy(item => item.Chunk.FileName, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        // En resúmenes globales, representar primero cada archivo para evitar
-        // que varios fragmentos de un único documento excluyan a los demás.
         bool summarizeCollection = IsCollectionSummaryQuestion(question);
         int resultLimit = summarizeCollection
             ? Math.Max(maxResults, documents.Count(document => document.Status == "Listo"))
             : maxResults;
 
-        var scored = summarizeCollection
-            ? ranked.GroupBy(item => item.Chunk.DocumentId, StringComparer.OrdinalIgnoreCase)
-                .Select(group => group.First())
-                .Concat(ranked.Where(item => !ranked
-                    .GroupBy(candidate => candidate.Chunk.DocumentId, StringComparer.OrdinalIgnoreCase)
-                    .Any(group => group.First().Chunk == item.Chunk)))
-                .Take(resultLimit)
-                .ToList()
-            : ranked.Take(resultLimit).ToList();
+        var scored = ranked.Take(resultLimit).ToList();
 
+        if (summarizeCollection)
+        {
+            var bestPerDocument = ranked
+                .GroupBy(item => item.Chunk.DocumentId, StringComparer.OrdinalIgnoreCase)
+                .Select(group => group.First())
+                .ToList();
+            var representedIds = bestPerDocument
+                .Select(item => item.Chunk.DocumentId)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var firstChunkFromMissingDocuments = allChunks
+                .Where(chunk => !representedIds.Contains(chunk.DocumentId))
+                .GroupBy(chunk => chunk.DocumentId, StringComparer.OrdinalIgnoreCase)
+                .Select(group => new
+                {
+                    Chunk = group.OrderBy(chunk => chunk.Index).First(),
+                    Score = 0d
+                });
+
+            scored = bestPerDocument
+                .Concat(firstChunkFromMissingDocuments)
+                .Take(resultLimit)
+                .ToList();
+        }
         // Para solicitudes generales como resumir o explicar el documento,
         // devolver el inicio del material en lugar de un contexto vacío.
         if (scored.Count == 0)
