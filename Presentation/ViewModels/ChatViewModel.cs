@@ -294,6 +294,14 @@ namespace ChatSimproAI.ViewModels
 
         public async Task InitializeAsync()
         {
+            // Mostrar un mensaje de bienvenida al abrir una conversación nueva.
+            if (Messages.Count == 0)
+            {
+                _context.AddMessage(
+                    "assistant",
+                    "¡Hola! Soy ChatSimproAI. ¿Qué necesitas hacer hoy?\n\nPuedes hacerme preguntas, consultar tus bases de datos con /db o analizar documentos que cargues en el chat.");
+            }
+
             ConnectionState = "Connecting";
             Status = "Conectando con LM Studio...";
 
