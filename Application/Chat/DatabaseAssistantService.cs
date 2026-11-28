@@ -62,24 +62,30 @@ public sealed class DatabaseAssistantService
         if (sources.Count == 0)
             return "No hay ninguna fuente de datos habilitada para consultar. Configura una conexión de solo lectura para realizar esta consulta." ;
 
-        var available = new List<(DataSourceConfig Config, DatabaseSchema Schema)>();
-        var connectionErrors = new List<string>();
-
-        foreach (var source in sources)
+        // Descubrir fuentes en paralelo: cada catálogo mantiene su propio bloqueo por conexión.
+        var schemaResults = await Task.WhenAll(sources.Select(async source =>
         {
             cancellationToken.ThrowIfCancellationRequested();
-
             try
             {
-                var schema = await _schemaCatalog.GetSchemaAsync(source, cancellationToken);
-                available.Add((source, schema));
+                DatabaseSchema schema = await _schemaCatalog.GetSchemaAsync(source, cancellationToken);
+                return (Config: source, Schema: (DatabaseSchema?)schema, Error: string.Empty);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                // No exponer nombres de conexiones, rutas ni detalles internos al usuario.
-                connectionErrors.Add(ex.GetBaseException().GetType().Name);
+                return (Config: source, Schema: (DatabaseSchema?)null,
+                    Error: ex.GetBaseException().GetType().Name);
             }
-        }
+        }));
+
+        var available = schemaResults
+            .Where(item => item.Schema is not null)
+            .Select(item => (item.Config, Schema: item.Schema!))
+            .ToList();
+        var connectionErrors = schemaResults
+            .Where(item => !string.IsNullOrEmpty(item.Error))
+            .Select(item => item.Error)
+            .ToList();
 
         if (available.Count == 0)
         {
@@ -321,16 +327,7 @@ public sealed class DatabaseAssistantService
 
         // Los metadatos técnicos se mantienen dentro del proceso de consulta.
         // El modelo recibe los valores necesarios, pero tiene prohibido exponer nombres internos.
-        string resultJson = JsonSerializer.Serialize(new
-        {
-            returnedRows = result.ReturnedRows,
-            truncated = result.Truncated,
-            fields = result.Columns,
-            records = result.Rows
-        });
-
-        if (resultJson.Length > 24000)
-            resultJson = resultJson[..24000] + "\n[RESULTADOS RECORTADOS POR LÍMITE DE CONTEXTO]";
+        string resultJson = SerializeResultContext(result);
 
         // Las Skills se seleccionan después de recuperar los datos.
         // Sus instrucciones pertenecen al análisis de resultados, nunca a la generación SQL.
@@ -408,6 +405,70 @@ public sealed class DatabaseAssistantService
             $"[ChatSimproAI Análisis DB] Skills={activeSkills.Count}; Instrucciones={skillInstructions.Length} caracteres; Datos={resultJson.Length} caracteres.");
 
         return await _ai.SendAsync(responseMessages, cancellationToken);
+    }
+
+    private static string SerializeResultContext(DatabaseQueryResult result)
+    {
+        const int maxCharacters = 24000;
+        int rowCount = result.Rows.Count;
+        int columnCount = Math.Min(result.Columns.Count, 100);
+        int maxCellCharacters = 2000;
+
+        while (true)
+        {
+            var fields = result.Columns
+                .Take(columnCount)
+                .Select(name => name.Length > 120 ? name[..120] : name)
+                .ToList();
+
+            var records = result.Rows
+                .Take(rowCount)
+                .Select(row => row.Take(columnCount)
+                    .Select(value => value is null
+                        ? null
+                        : value.Length > maxCellCharacters
+                            ? value[..maxCellCharacters] + "…"
+                            : value)
+                    .ToList())
+                .ToList();
+
+            bool contextTruncated = result.Truncated ||
+                                    rowCount < result.Rows.Count ||
+                                    columnCount < result.Columns.Count ||
+                                    maxCellCharacters < 2000;
+
+            string json = JsonSerializer.Serialize(new
+            {
+                returnedRows = records.Count,
+                truncated = contextTruncated,
+                fields,
+                records
+            });
+
+            if (json.Length <= maxCharacters)
+                return json;
+
+            if (rowCount > 1)
+            {
+                rowCount = Math.Max(1, rowCount / 2);
+                continue;
+            }
+
+            if (maxCellCharacters > 128)
+            {
+                maxCellCharacters /= 2;
+                continue;
+            }
+
+            // Mantener un JSON válido incluso ante resultados excepcionalmente anchos.
+            return JsonSerializer.Serialize(new
+            {
+                returnedRows = 0,
+                truncated = true,
+                fields = fields.Take(20),
+                records = Array.Empty<object>()
+            });
+        }
     }
 
     private static bool IsSqlConsultantSkill(Skill skill) =>
