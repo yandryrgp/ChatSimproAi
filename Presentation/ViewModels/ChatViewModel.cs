@@ -244,6 +244,17 @@ namespace ChatSimproAI.ViewModels
 
             _context.AddMessage("user", question);
 
+            // Presentación limpia en la burbuja: el contenido original conserva
+            // /skill y /docs para el procesamiento, historial y recuperación.
+            var displaySelection = ResolveExplicitSelection(question);
+            var userMessage = Messages.LastOrDefault(message => message.IsUser);
+            if (userMessage != null)
+            {
+                userMessage.DisplayContent = displaySelection.Document != null
+                    ? $"({displaySelection.Document.FileName}) {displaySelection.Question}"
+                    : displaySelection.Question;
+            }
+
             RegenerateCommand.NotifyCanExecuteChanged();
 
             await GenerateResponseAsync();
