@@ -30,7 +30,7 @@ public sealed class DatabaseManager
     public async Task<List<(string Table, string Column, string Value)>> DiscoverTextValuesAsync(
         DataSourceConfig config,
         DatabaseSchema schema,
-        int maxColumns = 40,
+        int maxColumns = 80,
         int maxValuesPerColumn = 50,
         CancellationToken cancellationToken = default)
     {
@@ -67,10 +67,14 @@ public sealed class DatabaseManager
 
             await using var command = connection.CreateCommand();
             command.CommandText = $"""
-                SELECT DISTINCT CAST({columnName} AS TEXT)
-                FROM {tableName}
-                WHERE typeof({columnName}) = 'text'
-                  AND TRIM(CAST({columnName} AS TEXT)) <> ''
+                SELECT DISTINCT value
+                FROM (
+                    SELECT CAST({columnName} AS TEXT) AS value
+                    FROM {tableName}
+                    WHERE typeof({columnName}) = 'text'
+                      AND TRIM(CAST({columnName} AS TEXT)) <> ''
+                    LIMIT 1500
+                )
                 LIMIT {maxValuesPerColumn};
                 """;
             command.CommandTimeout = 8;
