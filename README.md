@@ -41,7 +41,7 @@ Ejemplo de `appsettings.Local.json`:
 ```
 
 - `AI.BaseUrl`: URL base compatible con la API OpenAI, incluido el segmento `/v1`.
-- `AI.Model`: identificador exacto del modelo expuesto por el servidor.
+- `AI.Model`: identificador exacto del modelo; si se deja vacío, se selecciona el primer modelo cargado en LM Studio.
 - `AI.Temperature`: temperatura entre 0 y 2.
 - `DataSources`: fuentes configurables. El conector implementado actualmente es SQLite.
 
