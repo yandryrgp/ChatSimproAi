@@ -33,8 +33,10 @@ public static class ReadOnlySqlPolicy
             query = query[..semicolon].TrimEnd();
         }
 
-        if (!SelectStatement.IsMatch(query))
-            throw new InvalidOperationException("Solo se permiten consultas SELECT.");
+        if (!SelectStatement.IsMatch(query) ||
+            (query.StartsWith("WITH", StringComparison.OrdinalIgnoreCase) &&
+             !Regex.IsMatch(query, @"\\bSELECT\\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)))
+            throw new InvalidOperationException("Solo se permiten consultas de lectura SELECT o CTE que terminen en SELECT.");
 
         if (ForbiddenTokens.IsMatch(query))
             throw new InvalidOperationException("La consulta contiene una operación SQL no permitida.");
