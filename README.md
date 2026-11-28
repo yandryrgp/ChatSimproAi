@@ -58,7 +58,8 @@ No guardar contraseñas ni cadenas de conexión sensibles en el repositorio. Man
 ## Estado funcional
 
 - Chat mediante API compatible con OpenAI/LM Studio.
-- Lectura de documentos PDF, DOCX y TXT.
+- Lectura de documentos PDF, DOCX y TXT, con extracción de tablas DOCX y separación de páginas PDF.
+- Fragmentación de documentos y recuperación léxica de fragmentos relevantes para cada pregunta (primera etapa de RAG; todavía sin embeddings vectoriales ni persistencia del índice).
 - Importación y activación de Skills.
 - Descubrimiento de esquema SQLite.
 - La selección de documentos está desacoplada del ViewModel mediante `IDocumentPicker`.
