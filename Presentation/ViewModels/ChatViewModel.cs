@@ -443,12 +443,17 @@ namespace ChatSimproAI.ViewModels
                     }
 
                     processed++;
+                    int readySoFar = files.Count(path => AttachedDocuments.Any(d =>
+                        string.Equals(d.FilePath, path, StringComparison.OrdinalIgnoreCase) &&
+                        d.Status == "Listo"));
                     FolderStatus = $"Indexando {processed}/{files.Count} archivos · " +
-                        $"{AttachedDocuments.Count(d => d.IsFolderDocument && d.Status == "Listo")} disponibles";
+                        $"{readySoFar} disponibles";
                     OnPropertyChanged(nameof(AttachedDocuments));
                 }
 
-                int ready = AttachedDocuments.Count(d => d.IsFolderDocument && d.Status == "Listo");
+                int ready = files.Count(path => AttachedDocuments.Any(d =>
+                    string.Equals(d.FilePath, path, StringComparison.OrdinalIgnoreCase) &&
+                    d.Status == "Listo"));
                 FolderStatus = $"Carpeta indexada · {ready} de {files.Count} documentos disponibles";
             }
             catch (Exception ex)
