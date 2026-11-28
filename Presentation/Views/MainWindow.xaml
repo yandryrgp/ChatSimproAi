@@ -1270,6 +1270,14 @@
 
                                 <!--  CAMPO DE TEXTO  -->
                                 <Grid Grid.Column="2">
+                                    <TextBlock
+                                        x:Name="MessageInputHighlight"
+                                        Margin="13,12,9,0"
+                                        IsHitTestVisible="False"
+                                        TextWrapping="Wrap"
+                                        VerticalAlignment="Center"
+                                        FontFamily="Segoe UI"
+                                        FontSize="14" />
                                     <TextBox
                                         x:Name="MessageInput"
                                         MinHeight="46"
@@ -1280,6 +1288,8 @@
                                         AcceptsReturn="True"
                                         Background="#FFFFFF"
                                         PreviewKeyDown="MessageInput_PreviewKeyDown"
+                                        TextChanged="MessageInput_TextChanged"
+                                        Foreground="Transparent"
                                         Style="{StaticResource ChatTextBoxStyle}"
                                         Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
                                         TextWrapping="Wrap"
