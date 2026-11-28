@@ -1270,14 +1270,6 @@
 
                                 <!--  CAMPO DE TEXTO  -->
                                 <Grid Grid.Column="2">
-                                    <TextBlock
-                                        x:Name="MessageInputHighlight"
-                                        Margin="13,12,9,0"
-                                        IsHitTestVisible="False"
-                                        TextWrapping="Wrap"
-                                        VerticalAlignment="Center"
-                                        FontFamily="Segoe UI"
-                                        FontSize="14" />
                                     <TextBox
                                         x:Name="MessageInput"
                                         MinHeight="46"
@@ -1286,7 +1278,7 @@
                                         Padding="12,11"
                                         VerticalContentAlignment="Center"
                                         AcceptsReturn="True"
-                                        Background="#FFFFFF"
+                                        Background="Transparent"
                                         PreviewKeyDown="MessageInput_PreviewKeyDown"
                                         TextChanged="MessageInput_TextChanged"
                                         Foreground="Transparent"
@@ -1294,6 +1286,15 @@
                                         Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
                                         TextWrapping="Wrap"
                                         VerticalScrollBarVisibility="Auto" />
+                                    <TextBlock
+                                        x:Name="MessageInputHighlight"
+                                        Panel.ZIndex="1"
+                                        Margin="12,11,20,11"
+                                        IsHitTestVisible="False"
+                                        TextWrapping="Wrap"
+                                        VerticalAlignment="Center"
+                                        FontFamily="Segoe UI"
+                                        FontSize="14" />
 
                                     <Popup
                                         DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"

@@ -66,15 +66,25 @@ namespace ChatSimproAI.ViewModels
 
             int tokenStart = value.LastIndexOfAny(new[] { ' ', '\t', '\r', '\n' }) + 1;
             string trailingToken = value[tokenStart..];
+
+            // Primero ofrece los comandos disponibles al escribir /, /sk, /do o /db.
             if (trailingToken.StartsWith("/", StringComparison.Ordinal) &&
-                "/db".StartsWith(trailingToken, StringComparison.OrdinalIgnoreCase) &&
-                trailingToken.Length <= 3 &&
                 (tokenStart == 0 || char.IsWhiteSpace(value[tokenStart - 1])))
             {
-                AutocompleteSuggestions.Add("db");
-                AutocompleteTitle = "COMANDOS";
-                IsAutocompleteOpen = true;
-                return;
+                string[] commands = { "skill", "docs", "db" };
+                var commandMatches = commands
+                    .Where(command => command.StartsWith(trailingToken[1..], StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+                foreach (string command in commandMatches)
+                    AutocompleteSuggestions.Add(command);
+
+                if (commandMatches.Count > 0)
+                {
+                    AutocompleteTitle = "COMANDOS";
+                    IsAutocompleteOpen = true;
+                    return;
+                }
             }
 
             int skillStart = value.LastIndexOf("/skill ", StringComparison.OrdinalIgnoreCase);
@@ -123,11 +133,11 @@ namespace ChatSimproAI.ViewModels
             int docsStart = InputText.LastIndexOf("/docs ", StringComparison.OrdinalIgnoreCase);
             string prefix;
             if (skillStart < 0 && docsStart < 0 &&
-                string.Equals(suggestion, "db", StringComparison.OrdinalIgnoreCase))
+                new[] { "skill", "docs", "db" }.Contains(suggestion, StringComparer.OrdinalIgnoreCase))
             {
                 int tokenStart = InputText.LastIndexOfAny(new[] { ' ', '\t', '\r', '\n' }) + 1;
                 prefix = InputText[..tokenStart];
-                InputText = prefix + "/db ";
+                InputText = prefix + "/" + suggestion.ToLowerInvariant() + " ";
                 IsAutocompleteOpen = false;
                 AutocompleteSuggestions.Clear();
                 return;
