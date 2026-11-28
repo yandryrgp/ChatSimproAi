@@ -271,8 +271,15 @@ namespace ChatSimproAI.Models
             if (string.IsNullOrWhiteSpace(line))
                 return false;
 
+            // Las filas con delimitadores dobles pertenecen a tablas Markdown,
+            // no deben clasificarse como código por el operador lógico OR.
+            string trimmed = line.Trim();
+            if (trimmed.StartsWith("||", StringComparison.Ordinal) &&
+                trimmed.EndsWith("||", StringComparison.Ordinal))
+                return false;
+
             return CodePattern.IsMatch(line) ||
-                   SingleLineCodeRegex.IsMatch(line.Trim());
+                   SingleLineCodeRegex.IsMatch(trimmed);
         }
 
         private static bool IsCodeContinuationLine(string line)

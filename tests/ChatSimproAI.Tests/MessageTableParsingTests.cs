@@ -29,7 +29,7 @@ public class MessageTableParsingTests
             || ADMIN || Administra ||
             """ };
 
-        var table = Assert.Single(message.RenderedParts.Where(p => p.IsTable));
+        var table = Assert.Single(message.RenderedParts, p => p.IsTable);
         Assert.Equal(2, table.Headers.Count);
         Assert.Equal(2, table.Rows[0].Count);
         Assert.All(table.Headers, header => Assert.False(string.IsNullOrWhiteSpace(header)));
@@ -44,7 +44,7 @@ public class MessageTableParsingTests
             | Expresión | A \| B |
             """ };
 
-        var table = Assert.Single(message.RenderedParts.Where(p => p.IsTable));
+        var table = Assert.Single(message.RenderedParts, p => p.IsTable);
         Assert.Equal("A | B", table.Rows[0][1]);
     }
 
@@ -58,7 +58,7 @@ public class MessageTableParsingTests
             | 3 | 4 | 5 | 6 |
             """ };
 
-        var table = Assert.Single(message.RenderedParts.Where(p => p.IsTable));
+        var table = Assert.Single(message.RenderedParts, p => p.IsTable);
         Assert.Equal(3, table.Rows[0].Count);
         Assert.Equal(string.Empty, table.Rows[0][2]);
         Assert.Equal(3, table.Rows[1].Count);
