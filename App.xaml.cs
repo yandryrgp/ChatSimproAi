@@ -1,4 +1,6 @@
 using ChatSimproAI.Configuration;
+using ChatSimproAI.Presentation.Dialogs;
+using ChatSimproAI.Presentation.Views;
 using ChatSimproAI.Services;
 using ChatSimproAI.ViewModels;
 using SQLitePCL;
@@ -27,13 +29,15 @@ public partial class App : Application
             var documentService = new DocumentService();
             var skillService = new SkillService();
             var skillMatcher = new SkillMatcher();
+            var documentPicker = new WpfDocumentPicker();
 
             var viewModel = new ChatViewModel(
                 aiService,
                 conversationContext,
                 documentService,
                 skillService,
-                skillMatcher);
+                skillMatcher,
+                documentPicker);
 
             var window = new MainWindow(viewModel);
             MainWindow = window;

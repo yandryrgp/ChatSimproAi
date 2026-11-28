@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 
-namespace ChatSimproAI;
+namespace ChatSimproAI.Presentation.Views;
 
 public partial class MainWindow : Window
 {
@@ -39,17 +39,13 @@ public partial class MainWindow : Window
     private void Messages_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.Action is NotifyCollectionChangedAction.Add or NotifyCollectionChangedAction.Reset)
-        {
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => ChatScrollViewer.ScrollToEnd()));
-        }
     }
 
     private void ViewModel_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(ChatViewModel.IsBusy))
-        {
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => ChatScrollViewer.ScrollToEnd()));
-        }
     }
 
     private void MessageInput_PreviewKeyDown(object sender, KeyEventArgs e)

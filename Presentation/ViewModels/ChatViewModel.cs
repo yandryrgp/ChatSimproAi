@@ -1,9 +1,9 @@
 
+using ChatSimproAI.Application.Documents;
 using ChatSimproAI.Models;
 using ChatSimproAI.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Text;
@@ -18,6 +18,7 @@ namespace ChatSimproAI.ViewModels
         private readonly DocumentService _documentService;
         private readonly SkillService _skillService;
         private readonly SkillMatcher _skillMatcher;
+        private readonly IDocumentPicker _documentPicker;
 
         private CancellationTokenSource? _generationCts;
 
@@ -56,13 +57,15 @@ namespace ChatSimproAI.ViewModels
             ConversationContextService context,
             DocumentService documentService,
             SkillService skillService,
-            SkillMatcher skillMatcher)
+            SkillMatcher skillMatcher,
+            IDocumentPicker documentPicker)
         {
             _ai = ai ?? throw new ArgumentNullException(nameof(ai));
             _context = context ?? throw new ArgumentNullException(nameof(context));
             _documentService = documentService ?? throw new ArgumentNullException(nameof(documentService));
             _skillService = skillService ?? throw new ArgumentNullException(nameof(skillService));
             _skillMatcher = skillMatcher ?? throw new ArgumentNullException(nameof(skillMatcher));
+            _documentPicker = documentPicker ?? throw new ArgumentNullException(nameof(documentPicker));
         }
 
         // ==========================================
@@ -475,25 +478,10 @@ namespace ChatSimproAI.ViewModels
         [RelayCommand]
         private async Task AddDocumentAsync()
         {
-            var dialog = new OpenFileDialog
+            foreach (string filePath in _documentPicker.PickDocuments())
             {
-                Title = "Seleccionar documentos",
-                Filter =
-                    "Documentos compatibles (*.pdf;*.docx;*.txt)|*.pdf;*.docx;*.txt",
-                Multiselect = true
-            };
-
-            if (dialog.ShowDialog() != true)
-                return;
-
-            foreach (string filePath in dialog.FileNames)
-            {
-                // Evitar adjuntar dos veces el mismo archivo.
                 if (AttachedDocuments.Any(d =>
-                    string.Equals(
-                        d.FilePath,
-                        filePath,
-                        StringComparison.OrdinalIgnoreCase)))
+                    string.Equals(d.FilePath, filePath, StringComparison.OrdinalIgnoreCase)))
                 {
                     continue;
                 }
@@ -510,9 +498,7 @@ namespace ChatSimproAI.ViewModels
 
                 try
                 {
-                    document.Content =
-                        await _documentService.ExtractTextAsync(filePath);
-
+                    document.Content = await _documentService.ExtractTextAsync(filePath);
                     document.Status = string.IsNullOrWhiteSpace(document.Content)
                         ? "Sin texto extraíble"
                         : "Listo";
