@@ -124,23 +124,13 @@ namespace ChatSimproAI.ViewModels
             string prefix = InputText[..commandStart];
             string suffix = remaining[tokenEnd..];
 
-            if (isSkill)
-            {
-                SelectedSkill = Skills.FirstOrDefault(item =>
-                    item.IsEnabled && string.Equals(item.Name, suggestion, StringComparison.OrdinalIgnoreCase));
-                SelectedDocument = null;
-            }
-            else
-            {
-                SelectedDocument = AttachedDocuments.FirstOrDefault(item =>
-                    string.Equals(item.FileName, suggestion, StringComparison.OrdinalIgnoreCase));
-                SelectedSkill = null;
-            }
+            if (prefix.Length > 0 && !char.IsWhiteSpace(prefix[^1]))
+                prefix += " ";
 
-            if (prefix.Length > 0 && char.IsWhiteSpace(prefix[^1]))
-                suffix = suffix.TrimStart();
-
-            InputText = prefix + suffix;
+            // La directiva permanece en el mensaje para que el parser active
+            // el Skill o el documento al enviar la consulta.
+            string selectedCommand = command + suggestion + " ";
+            InputText = prefix + selectedCommand + suffix.TrimStart();
             IsAutocompleteOpen = false;
             AutocompleteSuggestions.Clear();
         }
@@ -389,47 +379,51 @@ namespace ChatSimproAI.ViewModels
 
         private (string Question, Skill? Skill, DocumentItem? Document) ResolveExplicitSelection(string rawQuestion)
         {
-            if (SelectedSkill != null && SelectedSkill.IsEnabled)
+            string question = rawQuestion;
+            Skill? selectedSkill = null;
+            DocumentItem? selectedDocument = null;
+
+            // Reconocer las directivas en cualquier posición y permitir usar
+            // /skill y /docs simultáneamente en un mismo mensaje.
+            foreach (var skill in Skills.Where(item => item.IsEnabled)
+                         .OrderByDescending(item => item.Name.Length))
             {
-                return (string.IsNullOrWhiteSpace(rawQuestion)
-                    ? "Aplica el skill seleccionado y espera una instrucción concreta si es necesario."
-                    : rawQuestion, SelectedSkill, null);
+                string directive = "/skill " + skill.Name;
+                int index = question.IndexOf(directive, StringComparison.OrdinalIgnoreCase);
+                if (index < 0)
+                    continue;
+
+                int end = index + directive.Length;
+                if (end < question.Length && !char.IsWhiteSpace(question[end]))
+                    continue;
+
+                selectedSkill = skill;
+                question = question.Remove(index, directive.Length);
+                break;
             }
 
-            if (SelectedDocument != null)
+            foreach (var document in AttachedDocuments
+                         .OrderByDescending(item => item.FileName.Length))
             {
-                return (string.IsNullOrWhiteSpace(rawQuestion)
-                    ? "Consulta el documento seleccionado."
-                    : rawQuestion, null, SelectedDocument);
+                string directive = "/docs " + document.FileName;
+                int index = question.IndexOf(directive, StringComparison.OrdinalIgnoreCase);
+                if (index < 0)
+                    continue;
+
+                int end = index + directive.Length;
+                if (end < question.Length && !char.IsWhiteSpace(question[end]))
+                    continue;
+
+                selectedDocument = document;
+                question = question.Remove(index, directive.Length);
+                break;
             }
 
-            foreach (var skill in Skills.Where(item => item.IsEnabled).OrderByDescending(item => item.Name.Length))
-            {
-                string prefix = "/skill " + skill.Name;
-                if (rawQuestion.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
-                    (rawQuestion.Length == prefix.Length || char.IsWhiteSpace(rawQuestion[prefix.Length])))
-                {
-                    string remaining = rawQuestion[prefix.Length..].Trim();
-                    return (string.IsNullOrWhiteSpace(remaining)
-                        ? "Aplica el skill seleccionado y espera una instrucción concreta si es necesario."
-                        : remaining, skill, null);
-                }
-            }
+            question = string.Join(" ", question.Split(
+                new[] { ' ', '\\t', '\\r', '\\n' },
+                StringSplitOptions.RemoveEmptyEntries));
 
-            foreach (var document in AttachedDocuments.OrderByDescending(item => item.FileName.Length))
-            {
-                string prefix = "/docs " + document.FileName;
-                if (rawQuestion.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
-                    (rawQuestion.Length == prefix.Length || char.IsWhiteSpace(rawQuestion[prefix.Length])))
-                {
-                    string remaining = rawQuestion[prefix.Length..].Trim();
-                    return (string.IsNullOrWhiteSpace(remaining)
-                        ? "Consulta el documento seleccionado."
-                        : remaining, null, document);
-                }
-            }
-
-            return (rawQuestion, null, null);
+            return (question, selectedSkill, selectedDocument);
         }
 
         private static IReadOnlyList<(string FileName, string Content)> BuildSelectedDocumentContext(
