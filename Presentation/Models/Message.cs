@@ -101,14 +101,14 @@ namespace ChatSimproAI.Models
         {
             get
             {
-                if (string.IsNullOrWhiteSpace(Content))
+                if (string.IsNullOrWhiteSpace(DisplayContent))
                     return false;
 
                 if (HasCode)
                     return true;
 
                 return Regex.IsMatch(
-                    Content,
+                    DisplayContent,
                     @"(^\s{0,3}#{1,6}\s)|" +
                     @"(```|~~~)|" +
                     @"(\*\*[^\*]+\*\*)|" +
@@ -126,12 +126,12 @@ namespace ChatSimproAI.Models
         {
             get
             {
-                if (!HasCode || CodeFenceRegex.IsMatch(Content))
+                if (!HasCode || CodeFenceRegex.IsMatch(DisplayContent))
                     return DisplayContent;
 
                 string language = DetectLanguage(DisplayContent);
 
-                return $"```{language}\n{Content}\n```";
+                return $"```{language}\n{DisplayContent}\n```";
             }
         }
 
@@ -143,10 +143,10 @@ namespace ChatSimproAI.Models
             {
                 var parts = new List<MessagePart>();
 
-                if (string.IsNullOrWhiteSpace(Content))
+                if (string.IsNullOrWhiteSpace(DisplayContent))
                     return parts;
 
-                string[] lines = Content
+                string[] lines = DisplayContent
                     .Replace("\r\n", "\n")
                     .Split('\n');
 
