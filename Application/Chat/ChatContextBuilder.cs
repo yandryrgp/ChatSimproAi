@@ -6,9 +6,9 @@ namespace ChatSimproAI.Application.Chat;
 
 public sealed class ChatContextBuilder
 {
-    private const int MaxHistoryMessages = 20;
-    private const int MaxHistoryCharacters = 29952;
-    private const int MaxDocumentCharacters = 9000;
+    private const int MaxHistoryMessages = 12;
+    private const int MaxHistoryCharacters = 16000;
+    private const int MaxDocumentCharacters = 6000;
 
     public ChatPromptContext Build(
         IReadOnlyList<(string Role, string Content)> history,
@@ -134,8 +134,16 @@ public sealed class ChatContextBuilder
                 continue;
 
             string content = message.Content;
+
             if (content.Length > remaining)
+            {
+                // Solo se recorta el mensaje más reciente si por sí mismo supera
+                // el presupuesto. Los mensajes anteriores se conservan completos.
+                if (selected.Count > 0)
+                    break;
+
                 content = content[(content.Length - remaining)..];
+            }
 
             selected.Add((message.Role, content));
             remaining -= content.Length;

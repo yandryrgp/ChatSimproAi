@@ -101,7 +101,6 @@ public sealed class DatabaseAssistantService
             sourceId = item.Config.Id,
             sourceName = item.Config.Name,
             provider = item.Schema.Provider,
-            database = item.Schema.DatabaseName,
             tables = item.Schema.Tables.Select(table => new
             {
                 name = table.Name,
@@ -132,7 +131,7 @@ public sealed class DatabaseAssistantService
         string valueContext = JsonSerializer.Serialize(valueMatchesBySource
             .SelectMany(matches => matches)
             .OrderByDescending(match => match.MatchScore)
-            .Take(40)
+            .Take(20)
             .Select(match => new
             {
                 sourceId = match.SourceId,
