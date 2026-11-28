@@ -36,7 +36,8 @@ public sealed class DatabaseAssistantService
         string question,
         bool forceDatabase = false,
         Skill? explicitlySelectedSkill = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        Action<string>? onProgress = null)
     {
         if (forceDatabase && string.IsNullOrWhiteSpace(question))
             return "Después de /db escribe qué información deseas consultar.";
@@ -188,10 +189,10 @@ public sealed class DatabaseAssistantService
         {
             sql = ReadOnlySqlPolicy.Validate(generatedSql);
         }
-        catch (InvalidOperationException ex) when (
-            ex.Message == "Solo se permite una sentencia SQL por consulta.")
+        catch (InvalidOperationException ex)
         {
-            // Recuperación única: pedir al modelo que consolide los resultados
+            onProgress?.Invoke("La consulta presentó un problema. Estoy reformulando y regenerando la respuesta...");
+            // Recuperación única: pedir al modelo que corrija la consulta
             // en una sola sentencia antes de rechazar la solicitud.
             var repairMessages = new List<(string Role, string Content)>
             {
@@ -231,11 +232,57 @@ public sealed class DatabaseAssistantService
         if (selected.Config is null)
             throw new InvalidOperationException("La IA seleccionó una fuente de datos que no está disponible.");
 
-        DatabaseQueryResult result = await _databaseManager.ExecuteReadOnlyQueryAsync(
-            selected.Config,
-            sql,
-            maxRows: 100,
-            cancellationToken);
+        DatabaseQueryResult result;
+
+        try
+        {
+            result = await _databaseManager.ExecuteReadOnlyQueryAsync(
+                selected.Config,
+                sql,
+                maxRows: 100,
+                cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            onProgress?.Invoke("La consulta falló al ejecutarse. Estoy reformulando y regenerando la respuesta...");
+
+            var retryMessages = new List<(string Role, string Content)>
+            {
+                ("system",
+                    "Eres el planificador SQL interno de ChatSimproAI. La consulta anterior produjo un error al ejecutarse. " +
+                    "Analiza el error y genera una consulta corregida que responda al mismo objetivo. " +
+                    "Usa exclusivamente el esquema proporcionado y genera exactamente una sentencia SELECT o WITH ... SELECT. " +
+                    "Si necesitas varios resultados, intégralos en una sola sentencia con CTE, UNION ALL o subconsultas. " +
+                    "No uses operaciones de escritura, PRAGMA ni ATTACH. Puedes incluir comentarios SQL. " +
+                    "Devuelve únicamente JSON válido con sourceId (el mismo GUID) y sql."),
+                ("user",
+                    $"PREGUNTA ORIGINAL:\\n{question}\\n\\nESQUEMA DISPONIBLE:\\n{schemaContext}\\n\\n" +
+                    $"CONSULTA QUE FALLÓ:\\n{generatedSql}\\n\\nERROR DE EJECUCIÓN:\\n{ex.GetBaseException().Message}\\n\\n" +
+                    "Reformula la consulta para corregir el error sin cambiar el objetivo solicitado.")
+            };
+
+            string retryPlan = (await _ai.SendAsync(retryMessages, cancellationToken)).Trim();
+            using JsonDocument retryDocument = JsonDocument.Parse(ExtractJson(retryPlan));
+            JsonElement retryRoot = retryDocument.RootElement;
+
+            if (!retryRoot.TryGetProperty("sourceId", out var retrySourceElement) ||
+                !Guid.TryParse(retrySourceElement.GetString(), out Guid retrySourceId) ||
+                retrySourceId != sourceId ||
+                !retryRoot.TryGetProperty("sql", out var retrySqlElement))
+            {
+                throw new InvalidOperationException(
+                    "No fue posible regenerar una consulta válida para esta solicitud.");
+            }
+
+            generatedSql = retrySqlElement.GetString() ?? string.Empty;
+            sql = ReadOnlySqlPolicy.Validate(generatedSql);
+
+            result = await _databaseManager.ExecuteReadOnlyQueryAsync(
+                selected.Config,
+                sql,
+                maxRows: 100,
+                cancellationToken);
+        }
 
         // Los metadatos técnicos se mantienen dentro del proceso de consulta.
         // El modelo recibe los valores necesarios, pero tiene prohibido exponer nombres internos.
