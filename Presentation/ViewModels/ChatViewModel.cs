@@ -1,3 +1,4 @@
+using System.Diagnostics;
 
 using ChatSimproAI.Application.Chat;
 using ChatSimproAI.Application.Documents;
@@ -160,8 +161,11 @@ namespace ChatSimproAI.ViewModels
             IsBusy = true;
             GenerationState = "Generating";
 
+            string currentStage = "Inicialización de la consulta";
+
             try
             {
+                currentStage = "Consulta de fuentes de datos";
                 Status = "Analizando la solicitud...";
 
                 string question = Messages.LastOrDefault(m => m.IsUser)?.Content ?? string.Empty;
@@ -183,13 +187,16 @@ namespace ChatSimproAI.ViewModels
                     return;
                 }
 
+                currentStage = "Selección de Skills";
                 Status = "Generando respuesta...";
                 var relevantSkills = _skillMatcher.FindRelevantSkills(question, Skills);
 
+                currentStage = "Búsqueda de fragmentos documentales";
                 var documentContextItems = _documentSearch.Search(
                     question,
                     AttachedDocuments.ToList());
 
+                currentStage = "Construcción del contexto";
                 var prompt = _chatContextBuilder.Build(
                     Messages.Select(message => (message.Role, message.Content)).ToList(),
                     relevantSkills,
@@ -199,6 +206,7 @@ namespace ChatSimproAI.ViewModels
                 if (currentUserMessage != null)
                     currentUserMessage.UsedSkills = prompt.UsedSkillNames;
 
+                currentStage = "Generación de respuesta en LM Studio";
                 string answer = await _ai.SendAsync(
                     prompt.Messages,
                     cts.Token);
@@ -224,11 +232,12 @@ namespace ChatSimproAI.ViewModels
             }
             catch (Exception ex)
             {
+                Debug.WriteLine($"ChatSimproAI [{currentStage}]\n{ex}");
                 if (currentVersion == _conversationVersion)
                 {
                     _context.AddMessage(
                         "assistant",
-                        $"Error al generar respuesta:\n{ex.GetBaseException().Message}"
+                        $"Error al generar respuesta ({currentStage}):\n{ex.GetBaseException().GetType().Name}: {ex.GetBaseException().Message}"
                     );
 
                     GenerationState = "Error";
@@ -358,7 +367,8 @@ namespace ChatSimproAI.ViewModels
                 }
                 catch (Exception ex)
                 {
-                    document.Status = "Error: " + ex.GetBaseException().Message;
+                    Debug.WriteLine($"ChatSimproAI [Extracción de documento: {filePath}]\n{ex}");
+                    document.Status = "Error: " + ex.GetBaseException().GetType().Name + " - " + ex.GetBaseException().Message;
                 }
             }
         }
