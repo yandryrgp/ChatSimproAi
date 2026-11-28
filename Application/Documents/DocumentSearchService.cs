@@ -52,7 +52,7 @@ public sealed class DocumentSearchService
             term => allChunks.Count(chunk => Tokenize(chunk.Content).Contains(term, StringComparer.OrdinalIgnoreCase)),
             StringComparer.OrdinalIgnoreCase);
 
-        var scored = allChunks
+        var ranked = allChunks
             .Select(chunk => new
             {
                 Chunk = chunk,
@@ -61,8 +61,24 @@ public sealed class DocumentSearchService
             .Where(item => item.Score > 0)
             .OrderByDescending(item => item.Score)
             .ThenBy(item => item.Chunk.FileName, StringComparer.OrdinalIgnoreCase)
-            .Take(maxResults)
             .ToList();
+
+        // En resúmenes globales, representar primero cada archivo para evitar
+        // que varios fragmentos de un único documento excluyan a los demás.
+        bool summarizeCollection = IsCollectionSummaryQuestion(question);
+        int resultLimit = summarizeCollection
+            ? Math.Max(maxResults, documents.Count(document => document.Status == "Listo"))
+            : maxResults;
+
+        var scored = summarizeCollection
+            ? ranked.GroupBy(item => item.Chunk.DocumentId, StringComparer.OrdinalIgnoreCase)
+                .Select(group => group.First())
+                .Concat(ranked.Where(item => !ranked
+                    .GroupBy(candidate => candidate.Chunk.DocumentId, StringComparer.OrdinalIgnoreCase)
+                    .Any(group => group.First().Chunk == item.Chunk)))
+                .Take(resultLimit)
+                .ToList()
+            : ranked.Take(resultLimit).ToList();
 
         // Para solicitudes generales como resumir o explicar el documento,
         // devolver el inicio del material en lugar de un contexto vacío.
@@ -101,6 +117,17 @@ public sealed class DocumentSearchService
         }
 
         return results;
+    }
+
+    private static bool IsCollectionSummaryQuestion(string question)
+    {
+        string normalized = Normalize(question);
+        return normalized.Contains("resumen", StringComparison.Ordinal) ||
+               normalized.Contains("resume", StringComparison.Ordinal) ||
+               normalized.Contains("sintetiza", StringComparison.Ordinal) ||
+               normalized.Contains("todos los documentos", StringComparison.Ordinal) ||
+               normalized.Contains("documentos cargados", StringComparison.Ordinal) ||
+               normalized.Contains("archivos cargados", StringComparison.Ordinal);
     }
 
     private static double Score(
