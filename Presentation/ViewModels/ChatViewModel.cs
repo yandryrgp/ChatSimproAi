@@ -76,8 +76,8 @@ namespace ChatSimproAI.ViewModels
                     .Where(command => command.StartsWith(trailingToken[1..], StringComparison.OrdinalIgnoreCase))
                     .ToList();
 
-                foreach (string command in commandMatches)
-                    AutocompleteSuggestions.Add(command);
+                foreach (string command1 in commandMatches)
+                    AutocompleteSuggestions.Add(command1);
 
                 if (commandMatches.Count > 0)
                 {
