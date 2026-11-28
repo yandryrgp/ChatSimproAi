@@ -9,7 +9,7 @@ public static class ReadOnlySqlPolicy
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private static readonly Regex SelectStatement = new(
-        @"^SELECT\b",
+        @"^(SELECT|WITH)\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     public static string Validate(string sql)
@@ -35,7 +35,7 @@ public static class ReadOnlySqlPolicy
 
         if (!SelectStatement.IsMatch(query) ||
             (query.StartsWith("WITH", StringComparison.OrdinalIgnoreCase) &&
-             !Regex.IsMatch(query, @"\\bSELECT\\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)))
+             !Regex.IsMatch(query, @"\bSELECT\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)))
             throw new InvalidOperationException("Solo se permiten consultas de lectura SELECT o CTE que terminen en SELECT.");
 
         if (ForbiddenTokens.IsMatch(query))
