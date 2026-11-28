@@ -124,7 +124,7 @@
                 <markdown:MarkdownViewer
                     x:Name="MarkdownPart"
                     Padding="0"
-                    HorizontalAlignment="Left"
+                    HorizontalAlignment="Stretch"
                     Background="Transparent"
                     Markdown="{Binding Content}"
                     Theme="{Binding DataContext.MarkdownTheme, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}" />
@@ -311,9 +311,9 @@
                 <Border
                     x:Name="Bubble"
                     MinWidth="120"
-                    MaxWidth="760"
-                    Padding="18,14"
-                    HorizontalAlignment="Left"
+                    MaxWidth="1400"
+                    Padding="22,16"
+                    HorizontalAlignment="Stretch"
                     Background="#FFFFFF"
                     BorderBrush="#E4EAF2"
                     BorderThickness="1"
@@ -647,8 +647,7 @@
                         Opacity="0.65">
 
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock
-                                Width="28"
+                            <TextBlock                                Width="28"
                                 FontSize="16"
                                 Foreground="#536579"
                                 Text="▤" />
@@ -891,7 +890,7 @@
 
                     <ScrollViewer
                         x:Name="ChatScrollViewer"
-                        Padding="35,22"
+                        Padding="24,20"
                         HorizontalScrollBarVisibility="Disabled"
                         VerticalScrollBarVisibility="Auto">
 
