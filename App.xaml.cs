@@ -38,6 +38,7 @@ public partial class App : System.Windows.Application
                     settings.AI.Temperature));
             services.AddSingleton<ConversationContextService>();
             services.AddSingleton<ChatContextBuilder>();
+            services.AddSingleton<DatabaseAssistantService>();
             services.AddSingleton<DocumentService>();
             services.AddSingleton<SkillService>();
             services.AddSingleton<SkillMatcher>();

@@ -20,6 +20,7 @@ namespace ChatSimproAI.ViewModels
         private readonly SkillMatcher _skillMatcher;
         private readonly IDocumentPicker _documentPicker;
         private readonly ChatContextBuilder _chatContextBuilder;
+        private readonly DatabaseAssistantService _databaseAssistant;
 
         private CancellationTokenSource? _generationCts;
 
@@ -60,7 +61,8 @@ namespace ChatSimproAI.ViewModels
             SkillService skillService,
             SkillMatcher skillMatcher,
             IDocumentPicker documentPicker,
-            ChatContextBuilder chatContextBuilder)
+            ChatContextBuilder chatContextBuilder,
+            DatabaseAssistantService databaseAssistant)
         {
             _ai = ai ?? throw new ArgumentNullException(nameof(ai));
             _context = context ?? throw new ArgumentNullException(nameof(context));
@@ -69,6 +71,7 @@ namespace ChatSimproAI.ViewModels
             _skillMatcher = skillMatcher ?? throw new ArgumentNullException(nameof(skillMatcher));
             _documentPicker = documentPicker ?? throw new ArgumentNullException(nameof(documentPicker));
             _chatContextBuilder = chatContextBuilder ?? throw new ArgumentNullException(nameof(chatContextBuilder));
+            _databaseAssistant = databaseAssistant ?? throw new ArgumentNullException(nameof(databaseAssistant));
         }
 
         // ==========================================
@@ -153,9 +156,28 @@ namespace ChatSimproAI.ViewModels
 
             try
             {
-                Status = "Generando respuesta...";
+                Status = "Analizando la solicitud...";
 
                 string question = Messages.LastOrDefault(m => m.IsUser)?.Content ?? string.Empty;
+
+                string? databaseAnswer = await _databaseAssistant.TryAnswerAsync(
+                    question,
+                    cts.Token);
+
+                cts.Token.ThrowIfCancellationRequested();
+
+                if (currentVersion != _conversationVersion)
+                    return;
+
+                if (databaseAnswer != null)
+                {
+                    _context.AddMessage("assistant", databaseAnswer);
+                    GenerationState = "Idle";
+                    Status = $"Consulta completada · {_ai.Model}";
+                    return;
+                }
+
+                Status = "Generando respuesta...";
                 var relevantSkills = _skillMatcher.FindRelevantSkills(question, Skills);
 
                 var documentContextItems = AttachedDocuments

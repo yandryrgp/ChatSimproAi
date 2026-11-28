@@ -65,3 +65,28 @@ No guardar contraseñas ni cadenas de conexión sensibles en el repositorio. Man
 - El envío completo de documentos al modelo es contexto directo limitado; todavía no constituye un pipeline RAG con indexación y recuperación vectorial.
 - MySQL y SQL Server están contemplados en el diseño, pero sus conectores todavía no están implementados.
 - GitHub Actions compila el proyecto con .NET 8 en Windows.
+
+
+## Consultar bases de datos desde el chat
+
+La primera integración permite consultas conversacionales sobre fuentes SQLite configuradas. El asistente descubre el esquema, propone una consulta, aplica la política SQL de solo lectura, ejecuta un máximo de 100 filas y entrega los resultados al modelo para redactar la respuesta.
+
+Configura las fuentes locales en `appsettings.Local.json` (este archivo no se versiona):
+
+```json
+{
+  "DataSources": [
+    {
+      "Name": "Mi base SQLite",
+      "Provider": "SQLite",
+      "ConnectionString": "Data Source=C:\\Datos\\mi-base.db",
+      "IsEnabled": true,
+      "ReadOnly": true
+    }
+  ]
+}
+```
+
+Usa una ruta absoluta al archivo. La aplicación fuerza el modo de apertura SQLite de solo lectura independientemente de la cadena de conexión. Las consultas generadas deben ser una única sentencia `SELECT`; se rechazan operaciones de escritura, DDL, PRAGMA, comentarios y sentencias múltiples. El resultado se limita a 100 filas y 2.000 caracteres por celda.
+
+**Estado:** SQLite es el primer proveedor conectado al flujo conversacional. MySQL y SQL Server requieren sus conectores antes de poder consultarse desde el chat. No se ejecutan comandos de escritura.
