@@ -14,7 +14,7 @@ public class MessageTableParsingTests
             | INSTRUCTOR | Imparte clases |
             """ };
 
-        var table = Assert.Single(message.RenderedParts.Where(p => p.IsTable));
+        var table = Assert.Single(message.RenderedParts, p => p.IsTable);
         Assert.Equal(new[] { "Rol", "Descripción" }, table.Headers);
         Assert.Equal(2, table.Rows.Count);
         Assert.Equal(new[] { "ADMINISTRADOR", "Administra el sistema" }, table.Rows[0]);

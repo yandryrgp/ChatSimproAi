@@ -1059,6 +1059,37 @@
 
                         <Border
                             Margin="0,0,0,8"
+                            Padding="8,5"
+                            Background="#EEF5FC"
+                            CornerRadius="8">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding FolderPath}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel>
+                                <TextBlock
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="#174F7A"
+                                    Text="{Binding FolderPath}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip="{Binding FolderPath}" />
+                                <TextBlock
+                                    Margin="0,2,0,0"
+                                    FontSize="10"
+                                    Foreground="#536579"
+                                    Text="{Binding FolderStatus}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Margin="0,0,0,8"
                             Padding="4"
                             Background="Transparent">
 
@@ -1095,6 +1126,7 @@
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="44" />
+                                    <ColumnDefinition Width="44" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="54" />
                                 </Grid.ColumnDefinitions>
@@ -1110,7 +1142,7 @@
                                     Background="#F0F4F8"
                                     BorderThickness="0"
                                     Command="{Binding AddDocumentCommand}"
-                                    ToolTip="Adjuntar PDF, DOCX o TXT">
+                                    ToolTip="Adjuntar uno o varios PDF, DOCX o TXT">
 
                                     <TextBlock
                                         FontSize="21"
@@ -1118,10 +1150,28 @@
                                         Text="＋" />
                                 </Button>
 
+                                <!--  SELECCIONAR CARPETA  -->
+                                <Button
+                                    Grid.Column="1"
+                                    Width="38"
+                                    Height="38"
+                                    Margin="0,0,6,0"
+                                    Padding="0"
+                                    VerticalAlignment="Center"
+                                    Background="#EAF2FA"
+                                    BorderThickness="0"
+                                    Command="{Binding AddFolderCommand}"
+                                    ToolTip="Seleccionar carpeta y buscar documentos en sus subcarpetas">
+                                    <TextBlock
+                                        FontSize="18"
+                                        Foreground="#174F7A"
+                                        Text="▰" />
+                                </Button>
+
                                 <!--  CAMPO DE TEXTO  -->
                                 <TextBox
                                     x:Name="MessageInput"
-                                    Grid.Column="1"
+                                    Grid.Column="2"
                                     MinHeight="46"
                                     MaxHeight="125"
                                     Margin="0,0,8,0"
