@@ -1117,12 +1117,9 @@
                             CornerRadius="9">
                             <Border.Style>
                                 <Style TargetType="Border">
-                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Setter Property="Visibility" Value="Visible" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding SelectedSkill}" Value="{x:Null}">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding SelectedSkill}" Value="{x:Static sys:String.Empty}">
                                             <Setter Property="Visibility" Value="Collapsed" />
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -1143,7 +1140,7 @@
                                     FontSize="11"
                                     FontWeight="SemiBold"
                                     Foreground="#28649B"
-                                    Text="{Binding SelectedSkill.Name, StringFormat=Skill: {0}}" />
+                                    Text="{Binding SelectedSkill.Name}" />
                             </DockPanel>
                         </Border>
 
@@ -1157,7 +1154,7 @@
                             CornerRadius="9">
                             <Border.Style>
                                 <Style TargetType="Border">
-                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Setter Property="Visibility" Value="Visible" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding SelectedDocument}" Value="{x:Null}">
                                             <Setter Property="Visibility" Value="Collapsed" />
@@ -1186,7 +1183,7 @@
                                     FontSize="11"
                                     FontWeight="SemiBold"
                                     Foreground="#39734E"
-                                    Text="{Binding SelectedDocument.FileName, StringFormat=Documento: {0}}"
+                                    Text="{Binding SelectedDocument.FileName}"
                                     TextTrimming="CharacterEllipsis" />
                             </DockPanel>
                         </Border>
