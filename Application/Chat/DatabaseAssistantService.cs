@@ -178,12 +178,20 @@ public sealed class DatabaseAssistantService
         var installedSkills = _skillService.GetSkills();
         var activeSkills = _skillMatcher.FindRelevantSkills(question, installedSkills);
 
-        if (explicitlySelectedSkill != null &&
-            explicitlySelectedSkill.IsEnabled &&
-            !activeSkills.Any(skill => string.Equals(
-                skill.Name, explicitlySelectedSkill.Name, StringComparison.OrdinalIgnoreCase)))
+        if (explicitlySelectedSkill != null && explicitlySelectedSkill.IsEnabled)
         {
-            activeSkills.Add(explicitlySelectedSkill);
+            Skill? selectedSkill = installedSkills.FirstOrDefault(skill =>
+                skill.IsEnabled &&
+                string.Equals(
+                    skill.Name, explicitlySelectedSkill.Name, StringComparison.OrdinalIgnoreCase));
+
+            Skill skillToAdd = selectedSkill ?? explicitlySelectedSkill;
+
+            if (!activeSkills.Any(skill => string.Equals(
+                skill.Name, skillToAdd.Name, StringComparison.OrdinalIgnoreCase)))
+            {
+                activeSkills.Add(skillToAdd);
+            }
         }
 
         var dataAnalysisSkill = installedSkills.FirstOrDefault(skill =>
@@ -208,20 +216,34 @@ public sealed class DatabaseAssistantService
         var responseMessages = new List<(string Role, string Content)>
         {
             ("system",
-                "Eres ChatSimproAI. Responde en español, con precisión y sin inventar datos. " +
-                "Contesta la pregunta usando exclusivamente los resultados SQL proporcionados. " +
-                "Si no hay filas, indícalo claramente. Distingue entre cero resultados y datos no disponibles. " +
-                "Responde únicamente la información concreta solicitada por el usuario. Omite campos que no sean necesarios para responder. " +
-                "Nunca reveles nombres de bases de datos, proveedores, fuentes, tablas, columnas, campos técnicos, consultas SQL, esquemas, " +
-                "metadatos ni detalles de implementación. No expliques cómo obtuviste los datos. " +
-                "No inventes valores ni completes datos ausentes. Puedes presentar una tabla con etiquetas comprensibles para el usuario " +
-                "cuando sea útil, sin copiar nombres técnicos internos. " +
-                "No afirmes que modificaste la base de datos: todas las consultas son de solo lectura. " +
-                (string.IsNullOrWhiteSpace(skillInstructions)
-                    ? string.Empty
-                    : "\n\nINSTRUCCIONES DE SKILLS ACTIVAS:\n" + skillInstructions)),
-            ("user", $"PREGUNTA ORIGINAL:\n{question}\n\nRESULTADO DE LA CONSULTA:\n{resultJson}")
+                "Eres el analista de datos de ChatSimproAI. Esta es la segunda fase del proceso: la consulta SQL ya fue ejecutada y los registros que recibes son los resultados reales. " +
+                "Tu tarea principal no es repetir los registros, sino analizarlos y elaborar el informe que solicita el usuario. " +
+                "Examina el conjunto completo recibido: cantidades, distribuciones, relaciones, comparaciones, valores ausentes, duplicados y patrones que sean pertinentes y demostrables. " +
+                "Calcula indicadores solo cuando puedan derivarse de los datos disponibles. Explica los hallazgos y sus implicaciones con claridad. " +
+                "Usa exclusivamente los resultados proporcionados; no inventes ni completes información. Distingue cero, nulo y dato no disponible. " +
+                "Si detectas duplicados, no los cuentes como entidades distintas sin comprobar si representan registros repetidos o relaciones uno-a-muchos. " +
+                "Si los datos no permiten una conclusión, indícalo. Responde en español y adapta la estructura y profundidad al alcance de la pregunta. " +
+                "No reveles nombres de bases de datos, proveedores, fuentes, tablas, columnas, consultas SQL, esquemas ni detalles internos. " +
+                "No afirmes que modificaste datos: el acceso es de solo lectura."),
         };
+
+        if (!string.IsNullOrWhiteSpace(skillInstructions))
+        {
+            responseMessages.Add((
+                "system",
+                "SKILL ACTIVA — INSTRUCCIONES OBLIGATORIAS PARA ESTA FASE DE ANÁLISIS:\n" +
+                skillInstructions +
+                "\n\nAplica estas instrucciones al análisis de los resultados que aparecen en el siguiente mensaje. " +
+                "No las trates como contenido informativo ni las omitas."));
+        }
+
+        responseMessages.Add((
+            "user",
+            $"OBJETIVO DEL USUARIO:\n{question}\n\nDATOS RECUPERADOS DE LA BASE DE DATOS (JSON):\n{resultJson}\n\n" +
+            "Analiza estos datos aplicando la Skill activa y entrega el informe solicitado. No te limites a enumerar filas."));
+
+        System.Diagnostics.Debug.WriteLine(
+            $"[ChatSimproAI Análisis DB] Skills={activeSkills.Count}; Instrucciones={skillInstructions.Length} caracteres; Datos={resultJson.Length} caracteres.");
 
         return await _ai.SendAsync(responseMessages, cancellationToken);
     }
