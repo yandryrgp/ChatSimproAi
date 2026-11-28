@@ -65,6 +65,19 @@ namespace ChatSimproAI.ViewModels
             AutocompleteSuggestions.Clear();
             IsAutocompleteOpen = false;
 
+            int tokenStart = value.LastIndexOfAny(new[] { ' ', '\\t', '\\r', '\\n' }) + 1;
+            string trailingToken = value[tokenStart..];
+            if (trailingToken.StartsWith("/", StringComparison.Ordinal) &&
+                "/db".StartsWith(trailingToken, StringComparison.OrdinalIgnoreCase) &&
+                trailingToken.Length <= 3 &&
+                (tokenStart == 0 || char.IsWhiteSpace(value[tokenStart - 1])))
+            {
+                AutocompleteSuggestions.Add("db");
+                AutocompleteTitle = "COMANDOS";
+                IsAutocompleteOpen = true;
+                return;
+            }
+
             int skillStart = value.LastIndexOf("/skill ", StringComparison.OrdinalIgnoreCase);
             int docsStart = value.LastIndexOf("/docs ", StringComparison.OrdinalIgnoreCase);
             bool isSkill = skillStart > docsStart;
@@ -109,6 +122,18 @@ namespace ChatSimproAI.ViewModels
         {
             int skillStart = InputText.LastIndexOf("/skill ", StringComparison.OrdinalIgnoreCase);
             int docsStart = InputText.LastIndexOf("/docs ", StringComparison.OrdinalIgnoreCase);
+
+            if (skillStart < 0 && docsStart < 0 &&
+                string.Equals(suggestion, "db", StringComparison.OrdinalIgnoreCase))
+            {
+                int tokenStart = InputText.LastIndexOfAny(new[] { ' ', '\\t', '\\r', '\\n' }) + 1;
+                string prefix = InputText[..tokenStart];
+                InputText = prefix + "/db ";
+                IsAutocompleteOpen = false;
+                AutocompleteSuggestions.Clear();
+                return;
+            }
+
             bool isSkill = skillStart > docsStart;
             int commandStart = isSkill ? skillStart : docsStart;
             if (commandStart < 0)
@@ -247,12 +272,17 @@ namespace ChatSimproAI.ViewModels
             // Presentación limpia en la burbuja: el contenido original conserva
             // /skill y /docs para el procesamiento, historial y recuperación.
             var displaySelection = ResolveExplicitSelection(question);
+            bool hasDatabaseCommand = DatabaseQuestionRouter.TryExtractDatabaseCommand(
+                displaySelection.Question, out string displayQuestion);
+            if (!hasDatabaseCommand)
+                displayQuestion = displaySelection.Question;
+
             var userMessage = Messages.LastOrDefault(message => message.IsUser);
             if (userMessage != null)
             {
                 userMessage.DisplayContent = displaySelection.Document != null
-                    ? $"({displaySelection.Document.FileName}) {displaySelection.Question}"
-                    : displaySelection.Question;
+                    ? $"({displaySelection.Document.FileName}) {displayQuestion}"
+                    : displayQuestion;
             }
 
             RegenerateCommand.NotifyCanExecuteChanged();
@@ -288,12 +318,17 @@ namespace ChatSimproAI.ViewModels
 
                 string rawQuestion = Messages.LastOrDefault(m => m.IsUser)?.Content ?? string.Empty;
                 var explicitSelection = ResolveExplicitSelection(rawQuestion);
-                string question = explicitSelection.Question;
+                bool forceDatabase = DatabaseQuestionRouter.TryExtractDatabaseCommand(
+                    explicitSelection.Question, out string databaseQuestion);
+                string question = forceDatabase ? databaseQuestion : explicitSelection.Question;
 
-                // Cuando el usuario selecciona un documento explícitamente,
-                // la consulta queda aislada de bases de datos y otras fuentes.
+                // /db fuerza el flujo SQL; /docs mantiene prioridad y aísla la consulta
+                // documental cuando se selecciona explícitamente un archivo.
                 string? databaseAnswer = explicitSelection.Document == null
-                    ? await _databaseAssistant.TryAnswerAsync(question, cts.Token)
+                    ? await _databaseAssistant.TryAnswerAsync(
+                        question,
+                        forceDatabase: forceDatabase,
+                        cancellationToken: cts.Token)
                     : null;
 
                 cts.Token.ThrowIfCancellationRequested();
