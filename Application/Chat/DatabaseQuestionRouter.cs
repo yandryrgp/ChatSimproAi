@@ -32,6 +32,20 @@ public static class DatabaseQuestionRouter
         "campos de la tabla", "describe la tabla"
     ];
 
+    public static bool TryExtractDatabaseCommand(string? message, out string question)
+    {
+        question = message?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(question))
+            return false;
+
+        var match = Regex.Match(question, @"^/db(?:\\s+|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        if (!match.Success)
+            return false;
+
+        question = question[match.Length..].Trim();
+        return true;
+    }
+
     public static bool IsDatabaseQuestion(string? question)
     {
         if (string.IsNullOrWhiteSpace(question))
@@ -56,7 +70,7 @@ public static class DatabaseQuestionRouter
 
     public static bool IsSchemaQuestion(string? question)
     {
-        if (!IsDatabaseQuestion(question) || string.IsNullOrWhiteSpace(question))
+        if (string.IsNullOrWhiteSpace(question))
             return false;
 
         string normalized = Normalize(question);
