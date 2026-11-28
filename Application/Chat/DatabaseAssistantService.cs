@@ -40,7 +40,7 @@ public sealed class DatabaseAssistantService
             .ToList();
 
         if (sources.Count == 0)
-            return null;
+            return "No hay ninguna fuente de datos habilitada para consultar. Configura una conexión de solo lectura para realizar esta consulta." ;
 
         var available = new List<(DataSourceConfig Config, DatabaseSchema Schema)>();
         var connectionErrors = new List<string>();
@@ -56,7 +56,8 @@ public sealed class DatabaseAssistantService
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                connectionErrors.Add($"{source.Name}: {ex.GetBaseException().Message}");
+                // No exponer nombres de conexiones, rutas ni detalles internos al usuario.
+                connectionErrors.Add(ex.GetBaseException().GetType().Name);
             }
         }
 
@@ -64,9 +65,9 @@ public sealed class DatabaseAssistantService
         {
             if (connectionErrors.Count > 0)
                 throw new InvalidOperationException(
-                    "No se pudo acceder a ninguna fuente de datos configurada. " +
-                    string.Join(" | ", connectionErrors));
-            return null;
+                    "No se pudo consultar la información solicitada. Verifica que la fuente de datos esté disponible y tenga permisos de lectura.");
+
+            return "No hay una fuente de datos disponible para responder esta consulta.";
         }
 
         string schemaContext = JsonSerializer.Serialize(available.Select(item => new
