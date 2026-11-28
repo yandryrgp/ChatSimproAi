@@ -393,6 +393,7 @@ namespace ChatSimproAI.ViewModels
                     ? await _databaseAssistant.TryAnswerAsync(
                         question,
                         forceDatabase: forceDatabase,
+                        explicitlySelectedSkill: explicitSelection.Skill,
                         cancellationToken: cts.Token)
                     : null;
 
