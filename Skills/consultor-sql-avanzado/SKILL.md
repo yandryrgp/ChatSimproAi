@@ -68,8 +68,10 @@ No utilices complejidad innecesaria. Cada JOIN, CTE, subconsulta o cálculo debe
 - Conserva íntegramente los nombres y expresiones de entidades mencionados por el usuario.
 - Normaliza mayúsculas, minúsculas y espacios en búsquedas textuales cuando sea necesario y compatible con el motor.
 - Evita coincidencias parciales cuando se solicita una entidad concreta.
-- Si la pregunta usa sinónimos, abreviaturas o términos de negocio, relaciónalos con columnas solo cuando el esquema y sus datos permitan justificarlo.
-- Si hay varias interpretaciones posibles que cambian sustancialmente el resultado, utiliza la interpretación más respaldada por el esquema; no inventes equivalencias.
+- Si la pregunta usa sinónimos, abreviaturas, omite calificadores o no incluye tildes, contrasta primero el término con los candidatos de valores reales que proporciona la aplicación.
+- Si un candidato real coincide claramente, utiliza su valor completo y exacto en el filtro SQL. No sustituyas una coincidencia clara por una búsqueda parcial amplia.
+- Si dos o más candidatos reales son igualmente plausibles y llevarían a resultados diferentes, solicita una aclaración en lugar de elegir arbitrariamente.
+- No inventes equivalencias. Una similitud textual solo justifica una propuesta, no una equivalencia semántica automática.
 
 ## Consultas de gran volumen e informes
 
@@ -119,7 +121,7 @@ Las únicas estructuras auxiliares admitidas son las que formen parte de una ún
 
 ## Formato de salida
 
-Devuelve exclusivamente el JSON requerido por el planificador de ChatSimproAI, con sourceId y sql. El valor sql debe contener una única consulta válida para el proveedor seleccionado.
+Devuelve exclusivamente JSON válido. Si la entidad está resuelta, incluye sourceId y sql, con una única consulta válida para el proveedor seleccionado. Si faltan datos para distinguir entre varios valores reales plausibles, devuelve únicamente la propiedad clarification con una pregunta breve y concreta; no generes SQL en ese caso.
 
 No incluyas explicaciones, Markdown, bloques de código ni texto fuera del JSON.
 
