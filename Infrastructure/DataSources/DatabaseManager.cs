@@ -21,6 +21,9 @@ public sealed class DatabaseManager
         if (!config.IsEnabled)
             throw new InvalidOperationException("La fuente de datos está deshabilitada.");
 
+        if (!config.ReadOnly)
+            throw new InvalidOperationException("Las conexiones de escritura no están habilitadas. Las fuentes deben configurarse como solo lectura.");
+
         if (string.IsNullOrWhiteSpace(config.ConnectionString))
             throw new InvalidOperationException("La cadena de conexión está vacía.");
 

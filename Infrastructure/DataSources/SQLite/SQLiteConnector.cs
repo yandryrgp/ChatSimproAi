@@ -11,7 +11,12 @@ public sealed class SQLiteConnector : IDatabaseConnector
 
     public DbConnection CreateConnection(string connectionString)
     {
-        return new SqliteConnection(connectionString);
+        var builder = new SqliteConnectionStringBuilder(connectionString)
+        {
+            Mode = SqliteOpenMode.ReadOnly
+        };
+
+        return new SqliteConnection(builder.ToString());
     }
 
     public async Task<DatabaseSchema> DiscoverSchemaAsync(
