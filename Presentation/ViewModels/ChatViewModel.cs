@@ -1,13 +1,12 @@
-using System.Diagnostics;
-
 using ChatSimproAI.Application.Chat;
 using ChatSimproAI.Application.Documents;
 using ChatSimproAI.Models;
-using ChatSimproAI.Services;
 using ChatSimproAI.Presentation.State;
+using ChatSimproAI.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 
 namespace ChatSimproAI.ViewModels
@@ -122,12 +121,12 @@ namespace ChatSimproAI.ViewModels
         {
             int skillStart = InputText.LastIndexOf("/skill ", StringComparison.OrdinalIgnoreCase);
             int docsStart = InputText.LastIndexOf("/docs ", StringComparison.OrdinalIgnoreCase);
-
+            string prefix;
             if (skillStart < 0 && docsStart < 0 &&
                 string.Equals(suggestion, "db", StringComparison.OrdinalIgnoreCase))
             {
                 int tokenStart = InputText.LastIndexOfAny(new[] { ' ', '\t', '\r', '\n' }) + 1;
-                string prefix = InputText[..tokenStart];
+                prefix = InputText[..tokenStart];
                 InputText = prefix + "/db ";
                 IsAutocompleteOpen = false;
                 AutocompleteSuggestions.Clear();
@@ -146,7 +145,7 @@ namespace ChatSimproAI.ViewModels
             if (tokenEnd < 0)
                 tokenEnd = remaining.Length;
 
-            string prefix = InputText[..commandStart];
+            prefix = InputText[..commandStart];
             string suffix = remaining[tokenEnd..];
 
             if (prefix.Length > 0 && !char.IsWhiteSpace(prefix[^1]))
