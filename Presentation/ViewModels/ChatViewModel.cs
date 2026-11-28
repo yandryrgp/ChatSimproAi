@@ -41,6 +41,78 @@ namespace ChatSimproAI.ViewModels
         [ObservableProperty]
         private string inputText = string.Empty;
 
+        public ObservableCollection<string> AutocompleteSuggestions { get; } = new();
+
+        [ObservableProperty]
+        private bool isAutocompleteOpen;
+
+        [ObservableProperty]
+        private string autocompleteTitle = string.Empty;
+
+        partial void OnInputTextChanged(string value)
+        {
+            UpdateAutocomplete(value);
+        }
+
+        private void UpdateAutocomplete(string value)
+        {
+            AutocompleteSuggestions.Clear();
+            IsAutocompleteOpen = false;
+
+            int skillStart = value.LastIndexOf("/skill ", StringComparison.OrdinalIgnoreCase);
+            int docsStart = value.LastIndexOf("/docs ", StringComparison.OrdinalIgnoreCase);
+            bool isSkill = skillStart > docsStart;
+            int commandStart = isSkill ? skillStart : docsStart;
+            if (commandStart < 0)
+                return;
+
+            if (commandStart > 0 && !char.IsWhiteSpace(value[commandStart - 1]))
+                return;
+
+            string command = isSkill ? "/skill " : "/docs ";
+            string typed = value[(commandStart + command.Length)..];
+            if (typed.Contains('\n') || typed.Contains('\r'))
+                return;
+
+            // Tras elegir una opción, el comando queda completo y deja de sugerir.
+            IEnumerable<string> options = isSkill
+                ? Skills.Where(skill => skill.IsEnabled).Select(skill => skill.Name)
+                : AttachedDocuments.Select(document => document.FileName);
+
+            if (options.Any(option =>
+                typed.StartsWith(option + " ", StringComparison.OrdinalIgnoreCase)))
+                return;
+
+            var matches = options
+                .Where(option => option.StartsWith(typed, StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(option => option, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            foreach (string match in matches)
+                AutocompleteSuggestions.Add(match);
+
+            if (matches.Count == 0)
+                return;
+
+            AutocompleteTitle = isSkill ? "SKILLS DISPONIBLES" : "DOCUMENTOS CARGADOS";
+            IsAutocompleteOpen = true;
+        }
+
+        public void SelectAutocompleteSuggestion(string suggestion)
+        {
+            int skillStart = InputText.LastIndexOf("/skill ", StringComparison.OrdinalIgnoreCase);
+            int docsStart = InputText.LastIndexOf("/docs ", StringComparison.OrdinalIgnoreCase);
+            int commandStart = Math.Max(skillStart, docsStart);
+            if (commandStart < 0)
+                return;
+
+            string command = skillStart > docsStart ? "/skill " : "/docs ";
+            InputText = InputText[..commandStart] + command + suggestion + " ";
+            IsAutocompleteOpen = false;
+            AutocompleteSuggestions.Clear();
+        }
+
         [ObservableProperty]
         private string status = "Iniciando conexión...";
 
@@ -174,7 +246,9 @@ namespace ChatSimproAI.ViewModels
                 currentStage = "Consulta de fuentes de datos";
                 Status = "Analizando la solicitud...";
 
-                string question = Messages.LastOrDefault(m => m.IsUser)?.Content ?? string.Empty;
+                string rawQuestion = Messages.LastOrDefault(m => m.IsUser)?.Content ?? string.Empty;
+                var explicitSelection = ResolveExplicitSelection(rawQuestion);
+                string question = explicitSelection.Question;
 
                 string? databaseAnswer = await _databaseAssistant.TryAnswerAsync(
                     question,
@@ -196,15 +270,26 @@ namespace ChatSimproAI.ViewModels
                 currentStage = "Selección de Skills";
                 Status = "Generando respuesta...";
                 var relevantSkills = _skillMatcher.FindRelevantSkills(question, Skills);
+                if (explicitSelection.Skill != null &&
+                    !relevantSkills.Any(skill => string.Equals(
+                        skill.Name, explicitSelection.Skill.Name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    relevantSkills.Add(explicitSelection.Skill);
+                }
 
                 currentStage = "Búsqueda de fragmentos documentales";
-                var documentContextItems = _documentSearch.Search(
-                    question,
-                    AttachedDocuments.ToList());
+                var documentContextItems = explicitSelection.Document != null
+                    ? BuildSelectedDocumentContext(explicitSelection.Document)
+                    : _documentSearch.Search(question, AttachedDocuments.ToList());
 
                 currentStage = "Construcción del contexto";
+                var history = Messages.Select(message => (message.Role, message.Content)).ToList();
+                int lastUserIndex = history.FindLastIndex(message => message.Role == "user");
+                if (lastUserIndex >= 0)
+                    history[lastUserIndex] = ("user", question);
+
                 var prompt = _chatContextBuilder.Build(
-                    Messages.Select(message => (message.Role, message.Content)).ToList(),
+                    history,
                     relevantSkills,
                     documentContextItems,
                     AttachedDocuments.ToList());
@@ -262,6 +347,68 @@ namespace ChatSimproAI.ViewModels
             }
         }
 
+
+        private (string Question, Skill? Skill, DocumentItem? Document) ResolveExplicitSelection(string rawQuestion)
+        {
+            foreach (var skill in Skills.Where(item => item.IsEnabled).OrderByDescending(item => item.Name.Length))
+            {
+                string prefix = "/skill " + skill.Name;
+                if (rawQuestion.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+                    (rawQuestion.Length == prefix.Length || char.IsWhiteSpace(rawQuestion[prefix.Length])))
+                {
+                    string remaining = rawQuestion[prefix.Length..].Trim();
+                    return (string.IsNullOrWhiteSpace(remaining)
+                        ? "Aplica el skill seleccionado y espera una instrucción concreta si es necesario."
+                        : remaining, skill, null);
+                }
+            }
+
+            foreach (var document in AttachedDocuments.OrderByDescending(item => item.FileName.Length))
+            {
+                string prefix = "/docs " + document.FileName;
+                if (rawQuestion.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) &&
+                    (rawQuestion.Length == prefix.Length || char.IsWhiteSpace(rawQuestion[prefix.Length])))
+                {
+                    string remaining = rawQuestion[prefix.Length..].Trim();
+                    return (string.IsNullOrWhiteSpace(remaining)
+                        ? "Consulta el documento seleccionado."
+                        : remaining, null, document);
+                }
+            }
+
+            return (rawQuestion, null, null);
+        }
+
+        private static IReadOnlyList<(string FileName, string Content)> BuildSelectedDocumentContext(
+            DocumentItem document)
+        {
+            if (document.Status != "Listo" || document.Chunks.Count == 0)
+                return Array.Empty<(string, string)>();
+
+            const int maxCharacters = 9000;
+            int usedCharacters = 0;
+            var results = new List<(string FileName, string Content)>();
+
+            foreach (var chunk in document.Chunks.OrderBy(item => item.Index))
+            {
+                int remaining = maxCharacters - usedCharacters;
+                if (remaining <= 0)
+                    break;
+
+                string content = chunk.Content.Length > remaining
+                    ? chunk.Content[..remaining]
+                    : chunk.Content;
+
+                string source = chunk.PageNumber is int page
+                    ? $"{chunk.FileName} · página {page}"
+                    : $"{chunk.FileName} · fragmento {chunk.Index}";
+
+                results.Add((source, content));
+                usedCharacters += content.Length;
+            }
+
+            return results;
+        }
 
         // ==========================================
         // DETENER GENERACIÓN
