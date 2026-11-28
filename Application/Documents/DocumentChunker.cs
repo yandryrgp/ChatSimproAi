@@ -1,11 +1,10 @@
-using System.Text;
 using ChatSimproAI.Core.Documents;
 
 namespace ChatSimproAI.Application.Documents;
 
 /// <summary>
-/// Divide el texto extraído en fragmentos con límites aproximados y solapamiento.
-/// Mantiene los párrafos completos siempre que sea posible.
+/// Divide el texto extraído en fragmentos de tamaño acotado y con solapamiento.
+/// Intenta respetar los límites de palabras para no cortar frases innecesariamente.
 /// </summary>
 public sealed class DocumentChunker
 {
@@ -29,87 +28,44 @@ public sealed class DocumentChunker
             throw new ArgumentOutOfRangeException(nameof(overlap), "El solapamiento debe ser menor que el tamaño del fragmento.");
 
         string normalized = Normalize(text);
-        var paragraphs = normalized.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var chunks = new List<DocumentChunk>();
-        var current = new StringBuilder();
-        int chunkStart = 0;
-        int cursor = 0;
+        int start = 0;
 
-        void Flush()
+        while (start < normalized.Length)
         {
-            string content = current.ToString().Trim();
+            int end = Math.Min(start + chunkSize, normalized.Length);
+
+            if (end < normalized.Length)
+            {
+                int minimumBoundary = start + (chunkSize / 2);
+                int boundary = normalized.LastIndexOf(' ', end - 1, end - minimumBoundary);
+                if (boundary > minimumBoundary)
+                    end = boundary;
+            }
+
+            string content = normalized[start..end].Trim();
             if (content.Length > 0)
             {
-                int start = Math.Max(0, chunkStart);
+                int leadingWhitespace = normalized[start..end].Length -
+                    normalized[start..end].TrimStart().Length;
+                int actualStart = start + leadingWhitespace;
+
                 chunks.Add(new DocumentChunk(
                     documentId,
                     fileName,
                     chunks.Count + 1,
                     content,
-                    start,
-                    Math.Min(normalized.Length, start + content.Length)));
+                    actualStart,
+                    Math.Min(normalized.Length, actualStart + content.Length)));
             }
-            current.Clear();
+
+            if (end >= normalized.Length)
+                break;
+
+            int nextStart = Math.Max(start + 1, end - overlap);
+            start = nextStart;
         }
 
-        foreach (string paragraph in paragraphs)
-        {
-            string remaining = paragraph;
-            while (remaining.Length > 0)
-            {
-                int available = chunkSize - current.Length - (current.Length > 0 ? 2 : 0);
-                if (available <= 0)
-                {
-                    Flush();
-                    int overlapStart = Math.Max(0, cursor - overlap);
-                    string previous = normalized.Substring(overlapStart, cursor - overlapStart);
-                    string carry = previous.Length > overlap ? previous[^overlap..] : previous;
-                    current.Append(carry);
-                    chunkStart = overlapStart;
-                    available = chunkSize - current.Length;
-                }
-
-                if (remaining.Length <= available)
-                {
-                    if (current.Length > 0)
-                        current.AppendLine().AppendLine();
-                    else
-                        chunkStart = Math.Max(0, cursor);
-
-                    current.Append(remaining);
-                    cursor += remaining.Length + 1;
-                    remaining = string.Empty;
-                }
-                else
-                {
-                    int take = available;
-                    int boundary = remaining.LastIndexOf(' ', Math.Min(available, remaining.Length - 1), Math.Min(160, available));
-                    if (boundary > available / 2)
-                        take = boundary;
-
-                    string segment = remaining[..take].Trim();
-                    if (segment.Length == 0)
-                        segment = remaining[..take];
-
-                    if (current.Length > 0)
-                        current.AppendLine().AppendLine();
-                    else
-                        chunkStart = Math.Max(0, cursor);
-
-                    current.Append(segment);
-                    cursor += segment.Length;
-                    remaining = remaining[take..].TrimStart();
-                    Flush();
-
-                    int overlapLength = Math.Min(overlap, segment.Length);
-                    string carry = segment[^overlapLength..];
-                    current.Append(carry);
-                    chunkStart = Math.Max(0, cursor - overlapLength);
-                }
-            }
-        }
-
-        Flush();
         return chunks;
     }
 
