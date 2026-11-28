@@ -49,6 +49,12 @@ namespace ChatSimproAI.ViewModels
         [ObservableProperty]
         private string autocompleteTitle = string.Empty;
 
+        [ObservableProperty]
+        private Skill? selectedSkill;
+
+        [ObservableProperty]
+        private DocumentItem? selectedDocument;
+
         partial void OnInputTextChanged(string value)
         {
             UpdateAutocomplete(value);
@@ -103,14 +109,47 @@ namespace ChatSimproAI.ViewModels
         {
             int skillStart = InputText.LastIndexOf("/skill ", StringComparison.OrdinalIgnoreCase);
             int docsStart = InputText.LastIndexOf("/docs ", StringComparison.OrdinalIgnoreCase);
-            int commandStart = Math.Max(skillStart, docsStart);
+            bool isSkill = skillStart > docsStart;
+            int commandStart = isSkill ? skillStart : docsStart;
             if (commandStart < 0)
                 return;
 
-            string command = skillStart > docsStart ? "/skill " : "/docs ";
-            InputText = InputText[..commandStart] + command + suggestion + " ";
+            string command = isSkill ? "/skill " : "/docs ";
+            int valueStart = commandStart + command.Length;
+            string remaining = InputText[valueStart..];
+            int tokenEnd = remaining.IndexOfAny(new[] { ' ', '\\t', '\\r', '\\n' });
+            if (tokenEnd < 0)
+                tokenEnd = remaining.Length;
+
+            string prefix = InputText[..commandStart];
+            string suffix = remaining[tokenEnd..];
+
+            if (isSkill)
+            {
+                SelectedSkill = Skills.FirstOrDefault(item =>
+                    item.IsEnabled && string.Equals(item.Name, suggestion, StringComparison.OrdinalIgnoreCase));
+                SelectedDocument = null;
+            }
+            else
+            {
+                SelectedDocument = AttachedDocuments.FirstOrDefault(item =>
+                    string.Equals(item.FileName, suggestion, StringComparison.OrdinalIgnoreCase));
+                SelectedSkill = null;
+            }
+
+            if (prefix.Length > 0 && char.IsWhiteSpace(prefix[^1]))
+                suffix = suffix.TrimStart();
+
+            InputText = prefix + suffix;
             IsAutocompleteOpen = false;
             AutocompleteSuggestions.Clear();
+        }
+
+        [RelayCommand]
+        private void ClearExplicitSelection()
+        {
+            SelectedSkill = null;
+            SelectedDocument = null;
         }
 
         [ObservableProperty]
@@ -350,6 +389,20 @@ namespace ChatSimproAI.ViewModels
 
         private (string Question, Skill? Skill, DocumentItem? Document) ResolveExplicitSelection(string rawQuestion)
         {
+            if (SelectedSkill != null && SelectedSkill.IsEnabled)
+            {
+                return (string.IsNullOrWhiteSpace(rawQuestion)
+                    ? "Aplica el skill seleccionado y espera una instrucción concreta si es necesario."
+                    : rawQuestion, SelectedSkill, null);
+            }
+
+            if (SelectedDocument != null)
+            {
+                return (string.IsNullOrWhiteSpace(rawQuestion)
+                    ? "Consulta el documento seleccionado."
+                    : rawQuestion, null, SelectedDocument);
+            }
+
             foreach (var skill in Skills.Where(item => item.IsEnabled).OrderByDescending(item => item.Name.Length))
             {
                 string prefix = "/skill " + skill.Name;
@@ -475,6 +528,10 @@ namespace ChatSimproAI.ViewModels
             _context.Clear();
 
             AttachedDocuments.Clear();
+            SelectedSkill = null;
+            SelectedDocument = null;
+            IsAutocompleteOpen = false;
+            AutocompleteSuggestions.Clear();
 
             InputText = string.Empty;
 
@@ -618,6 +675,9 @@ namespace ChatSimproAI.ViewModels
                 return;
 
             AttachedDocuments.Remove(document);
+
+            if (ReferenceEquals(SelectedDocument, document))
+                SelectedDocument = null;
         }
 
     }
