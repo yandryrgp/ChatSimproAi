@@ -647,7 +647,8 @@
                         Opacity="0.65">
 
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock                                Width="28"
+                            <TextBlock
+                                Width="28"
                                 FontSize="16"
                                 Foreground="#536579"
                                 Text="▤" />
