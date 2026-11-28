@@ -394,7 +394,8 @@ namespace ChatSimproAI.ViewModels
                         question,
                         forceDatabase: forceDatabase,
                         explicitlySelectedSkill: explicitSelection.Skill,
-                        cancellationToken: cts.Token)
+                        cancellationToken: cts.Token,
+                        onProgress: message => Status = message)
                     : null;
 
                 cts.Token.ThrowIfCancellationRequested();
