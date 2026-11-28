@@ -74,9 +74,12 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog(this) != true)
             return;
 
+        if (sender is not System.Windows.Controls.Button exportButton)
+            return;
+
         try
         {
-            IsEnabled = false;
+            exportButton.IsEnabled = false;
             Mouse.OverrideCursor = Cursors.Wait;
 
             var messages = _viewModel.Messages.ToList();
@@ -93,7 +96,7 @@ public partial class MainWindow : Window
         finally
         {
             Mouse.OverrideCursor = null;
-            IsEnabled = true;
+            exportButton.IsEnabled = true;
         }
     }
 
