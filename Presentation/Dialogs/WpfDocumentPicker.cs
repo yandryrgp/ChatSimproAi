@@ -18,17 +18,4 @@ public sealed class WpfDocumentPicker : IDocumentPicker
             ? dialog.FileNames
             : Array.Empty<string>();
     }
-
-    public string? PickFolder()
-    {
-        var dialog = new OpenFolderDialog
-        {
-            Title = "Seleccionar carpeta de documentos",
-            Multiselect = false
-        };
-
-        return dialog.ShowDialog() == true
-            ? dialog.FolderName
-            : null;
-    }
 }

@@ -1188,7 +1188,7 @@
                                 <!--  BOTÓN ENVIAR  -->
                                 <Button
                                     x:Name="SendButton"
-                                    Grid.Column="2"
+                                    Grid.Column="3"
                                     Width="54"
                                     Height="46"
                                     Padding="0"
@@ -1219,7 +1219,7 @@
                                 <!--  BOTÓN DETENER  -->
                                 <Button
                                     x:Name="StopButton"
-                                    Grid.Column="2"
+                                    Grid.Column="3"
                                     Width="54"
                                     Height="46"
                                     Padding="0"

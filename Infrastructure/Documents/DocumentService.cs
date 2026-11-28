@@ -17,27 +17,6 @@ public sealed class DocumentService
     public bool IsSupported(string filePath) =>
         SupportedExtensions.Contains(Path.GetExtension(filePath));
 
-    public IReadOnlyList<string> GetSupportedFiles(string folderPath)
-    {
-        if (string.IsNullOrWhiteSpace(folderPath))
-            throw new ArgumentException("La ruta de la carpeta está vacía.", nameof(folderPath));
-
-        if (!Directory.Exists(folderPath))
-            throw new DirectoryNotFoundException($"No existe la carpeta: {folderPath}");
-
-        var options = new EnumerationOptions
-        {
-            RecurseSubdirectories = true,
-            IgnoreInaccessible = true,
-            AttributesToSkip = FileAttributes.ReparsePoint
-        };
-
-        return Directory.EnumerateFiles(folderPath, "*", options)
-            .Where(IsSupported)
-            .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-    }
-
     public async Task<string> ExtractTextAsync(
         string filePath,
         CancellationToken cancellationToken = default)

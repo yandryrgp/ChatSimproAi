@@ -358,7 +358,7 @@ namespace ChatSimproAI.Models
                 !line.Contains('|'))
                 return false;
 
-            string value = line.Trim();
+            string value = Regex.Replace(line.Trim(), @"\|{2,}", "|");
 
             // Detectar delimitadores exteriores antes de dividir las celdas.
             bool hasLeadingPipe = value.StartsWith("|");
