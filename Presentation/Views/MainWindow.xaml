@@ -1334,11 +1334,20 @@
                                                     </ListBox.ItemContainerStyle>
                                                     <ListBox.ItemTemplate>
                                                         <DataTemplate>
-                                                            <TextBlock
-                                                                FontSize="12"
-                                                                Foreground="#243447"
-                                                                Text="{Binding}"
-                                                                TextTrimming="CharacterEllipsis" />
+                                                            <StackPanel Margin="2,1">
+                                                                <TextBlock
+                                                                    FontSize="12"
+                                                                    FontWeight="SemiBold"
+                                                                    Foreground="#243447"
+                                                                    Text="{Binding Name}"
+                                                                    TextTrimming="CharacterEllipsis" />
+                                                                <TextBlock
+                                                                    Margin="0,3,0,0"
+                                                                    FontSize="10"
+                                                                    Foreground="#718397"
+                                                                    Text="{Binding Description}"
+                                                                    TextWrapping="Wrap" />
+                                                            </StackPanel>
                                                         </DataTemplate>
                                                     </ListBox.ItemTemplate>
                                                 </ListBox>
