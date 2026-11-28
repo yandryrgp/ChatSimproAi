@@ -10,6 +10,27 @@ namespace ChatSimproAI.Models
 
         public string Content { get; set; } = string.Empty;
 
+        // Texto presentado en la burbuja. Content conserva intactos los comandos
+        // para que el procesamiento interno siga funcionando igual.
+        private string? _displayContent;
+
+        public string DisplayContent
+        {
+            get => _displayContent ?? Content;
+            set
+            {
+                if (_displayContent == value)
+                    return;
+
+                _displayContent = value;
+                OnPropertyChanged(nameof(DisplayContent));
+                OnPropertyChanged(nameof(HasCode));
+                OnPropertyChanged(nameof(HasMarkdown));
+                OnPropertyChanged(nameof(RenderedContent));
+                OnPropertyChanged(nameof(RenderedParts));
+            }
+        }
+
         public DateTime Timestamp { get; set; } = DateTime.Now;
 
         public bool IsUser => Role == "user";
@@ -56,23 +77,23 @@ namespace ChatSimproAI.Models
         {
             get
             {
-                if (string.IsNullOrWhiteSpace(Content))
+                if (string.IsNullOrWhiteSpace(DisplayContent))
                     return false;
 
-                if (CodeFenceRegex.IsMatch(Content))
+                if (CodeFenceRegex.IsMatch(DisplayContent))
                     return true;
 
-                string[] lines = Content.Split(
+                string[] lines = DisplayContent.Split(
                     '\n',
                     StringSplitOptions.RemoveEmptyEntries);
 
                 if (lines.Length >= 2 &&
-                    CodePattern.IsMatch(Content))
+                    CodePattern.IsMatch(DisplayContent))
                 {
                     return true;
                 }
 
-                return SingleLineCodeRegex.IsMatch(Content.Trim());
+                return SingleLineCodeRegex.IsMatch(DisplayContent.Trim());
             }
         }
 
@@ -106,9 +127,9 @@ namespace ChatSimproAI.Models
             get
             {
                 if (!HasCode || CodeFenceRegex.IsMatch(Content))
-                    return Content;
+                    return DisplayContent;
 
-                string language = DetectLanguage();
+                string language = DetectLanguage(DisplayContent);
 
                 return $"```{language}\n{Content}\n```";
             }
