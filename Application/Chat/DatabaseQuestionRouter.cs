@@ -38,7 +38,7 @@ public static class DatabaseQuestionRouter
         if (string.IsNullOrWhiteSpace(question))
             return false;
 
-        var match = Regex.Match(question, @"^/db(?:\\s+|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        var match = Regex.Match(question, @"^/db(?:\s+|$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         if (!match.Success)
             return false;
 
