@@ -139,20 +139,39 @@ namespace ChatSimproAI.Models
                     string line = lines[i];
                     string trimmed = line.Trim();
 
-                    // Conservar bloques de código Markdown explícitos.
-                    if (trimmed.StartsWith("```") ||
-                        trimmed.StartsWith("~~~"))
+                    // Los bloques cercados se representan como componentes de código independientes.
+                    if (trimmed.StartsWith("```") || trimmed.StartsWith("~~~"))
                     {
-                        markdown.AppendLine(line);
-                        insideCodeFence = !insideCodeFence;
+                        string fence = trimmed.StartsWith("```") ? "```" : "~~~";
+                        string language = trimmed.Substring(3).Trim();
+                        var code = new StringBuilder();
                         i++;
-                        continue;
-                    }
 
-                    if (insideCodeFence)
-                    {
-                        markdown.AppendLine(line);
-                        i++;
+                        while (i < lines.Length && !lines[i].Trim().StartsWith(fence))
+                        {
+                            code.AppendLine(lines[i]);
+                            i++;
+                        }
+
+                        if (i < lines.Length)
+                            i++;
+
+                        AddMarkdownPart(parts, markdown.ToString());
+                        markdown.Clear();
+
+                        string codeContent = code.ToString().TrimEnd();
+                        if (!string.IsNullOrWhiteSpace(codeContent))
+                        {
+                            parts.Add(new MessagePart
+                            {
+                                Type = MessagePartType.Code,
+                                Language = string.IsNullOrWhiteSpace(language)
+                                    ? DetectLanguage(codeContent)
+                                    : language,
+                                Content = codeContent
+                            });
+                        }
+
                         continue;
                     }
 
@@ -192,8 +211,9 @@ namespace ChatSimproAI.Models
 
                             parts.Add(new MessagePart
                             {
-                                Type = MessagePartType.Markdown,
-                                Content = $"```{language}\n{codeContent}\n```"
+                                Type = MessagePartType.Code,
+                                Language = language,
+                                Content = codeContent
                             });
                         }
 
