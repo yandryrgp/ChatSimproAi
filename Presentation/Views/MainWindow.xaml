@@ -247,6 +247,7 @@
 
                                         <Border
                                             x:Name="RowBorder"
+                                            HorizontalAlignment="Left"
                                             Background="#FFFFFF"
                                             BorderBrush="#CBD5E1"
                                             BorderThickness="0,0,0,1">
@@ -268,12 +269,12 @@
                                                             BorderBrush="#D5DEE8"
                                                             BorderThickness="0,0,1,0">
 
-                                                            <TextBlock
-                                                                VerticalAlignment="Center"
-                                                                FontSize="12"
-                                                                Foreground="#263746"
-                                                                Text="{Binding}"
-                                                                TextWrapping="Wrap" />
+                                                            <markdown:MarkdownViewer
+                                                                Padding="0"
+                                                                HorizontalAlignment="Left"
+                                                                Background="Transparent"
+                                                                Markdown="{Binding}"
+                                                                Theme="Light" />
 
                                                         </Border>
                                                     </DataTemplate>
