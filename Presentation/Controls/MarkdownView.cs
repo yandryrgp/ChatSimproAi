@@ -137,24 +137,25 @@ public sealed class MarkdownView : Grid
 
     private void CoreWebView2_NavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs e)
     {
-        if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var uri) &&
-            uri.Scheme is "http" or "https" or "mailto")
+        // No bloquear la navegación interna que WebView2 necesita para cargar NavigateToString.
+        if (!e.IsUserInitiated ||
+            !Uri.TryCreate(e.Uri, UriKind.Absolute, out var uri))
+            return;
+
+        if (uri.Scheme is "http" or "https" or "mailto")
         {
             e.Cancel = true;
 
-            if (uri.Scheme is "http" or "https")
+            try
             {
-                try
-                {
-                    Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
-                }
-                catch
-                {
-                    // No interrumpir el chat si Windows no puede abrir el vínculo.
-                }
+                Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+            }
+            catch
+            {
+                // No interrumpir el chat si Windows no puede abrir el vínculo.
             }
         }
-        else if (!string.Equals(e.Uri, "about:blank", StringComparison.OrdinalIgnoreCase))
+        else
         {
             e.Cancel = true;
         }
@@ -166,7 +167,8 @@ public sealed class MarkdownView : Grid
         {
             _browser.Visibility = Visibility.Collapsed;
             _fallback.Text = (Markdown ?? string.Empty) +
-                "\\n\\n[No se pudo renderizar el contenido HTML. Se muestra el texto original.]";
+                Environment.NewLine + Environment.NewLine +
+                $"[WebView2 no pudo cargar el documento HTML. Estado: {e.WebErrorStatus}. Se muestra el texto original.]";
             _fallback.Visibility = Visibility.Visible;
             Height = double.NaN;
             return;
