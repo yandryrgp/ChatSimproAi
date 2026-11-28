@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
-using System.Data;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -16,13 +15,11 @@ namespace ChatSimproAI.ViewModels
     {
         private readonly LMStudioService _ai;
         private readonly ConversationContextService _context;
+        private readonly DocumentService _documentService;
+        private readonly SkillService _skillService;
+        private readonly SkillMatcher _skillMatcher;
 
         private CancellationTokenSource? _generationCts;
-
-        private readonly DocumentService _documentService = new();
-
-        private readonly SkillService _skillService = new();
-        private readonly SkillMatcher _skillMatcher = new();
 
         public ObservableCollection<Skill> Skills { get; } = new();
 
@@ -56,10 +53,16 @@ namespace ChatSimproAI.ViewModels
 
         public ChatViewModel(
             LMStudioService ai,
-            ConversationContextService context)
+            ConversationContextService context,
+            DocumentService documentService,
+            SkillService skillService,
+            SkillMatcher skillMatcher)
         {
-            _ai = ai;
-            _context = context;
+            _ai = ai ?? throw new ArgumentNullException(nameof(ai));
+            _context = context ?? throw new ArgumentNullException(nameof(context));
+            _documentService = documentService ?? throw new ArgumentNullException(nameof(documentService));
+            _skillService = skillService ?? throw new ArgumentNullException(nameof(skillService));
+            _skillMatcher = skillMatcher ?? throw new ArgumentNullException(nameof(skillMatcher));
         }
 
         // ==========================================

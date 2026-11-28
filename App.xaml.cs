@@ -1,13 +1,52 @@
-﻿using SQLitePCL;
+using ChatSimproAI.Configuration;
+using ChatSimproAI.Services;
+using ChatSimproAI.ViewModels;
+using SQLitePCL;
 using System.Windows;
+
 namespace ChatSimproAI;
 
 public partial class App : Application
 {
     protected override void OnStartup(StartupEventArgs e)
     {
+        base.OnStartup(e);
         Batteries.Init();
 
-        base.OnStartup(e);
+        try
+        {
+            string settingsPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+            AppSettings settings = AppSettings.Load(settingsPath);
+
+            var aiService = new LMStudioService(
+                settings.AI.BaseUrl,
+                settings.AI.Model,
+                settings.AI.Temperature);
+
+            var conversationContext = new ConversationContextService();
+            var documentService = new DocumentService();
+            var skillService = new SkillService();
+            var skillMatcher = new SkillMatcher();
+
+            var viewModel = new ChatViewModel(
+                aiService,
+                conversationContext,
+                documentService,
+                skillService,
+                skillMatcher);
+
+            var window = new MainWindow(viewModel);
+            MainWindow = window;
+            window.Show();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                ex.GetBaseException().Message,
+                "Error al iniciar ChatSimproAI",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            Shutdown(-1);
+        }
     }
 }
