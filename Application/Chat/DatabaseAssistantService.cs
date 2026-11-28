@@ -155,15 +155,15 @@ public sealed class DatabaseAssistantService
             string sqlSkillInstructions = BuildSkillInstructions(new[] { sqlConsultantSkill });
             planningMessages.Add((
                 "system",
-                "SKILL OBLIGATORIA PARA TODAS LAS CONSULTAS /db — FASE DE PLANIFICACIÓN SQL:\\n" +
+                "SKILL OBLIGATORIA PARA TODAS LAS CONSULTAS /db — FASE DE PLANIFICACIÓN SQL:\n" +
                 sqlSkillInstructions +
-                "\\n\\nAplica estas instrucciones al esquema y a la pregunta de esta solicitud. " +
+                "\n\nAplica estas instrucciones al esquema y a la pregunta de esta solicitud. " +
                 "La Skill tiene prioridad para definir la estrategia de consulta, siempre subordinada a la política de solo lectura de la aplicación."));
         }
 
         planningMessages.Add((
             "user",
-            $"PREGUNTA:\\n{question}\\n\\nFUENTES Y ESQUEMAS DISPONIBLES:\\n{schemaContext}"));
+            $"PREGUNTA:\n{question}\n\nFUENTES Y ESQUEMAS DISPONIBLES:\n{schemaContext}"));
 
         string plan = (await _ai.SendAsync(planningMessages, cancellationToken)).Trim();
 
