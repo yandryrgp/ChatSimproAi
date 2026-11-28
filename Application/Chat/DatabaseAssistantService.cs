@@ -35,6 +35,7 @@ public sealed class DatabaseAssistantService
     public async Task<string?> TryAnswerAsync(
         string question,
         bool forceDatabase = false,
+        Skill? explicitlySelectedSkill = null,
         CancellationToken cancellationToken = default)
     {
         if (forceDatabase && string.IsNullOrWhiteSpace(question))
@@ -61,6 +62,14 @@ public sealed class DatabaseAssistantService
         // La especialidad analítica se activa siempre que esté instalada y habilitada.
         var installedSkills = _skillService.GetSkills();
         var activeSkills = _skillMatcher.FindRelevantSkills(question, installedSkills);
+
+        if (explicitlySelectedSkill != null &&
+            explicitlySelectedSkill.IsEnabled &&
+            !activeSkills.Any(skill => string.Equals(
+                skill.Name, explicitlySelectedSkill.Name, StringComparison.OrdinalIgnoreCase)))
+        {
+            activeSkills.Add(explicitlySelectedSkill);
+        }
 
         var dataAnalysisSkill = installedSkills.FirstOrDefault(skill =>
             skill.IsEnabled &&
