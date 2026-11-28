@@ -23,8 +23,6 @@ namespace ChatSimproAI.Models
         [ObservableProperty]
         private string status = "Pendiente";
 
-        public bool IsFolderDocument { get; set; }
-
         public List<DocumentChunk> Chunks { get; set; } = new();
 
         public int ChunkCount => Chunks.Count;

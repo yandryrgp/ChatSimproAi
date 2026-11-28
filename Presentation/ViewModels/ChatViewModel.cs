@@ -45,6 +45,12 @@ namespace ChatSimproAI.ViewModels
         private string status = "Iniciando conexión...";
 
         [ObservableProperty]
+        private string folderPath = string.Empty;
+
+        [ObservableProperty]
+        private string folderStatus = string.Empty;
+
+        [ObservableProperty]
         private bool isBusy;
 
         // Estados de conexión:
