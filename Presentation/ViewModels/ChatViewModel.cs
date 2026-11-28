@@ -40,7 +40,7 @@ namespace ChatSimproAI.ViewModels
         [ObservableProperty]
         private string inputText = string.Empty;
 
-        public ObservableCollection<string> AutocompleteSuggestions { get; } = new();
+        public ObservableCollection<AutocompleteSuggestion> AutocompleteSuggestions { get; } = new();
 
         [ObservableProperty]
         private bool isAutocompleteOpen;
@@ -67,20 +67,29 @@ namespace ChatSimproAI.ViewModels
             int tokenStart = value.LastIndexOfAny(new[] { ' ', '\t', '\r', '\n' }) + 1;
             string trailingToken = value[tokenStart..];
 
-            // Al escribir /skill o /docs completos, muestra inmediatamente
-            // sus opciones sin exigir un espacio al final.
             bool exactSkillCommand = trailingToken.Equals("/skill", StringComparison.OrdinalIgnoreCase);
             bool exactDocsCommand = trailingToken.Equals("/docs", StringComparison.OrdinalIgnoreCase);
             if (exactSkillCommand || exactDocsCommand)
             {
                 bool skillCommand = exactSkillCommand;
-                IEnumerable<string> directOptions = skillCommand
-                    ? Skills.Where(skill => skill.IsEnabled).Select(skill => skill.Name)
-                    : AttachedDocuments.Select(document => document.FileName);
+                IEnumerable<AutocompleteSuggestion> directOptions = skillCommand
+                    ? Skills.Where(skill => skill.IsEnabled).Select(skill => new AutocompleteSuggestion
+                    {
+                        Name = skill.Name,
+                        Description = string.IsNullOrWhiteSpace(skill.Description)
+                            ? "Instrucciones especializadas para esta tarea."
+                            : skill.Description
+                    })
+                    : AttachedDocuments.Select(document => new AutocompleteSuggestion
+                    {
+                        Name = document.FileName,
+                        Description = $"{document.Extension.TrimStart('.').ToUpperInvariant()} · Consultar este documento"
+                    });
 
-                foreach (string option in directOptions
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .OrderBy(option => option, StringComparer.OrdinalIgnoreCase))
+                foreach (var option in directOptions
+                    .GroupBy(option => option.Name, StringComparer.OrdinalIgnoreCase)
+                    .Select(group => group.First())
+                    .OrderBy(option => option.Name, StringComparer.OrdinalIgnoreCase))
                     AutocompleteSuggestions.Add(option);
 
                 if (AutocompleteSuggestions.Count > 0)
@@ -91,19 +100,22 @@ namespace ChatSimproAI.ViewModels
                 return;
             }
 
-            // Los comandos parciales (/sk, /do, /db) conservan su sugerencia.
+            // Los comandos parciales (/sk, /do, /db) muestran nombre y finalidad.
             if (trailingToken.StartsWith("/", StringComparison.Ordinal) &&
                 (tokenStart == 0 || char.IsWhiteSpace(value[tokenStart - 1])))
             {
-                string[] commands = { "skill", "docs", "db" };
-                var commandMatches = commands
-                    .Where(command => command.StartsWith(trailingToken[1..], StringComparison.OrdinalIgnoreCase))
-                    .ToList();
+                var commands = new[]
+                {
+                    new AutocompleteSuggestion { Name = "skill", Description = "Activa instrucciones especializadas para una tarea." },
+                    new AutocompleteSuggestion { Name = "docs", Description = "Selecciona un documento cargado para consultarlo." },
+                    new AutocompleteSuggestion { Name = "db", Description = "Consulta información directamente en las bases de datos conectadas." }
+                };
 
-                foreach (string command1 in commandMatches)
-                    AutocompleteSuggestions.Add(command1);
+                foreach (var commandOption in commands.Where(option =>
+                    option.Name.StartsWith(trailingToken[1..], StringComparison.OrdinalIgnoreCase)))
+                    AutocompleteSuggestions.Add(commandOption);
 
-                if (commandMatches.Count > 0)
+                if (AutocompleteSuggestions.Count > 0)
                 {
                     AutocompleteTitle = "COMANDOS";
                     IsAutocompleteOpen = true;
@@ -122,25 +134,36 @@ namespace ChatSimproAI.ViewModels
                 return;
 
             string command = isSkill ? "/skill " : "/docs ";
-            string typed = value[(commandStart + command.Length)..];            if (typed.Contains('\n') || typed.Contains('\r'))
+            string typed = value[(commandStart + command.Length)..];
+            if (typed.Contains('\n') || typed.Contains('\r'))
                 return;
 
-            // Tras elegir una opción, el comando queda completo y deja de sugerir.
-            IEnumerable<string> options = isSkill
-                ? Skills.Where(skill => skill.IsEnabled).Select(skill => skill.Name)
-                : AttachedDocuments.Select(document => document.FileName);
+            IEnumerable<AutocompleteSuggestion> options = isSkill
+                ? Skills.Where(skill => skill.IsEnabled).Select(skill => new AutocompleteSuggestion
+                {
+                    Name = skill.Name,
+                    Description = string.IsNullOrWhiteSpace(skill.Description)
+                        ? "Instrucciones especializadas para esta tarea."
+                        : skill.Description
+                })
+                : AttachedDocuments.Select(document => new AutocompleteSuggestion
+                {
+                    Name = document.FileName,
+                    Description = $"{document.Extension.TrimStart('.').ToUpperInvariant()} · Consultar este documento"
+                });
 
             if (options.Any(option =>
-                typed.StartsWith(option + " ", StringComparison.OrdinalIgnoreCase)))
+                typed.StartsWith(option.Name + " ", StringComparison.OrdinalIgnoreCase)))
                 return;
 
             var matches = options
-                .Where(option => option.StartsWith(typed, StringComparison.OrdinalIgnoreCase))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderBy(option => option, StringComparer.OrdinalIgnoreCase)
+                .Where(option => option.Name.StartsWith(typed, StringComparison.OrdinalIgnoreCase))
+                .GroupBy(option => option.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(group => group.First())
+                .OrderBy(option => option.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-            foreach (string match in matches)
+            foreach (var match in matches)
                 AutocompleteSuggestions.Add(match);
 
             if (matches.Count == 0)
@@ -150,8 +173,12 @@ namespace ChatSimproAI.ViewModels
             IsAutocompleteOpen = true;
         }
 
-        public void SelectAutocompleteSuggestion(string suggestion)
+        public void SelectAutocompleteSuggestion(AutocompleteSuggestion suggestion)
         {
+            if (suggestion is null || string.IsNullOrWhiteSpace(suggestion.Name))
+                return;
+
+            string suggestionName = suggestion.Name;
             int skillStart = InputText.LastIndexOf("/skill ", StringComparison.OrdinalIgnoreCase);
             int docsStart = InputText.LastIndexOf("/docs ", StringComparison.OrdinalIgnoreCase);
             int tokenStart = InputText.LastIndexOfAny(new[] { ' ', '\t', '\r', '\n' }) + 1;
@@ -161,10 +188,10 @@ namespace ChatSimproAI.ViewModels
             string prefix;
 
             if (skillStart < 0 && docsStart < 0 && !exactSkillCommand && !exactDocsCommand &&
-                new[] { "skill", "docs", "db" }.Contains(suggestion, StringComparer.OrdinalIgnoreCase))
+                new[] { "skill", "docs", "db" }.Contains(suggestionName, StringComparer.OrdinalIgnoreCase))
             {
                 prefix = InputText[..tokenStart];
-                InputText = prefix + "/" + suggestion.ToLowerInvariant() + " ";
+                InputText = prefix + "/" + suggestionName.ToLowerInvariant() + " ";
                 IsAutocompleteOpen = false;
                 AutocompleteSuggestions.Clear();
                 return;
@@ -192,9 +219,7 @@ namespace ChatSimproAI.ViewModels
             if (prefix.Length > 0 && !char.IsWhiteSpace(prefix[^1]))
                 prefix += " ";
 
-            // La directiva permanece en el mensaje para que el parser active
-            // el Skill o el documento al enviar la consulta.
-            string selectedCommand = command + suggestion + " ";
+            string selectedCommand = command + suggestionName + " ";
             InputText = prefix + selectedCommand + suffix.TrimStart();
             IsAutocompleteOpen = false;
             AutocompleteSuggestions.Clear();
