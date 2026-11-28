@@ -246,16 +246,18 @@ public sealed class ConversationPdfExporter
     private static bool IsEmojiCodePoint(int codePoint)
     {
         return
-            codePoint is >= 0x1F000 and <= 0x1FAFF or
-            codePoint is >= 0x1FC00 and <= 0x1FFFD or
-            codePoint is >= 0x2600 and <= 0x27BF or
-            codePoint is >= 0x2300 and <= 0x23FF or
-            codePoint is >= 0x2B00 and <= 0x2BFF or
-            codePoint is >= 0x1F1E6 and <= 0x1F1FF or
-            codePoint is >= 0x1F3FB and <= 0x1F3FF or
-            codePoint is >= 0xE0020 and <= 0xE007F or
-            codePoint is 0x00A9 or 0x00AE or 0x203C or 0x2049 or
-            0x2122 or 0x2139 or 0x3030 or 0x303D or 0x3297 or 0x3299 or
-            0x200D or 0x20E3 or 0xFE0E or 0xFE0F;
+            (codePoint >= 0x1F000 && codePoint <= 0x1FAFF) ||
+            (codePoint >= 0x1FC00 && codePoint <= 0x1FFFD) ||
+            (codePoint >= 0x2600 && codePoint <= 0x27BF) ||
+            (codePoint >= 0x2300 && codePoint <= 0x23FF) ||
+            (codePoint >= 0x2B00 && codePoint <= 0x2BFF) ||
+            (codePoint >= 0xE0020 && codePoint <= 0xE007F) ||
+            codePoint == 0x00A9 || codePoint == 0x00AE ||
+            codePoint == 0x203C || codePoint == 0x2049 ||
+            codePoint == 0x2122 || codePoint == 0x2139 ||
+            codePoint == 0x3030 || codePoint == 0x303D ||
+            codePoint == 0x3297 || codePoint == 0x3299 ||
+            codePoint == 0x200D || codePoint == 0x20E3 ||
+            codePoint == 0xFE0E || codePoint == 0xFE0F;
     }
 }
