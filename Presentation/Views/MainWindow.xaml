@@ -333,7 +333,7 @@
                                 Cursor="Hand"
                                 FontSize="10"
                                 Foreground="#536579"
-                                ToolTip="Copiar respuesta">
+                                ToolTip="Copiar mensaje">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Margin="0,0,5,0" Text="▢" />
                                     <TextBlock Text="Copiar" />
@@ -450,7 +450,6 @@
                 <!--  MENSAJE DEL USUARIO  -->
                 <DataTrigger Binding="{Binding IsUser}" Value="True">
 
-                    <Setter TargetName="CopyMessageButton" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="Bubble" Property="HorizontalAlignment" Value="Right" />
 
                     <Setter TargetName="Bubble" Property="Background" Value="#EAF3FF" />
