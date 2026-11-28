@@ -1107,6 +1107,90 @@
                             </StackPanel>
                         </Border>
 
+                        <!--  SKILL SELECCIONADO  -->
+                        <Border
+                            Margin="0,0,0,8"
+                            Padding="9,6"
+                            Background="#EAF4FF"
+                            BorderBrush="#B8D8F5"
+                            BorderThickness="1"
+                            CornerRadius="9">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedSkill}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedSkill}" Value="{x:Static sys:String.Empty}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <DockPanel LastChildFill="True">
+                                <Button
+                                    DockPanel.Dock="Right"
+                                    Padding="6,1"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Command="{Binding ClearExplicitSelectionCommand}"
+                                    Content="×"
+                                    Foreground="#28649B"
+                                    ToolTip="Quitar Skill seleccionado" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="#28649B"
+                                    Text="{Binding SelectedSkill.Name, StringFormat=Skill: {0}}" />
+                            </DockPanel>
+                        </Border>
+
+                        <!--  DOCUMENTO SELECCIONADO  -->
+                        <Border
+                            Margin="0,0,0,8"
+                            Padding="9,6"
+                            Background="#EFF7F2"
+                            BorderBrush="#B9DCC7"
+                            BorderThickness="1"
+                            CornerRadius="9">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedDocument}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedDocument.FileName}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding SelectedDocument.FileName}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <DockPanel LastChildFill="True">
+                                <Button
+                                    DockPanel.Dock="Right"
+                                    Padding="6,1"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Command="{Binding ClearExplicitSelectionCommand}"
+                                    Content="×"
+                                    Foreground="#39734E"
+                                    ToolTip="Quitar documento seleccionado" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="#39734E"
+                                    Text="{Binding SelectedDocument.FileName, StringFormat=Documento: {0}}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </Border>
+
                         <Border
                             Margin="0,0,0,8"
                             Padding="4"
