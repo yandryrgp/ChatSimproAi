@@ -46,6 +46,16 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => ChatScrollViewer.ScrollToEnd()));
     }
 
+    private void MarkdownViewer_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        // El MarkdownViewer puede consumir la rueda del ratón internamente.
+        // Reenviamos el desplazamiento al ScrollViewer principal del chat.
+        ChatScrollViewer.ScrollToVerticalOffset(
+            ChatScrollViewer.VerticalOffset - e.Delta);
+
+        e.Handled = true;
+    }
+
     private void ViewModel_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(ChatViewModel.IsBusy))
