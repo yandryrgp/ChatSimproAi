@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace ChatSimproAI.Infrastructure.DataSources;
@@ -18,32 +19,120 @@ public static class ReadOnlySqlPolicy
             throw new InvalidOperationException("La IA no generó una consulta SQL.");
 
         string query = sql.Trim();
+        string queryForValidation = RemoveComments(query);
 
-        if (query.Contains("--", StringComparison.Ordinal) ||
-            query.Contains("/*", StringComparison.Ordinal) ||
-            query.Contains("*/", StringComparison.Ordinal))
-            throw new InvalidOperationException("La consulta contiene comentarios SQL y fue rechazada.");
-
-        int semicolon = query.IndexOf(';');
+        int semicolon = queryForValidation.IndexOf(';');
         if (semicolon >= 0)
         {
-            if (semicolon != query.Length - 1 || query.LastIndexOf(';') != semicolon)
+            if (semicolon != queryForValidation.Length - 1 ||
+                queryForValidation.LastIndexOf(';') != semicolon)
                 throw new InvalidOperationException("Solo se permite una sentencia SQL por consulta.");
 
             query = query[..semicolon].TrimEnd();
+            queryForValidation = queryForValidation[..semicolon].TrimEnd();
         }
 
-        if (!SelectStatement.IsMatch(query) ||
-            (query.StartsWith("WITH", StringComparison.OrdinalIgnoreCase) &&
-             !Regex.IsMatch(query, @"\bSELECT\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)))
+        if (!SelectStatement.IsMatch(queryForValidation) ||
+            (queryForValidation.StartsWith("WITH", StringComparison.OrdinalIgnoreCase) &&
+             !Regex.IsMatch(queryForValidation, @"\bSELECT\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)))
             throw new InvalidOperationException("Solo se permiten consultas de lectura SELECT o CTE que terminen en SELECT.");
 
-        if (ForbiddenTokens.IsMatch(query))
+        if (ForbiddenTokens.IsMatch(queryForValidation))
             throw new InvalidOperationException("La consulta contiene una operación SQL no permitida.");
 
         if (query.Contains('\0'))
             throw new InvalidOperationException("La consulta contiene caracteres no válidos.");
 
         return query;
+    }
+
+    private static string RemoveComments(string sql)
+    {
+        var result = new StringBuilder(sql.Length);
+        char quote = '\0';
+        bool bracketIdentifier = false;
+
+        for (int i = 0; i < sql.Length; i++)
+        {
+            char current = sql[i];
+            char next = i + 1 < sql.Length ? sql[i + 1] : '\0';
+
+            if (quote != '\0')
+            {
+                result.Append(current);
+                if (current == quote)
+                {
+                    if (next == quote)
+                    {
+                        result.Append(next);
+                        i++;
+                    }
+                    else
+                    {
+                        quote = '\0';
+                    }
+                }
+                continue;
+            }
+
+            if (bracketIdentifier)
+            {
+                result.Append(current);
+                if (current == ']')
+                    bracketIdentifier = false;
+                continue;
+            }
+
+            if (current is '\'' or '"' or '`')
+            {
+                quote = current;
+                result.Append(current);
+                continue;
+            }
+
+            if (current == '[')
+            {
+                bracketIdentifier = true;
+                result.Append(current);
+                continue;
+            }
+
+            if (current == '-' && next == '-')
+            {
+                result.Append("  ");
+                i += 2;
+                while (i < sql.Length && sql[i] is not '\r' and not '\n')
+                {
+                    result.Append(' ');
+                    i++;
+                }
+                if (i < sql.Length)
+                    result.Append(sql[i]);
+                continue;
+            }
+
+            if (current == '/' && next == '*')
+            {
+                result.Append("  ");
+                i += 2;
+                while (i < sql.Length)
+                {
+                    if (sql[i] == '*' && i + 1 < sql.Length && sql[i + 1] == '/')
+                    {
+                        result.Append("  ");
+                        i++;
+                        break;
+                    }
+
+                    result.Append(sql[i] is '\r' or '\n' ? sql[i] : ' ');
+                    i++;
+                }
+                continue;
+            }
+
+            result.Append(current);
+        }
+
+        return result.ToString();
     }
 }
