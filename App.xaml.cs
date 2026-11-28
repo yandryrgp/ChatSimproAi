@@ -1,5 +1,6 @@
 using ChatSimproAI.Application.Documents;
 using ChatSimproAI.Application.Chat;
+using ChatSimproAI.Application.Exporting;
 using ChatSimproAI.Configuration;
 using ChatSimproAI.Infrastructure.DataSources;
 using ChatSimproAI.Presentation.Dialogs;
@@ -39,6 +40,7 @@ public partial class App : System.Windows.Application
             services.AddSingleton<ConversationContextService>();
             services.AddSingleton<ChatContextBuilder>();
             services.AddSingleton<DatabaseAssistantService>();
+            services.AddSingleton<ConversationPdfExporter>();
             services.AddSingleton<DocumentService>();
             services.AddSingleton<DocumentChunker>();
             services.AddSingleton<DocumentSearchService>();
