@@ -1,8 +1,8 @@
+using ChatSimproAI.Core.Documents;
+using ChatSimproAI.Models;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using ChatSimproAI.Core.Documents;
-using ChatSimproAI.Models;
 
 namespace ChatSimproAI.Application.Documents;
 
@@ -110,7 +110,7 @@ public sealed class DocumentSearchService
         int totalChunks,
         string originalQuestion)
     {
-        string[] tokens = Tokenize(chunk.Content);
+        string[] tokens = Tokenize(chunk.Content).ToArray();
         if (tokens.Length == 0)
             return 0;
 

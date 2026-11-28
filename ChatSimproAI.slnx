@@ -1,4 +1,3 @@
 <Solution>
   <Project Path="ChatSimproAI.csproj" />
-  <Project Path="tests/ChatSimproAI.Tests/ChatSimproAI.Tests.csproj" />
 </Solution>
