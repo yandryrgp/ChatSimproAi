@@ -93,10 +93,11 @@ public sealed class DatabaseAssistantService
         var planningMessages = new List<(string Role, string Content)>
         {
             ("system",
-                "Eres el planificador SQL de ChatSimproAI. Determina si la pregunta requiere consultar las bases de datos. " +
+                "Eres el planificador SQL interno de ChatSimproAI. Prepara una consulta de solo lectura para la pregunta recibida. " +
                 "La solicitud ya fue clasificada como una pregunta explícita sobre datos almacenados. " +
                 "Responde únicamente un objeto JSON válido con las propiedades sourceId (GUID) y sql (consulta SQL). " +
                 "Usa exclusivamente tablas y columnas presentes en el esquema. Genera una sola consulta SELECT. " +
+                "Selecciona únicamente los campos necesarios para responder la pregunta; nunca uses SELECT *. " +
                 "No uses comentarios, varias sentencias, PRAGMA, ATTACH, CTE ni operaciones de escritura. " +
                 "Incluye LIMIT 100 cuando corresponda. No inventes datos ni nombres de columnas. " +
                 "No respondas preguntas sobre estructura, esquema, tablas, columnas ni metadatos: esas solicitudes se bloquean antes de llegar aquí. " +
