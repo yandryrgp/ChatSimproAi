@@ -27,6 +27,86 @@ public sealed class DatabaseManager
         return await connector.DiscoverSchemaAsync(connection, cancellationToken);
     }
 
+    public async Task<List<(string Table, string Column, string Value)>> DiscoverTextValuesAsync(
+        DataSourceConfig config,
+        DatabaseSchema schema,
+        int maxColumns = 40,
+        int maxValuesPerColumn = 50,
+        CancellationToken cancellationToken = default)
+    {
+        ValidateConfig(config);
+
+        if (maxColumns is < 1 or > 100)
+            throw new ArgumentOutOfRangeException(nameof(maxColumns));
+        if (maxValuesPerColumn is < 1 or > 200)
+            throw new ArgumentOutOfRangeException(nameof(maxValuesPerColumn));
+
+        // El catálogo usa actualmente el conector SQLite, único proveedor registrado.
+        if (config.Provider != DatabaseProvider.SQLite)
+            return new List<(string, string, string)>();
+
+        var connector = _factory.GetConnector(config.Provider);
+        await using var connection = connector.CreateConnection(config.ConnectionString);
+        await connection.OpenAsync(cancellationToken);
+
+        var candidates = schema.Tables
+            .SelectMany(table => table.Columns
+                .Where(column => !IsClearlyNonText(column.DataType))
+                .Select(column => (Table: table.Name, Column: column.Name, DataType: column.DataType)))
+            .Take(maxColumns)
+            .ToList();
+
+        var values = new List<(string Table, string Column, string Value)>();
+
+        foreach (var candidate in candidates)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            string tableName = QuoteIdentifier(candidate.Table);
+            string columnName = QuoteIdentifier(candidate.Column);
+
+            await using var command = connection.CreateCommand();
+            command.CommandText = $"""
+                SELECT DISTINCT CAST({columnName} AS TEXT)
+                FROM {tableName}
+                WHERE typeof({columnName}) = 'text'
+                  AND TRIM(CAST({columnName} AS TEXT)) <> ''
+                LIMIT {maxValuesPerColumn};
+                """;
+            command.CommandTimeout = 8;
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                if (reader.IsDBNull(0))
+                    continue;
+
+                string value = reader.GetString(0).Trim();
+                if (value.Length is > 0 and <= 160)
+                    values.Add((candidate.Table, candidate.Column, value));
+            }
+        }
+
+        return values;
+    }
+
+    private static bool IsClearlyNonText(string dataType)
+    {
+        string type = dataType.Trim().ToUpperInvariant();
+        return type.Contains("INT", StringComparison.Ordinal) ||
+               type.Contains("REAL", StringComparison.Ordinal) ||
+               type.Contains("FLOA", StringComparison.Ordinal) ||
+               type.Contains("DOUB", StringComparison.Ordinal) ||
+               type.Contains("NUM", StringComparison.Ordinal) ||
+               type.Contains("DEC", StringComparison.Ordinal) ||
+               type.Contains("BOOL", StringComparison.Ordinal) ||
+               type.Contains("BLOB", StringComparison.Ordinal) ||
+               type.Contains("BINARY", StringComparison.Ordinal);
+    }
+
+    private static string QuoteIdentifier(string identifier) =>
+        "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+
     public async Task<DatabaseQueryResult> ExecuteReadOnlyQueryAsync(
         DataSourceConfig config,
         string sql,
