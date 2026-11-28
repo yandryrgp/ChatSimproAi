@@ -279,9 +279,11 @@ namespace ChatSimproAI.ViewModels
                 var explicitSelection = ResolveExplicitSelection(rawQuestion);
                 string question = explicitSelection.Question;
 
-                string? databaseAnswer = await _databaseAssistant.TryAnswerAsync(
-                    question,
-                    cts.Token);
+                // Cuando el usuario selecciona un documento explícitamente,
+                // la consulta queda aislada de bases de datos y otras fuentes.
+                string? databaseAnswer = explicitSelection.Document == null
+                    ? await _databaseAssistant.TryAnswerAsync(question, cts.Token)
+                    : null;
 
                 cts.Token.ThrowIfCancellationRequested();
 
@@ -317,11 +319,17 @@ namespace ChatSimproAI.ViewModels
                 if (lastUserIndex >= 0)
                     history[lastUserIndex] = ("user", question);
 
+                // El inventario enviado al prompt también se limita al documento
+                // seleccionado; así el modelo no recibe nombres ni metadatos de otros archivos.
+                var documentsInScope = explicitSelection.Document != null
+                    ? new List<DocumentItem> { explicitSelection.Document }
+                    : AttachedDocuments.ToList();
+
                 var prompt = _chatContextBuilder.Build(
                     history,
                     relevantSkills,
                     documentContextItems,
-                    AttachedDocuments.ToList());
+                    documentsInScope);
 
                 var currentUserMessage = Messages.LastOrDefault(message => message.IsUser);
                 if (currentUserMessage != null)
