@@ -67,7 +67,31 @@ namespace ChatSimproAI.ViewModels
             int tokenStart = value.LastIndexOfAny(new[] { ' ', '\t', '\r', '\n' }) + 1;
             string trailingToken = value[tokenStart..];
 
-            // Primero ofrece los comandos disponibles al escribir /, /sk, /do o /db.
+            // Al escribir /skill o /docs completos, muestra inmediatamente
+            // sus opciones sin exigir un espacio al final.
+            bool exactSkillCommand = trailingToken.Equals("/skill", StringComparison.OrdinalIgnoreCase);
+            bool exactDocsCommand = trailingToken.Equals("/docs", StringComparison.OrdinalIgnoreCase);
+            if (exactSkillCommand || exactDocsCommand)
+            {
+                bool skillCommand = exactSkillCommand;
+                IEnumerable<string> directOptions = skillCommand
+                    ? Skills.Where(skill => skill.IsEnabled).Select(skill => skill.Name)
+                    : AttachedDocuments.Select(document => document.FileName);
+
+                foreach (string option in directOptions
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(option => option, StringComparer.OrdinalIgnoreCase))
+                    AutocompleteSuggestions.Add(option);
+
+                if (AutocompleteSuggestions.Count > 0)
+                {
+                    AutocompleteTitle = skillCommand ? "SKILLS DISPONIBLES" : "DOCUMENTOS CARGADOS";
+                    IsAutocompleteOpen = true;
+                }
+                return;
+            }
+
+            // Los comandos parciales (/sk, /do, /db) conservan su sugerencia.
             if (trailingToken.StartsWith("/", StringComparison.Ordinal) &&
                 (tokenStart == 0 || char.IsWhiteSpace(value[tokenStart - 1])))
             {
@@ -98,8 +122,7 @@ namespace ChatSimproAI.ViewModels
                 return;
 
             string command = isSkill ? "/skill " : "/docs ";
-            string typed = value[(commandStart + command.Length)..];
-            if (typed.Contains('\n') || typed.Contains('\r'))
+            string typed = value[(commandStart + command.Length)..];            if (typed.Contains('\n') || typed.Contains('\r'))
                 return;
 
             // Tras elegir una opción, el comando queda completo y deja de sugerir.
@@ -131,11 +154,15 @@ namespace ChatSimproAI.ViewModels
         {
             int skillStart = InputText.LastIndexOf("/skill ", StringComparison.OrdinalIgnoreCase);
             int docsStart = InputText.LastIndexOf("/docs ", StringComparison.OrdinalIgnoreCase);
+            int tokenStart = InputText.LastIndexOfAny(new[] { ' ', '\t', '\r', '\n' }) + 1;
+            string trailingToken = InputText[tokenStart..];
+            bool exactSkillCommand = trailingToken.Equals("/skill", StringComparison.OrdinalIgnoreCase);
+            bool exactDocsCommand = trailingToken.Equals("/docs", StringComparison.OrdinalIgnoreCase);
             string prefix;
-            if (skillStart < 0 && docsStart < 0 &&
+
+            if (skillStart < 0 && docsStart < 0 && !exactSkillCommand && !exactDocsCommand &&
                 new[] { "skill", "docs", "db" }.Contains(suggestion, StringComparer.OrdinalIgnoreCase))
             {
-                int tokenStart = InputText.LastIndexOfAny(new[] { ' ', '\t', '\r', '\n' }) + 1;
                 prefix = InputText[..tokenStart];
                 InputText = prefix + "/" + suggestion.ToLowerInvariant() + " ";
                 IsAutocompleteOpen = false;
@@ -143,13 +170,17 @@ namespace ChatSimproAI.ViewModels
                 return;
             }
 
-            bool isSkill = skillStart > docsStart;
-            int commandStart = isSkill ? skillStart : docsStart;
+            bool isSkill = exactSkillCommand || (!exactDocsCommand && skillStart > docsStart);
+            int commandStart = exactSkillCommand || exactDocsCommand
+                ? tokenStart
+                : isSkill ? skillStart : docsStart;
             if (commandStart < 0)
                 return;
 
             string command = isSkill ? "/skill " : "/docs ";
-            int valueStart = commandStart + command.Length;
+            int valueStart = commandStart + (exactSkillCommand || exactDocsCommand
+                ? trailingToken.Length
+                : command.Length);
             string remaining = InputText[valueStart..];
             int tokenEnd = remaining.IndexOfAny(new[] { ' ', '\t', '\r', '\n' });
             if (tokenEnd < 0)
