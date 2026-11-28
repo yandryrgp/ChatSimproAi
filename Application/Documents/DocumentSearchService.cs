@@ -141,11 +141,12 @@ public sealed class DocumentSearchService
         return score;
     }
 
-    private static IEnumerable<string> Tokenize(string value)
+    private static string[] Tokenize(string value)
     {
         string normalized = Normalize(value);
         return Regex.Matches(normalized, @"[\p{L}\p{N}_]{2,}")
-            .Select(match => match.Value);
+            .Select(match => match.Value)
+            .ToArray();
     }
 
     private static string Normalize(string value)
