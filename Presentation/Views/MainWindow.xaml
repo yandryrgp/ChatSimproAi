@@ -1205,6 +1205,7 @@
                                         VerticalScrollBarVisibility="Auto" />
 
                                     <Popup
+                                        DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"
                                         AllowsTransparency="True"
                                         IsOpen="{Binding IsAutocompleteOpen}"
                                         Placement="Top"
