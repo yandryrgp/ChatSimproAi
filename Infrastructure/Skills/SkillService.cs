@@ -13,15 +13,46 @@ namespace ChatSimproAI.Services
 
         public SkillService()
         {
-            string appDirectory = Path.Combine(
+            string legacyAppDirectory = Path.Combine(
                 Environment.GetFolderPath(
                     Environment.SpecialFolder.LocalApplicationData),
                 "ChatSimproAI");
 
-            _skillsDirectory = Path.Combine(appDirectory, "Skills");
-            _settingsFile = Path.Combine(appDirectory, "skills-settings.json");
+            string legacySkillsDirectory = Path.Combine(
+                legacyAppDirectory, "Skills");
+            string legacySettingsFile = Path.Combine(
+                legacyAppDirectory, "skills-settings.json");
+
+            _skillsDirectory = Path.Combine(AppContext.BaseDirectory, "Skills");
+            _settingsFile = Path.Combine(_skillsDirectory, "skills-settings.json");
 
             Directory.CreateDirectory(_skillsDirectory);
+            MigrateLegacySkills(legacySkillsDirectory, legacySettingsFile);
+        }
+
+        // MIGRAR SKILLS DE LA UBICACIÓN ANTERIOR
+        private void MigrateLegacySkills(
+            string legacySkillsDirectory,
+            string legacySettingsFile)
+        {
+            if (Directory.Exists(legacySkillsDirectory))
+            {
+                foreach (string legacyDirectory in Directory.GetDirectories(
+                    legacySkillsDirectory))
+                {
+                    string destination = Path.Combine(
+                        _skillsDirectory,
+                        Path.GetFileName(legacyDirectory));
+
+                    if (!Directory.Exists(destination))
+                        CopyDirectory(legacyDirectory, destination);
+                }
+            }
+
+            if (File.Exists(legacySettingsFile) && !File.Exists(_settingsFile))
+            {
+                File.Copy(legacySettingsFile, _settingsFile);
+            }
         }
 
         // IMPORTAR DESDE UNA CARPETA
