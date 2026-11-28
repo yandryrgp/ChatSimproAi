@@ -9,7 +9,7 @@ namespace ChatSimproAI.Services
     {
         private readonly HttpClient _http;
         private readonly string _baseUrl;
-        private readonly string _model;
+        private string _model;
         private readonly double _temperature;
 
         public string Model => _model;
@@ -53,18 +53,32 @@ namespace ChatSimproAI.Services
 
             using var json = JsonDocument.Parse(content);
 
-            var models = json.RootElement.GetProperty("data");
-
-            bool exists = models.EnumerateArray().Any(item =>
-                string.Equals(
-                    item.GetProperty("id").GetString(),
-                    _model,
-                    StringComparison.OrdinalIgnoreCase));
-
-            if (!exists)
+            if (!json.RootElement.TryGetProperty("data", out var models) ||
+                models.ValueKind != JsonValueKind.Array)
             {
-                throw new Exception(
-                    $"El modelo configurado '{_model}' no está disponible en LM Studio.");
+                throw new InvalidOperationException(
+                    "La respuesta de LM Studio no contiene una lista válida de modelos.");
+            }
+
+            var availableModels = models.EnumerateArray()
+                .Where(item => item.TryGetProperty("id", out var id) &&
+                               id.ValueKind == JsonValueKind.String)
+                .Select(item => item.GetProperty("id").GetString())
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Cast<string>()
+                .ToList();
+
+            if (availableModels.Count == 0)
+                throw new InvalidOperationException("LM Studio no tiene modelos cargados.");
+
+            if (string.IsNullOrWhiteSpace(_model))
+            {
+                _model = availableModels[0];
+            }
+            else if (!availableModels.Contains(_model, StringComparer.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    $"El modelo configurado '{_model}' no está disponible. Modelos cargados: {string.Join(", ", availableModels)}");
             }
 
             return _model;
