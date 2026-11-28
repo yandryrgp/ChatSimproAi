@@ -50,11 +50,69 @@ public partial class MainWindow : Window
 
     private void MessageInput_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (_viewModel.IsAutocompleteOpen)
+        {
+            if (e.Key is Key.Down or Key.Up)
+            {
+                e.Handled = true;
+                if (AutocompleteList.Items.Count > 0)
+                {
+                    int index = AutocompleteList.SelectedIndex;
+                    index = e.Key == Key.Down
+                        ? Math.Min(index + 1, AutocompleteList.Items.Count - 1)
+                        : Math.Max(index < 0 ? 0 : index - 1, 0);
+                    AutocompleteList.SelectedIndex = index;
+                    AutocompleteList.ScrollIntoView(AutocompleteList.SelectedItem);
+                }
+                return;
+            }
+
+            if (e.Key is Key.Enter or Key.Tab)
+            {
+                e.Handled = true;
+                if (AutocompleteList.SelectedItem is string selected)
+                    _viewModel.SelectAutocompleteSuggestion(selected);
+                else if (AutocompleteList.Items.Count > 0)
+                    _viewModel.SelectAutocompleteSuggestion(AutocompleteList.Items[0] as string ?? string.Empty);
+
+                MessageInput.CaretIndex = MessageInput.Text.Length;
+                MessageInput.Focus();
+                return;
+            }
+
+            if (e.Key == Key.Escape)
+            {
+                e.Handled = true;
+                _viewModel.IsAutocompleteOpen = false;
+                return;
+            }
+        }
+
         if (e.Key == Key.Enter && Keyboard.Modifiers != ModifierKeys.Shift)
         {
             e.Handled = true;
             if (_viewModel.SendCommand.CanExecute(null))
                 _viewModel.SendCommand.Execute(null);
+        }
+    }
+
+    private void AutocompleteList_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (AutocompleteList.SelectedItem is string selected)
+        {
+            _viewModel.SelectAutocompleteSuggestion(selected);
+            MessageInput.CaretIndex = MessageInput.Text.Length;
+            MessageInput.Focus();
+        }
+    }
+
+    private void CopyMessage_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.Button button &&
+            button.DataContext is ChatSimproAI.Models.Message message &&
+            !string.IsNullOrEmpty(message.Content))
+        {
+            Clipboard.SetText(message.Content);
         }
     }
 }
