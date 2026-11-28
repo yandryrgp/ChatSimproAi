@@ -52,7 +52,7 @@ No guardar contraseñas ni cadenas de conexión sensibles en el repositorio. Man
 - `Application`: contratos y casos de uso.
 - `Core`: modelos y contratos centrales.
 - `Infrastructure`: integración con IA, bases de datos, documentos y Skills.
-- `Presentation`: ventanas, diálogos, modelos de presentación y ViewModels.
+- `Presentation`: ventanas, diálogos, estado observable, modelos de presentación y ViewModels.
 - `Configuration`: lectura, combinación y validación de configuración.
 
 ## Estado funcional
