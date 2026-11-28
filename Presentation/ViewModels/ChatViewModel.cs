@@ -411,11 +411,12 @@ namespace ChatSimproAI.ViewModels
                 {
                     _context.AddMessage(
                         "assistant",
-                        $"Error al generar respuesta ({currentStage}):\n{ex.GetBaseException().GetType().Name}: {ex.GetBaseException().Message}"
+                        "Lo siento, no pude generar una respuesta en este momento. " +
+                        "Por favor, inténtalo nuevamente. Si el problema persiste, contacta con el administrador."
                     );
 
                     GenerationState = "Error";
-                    Status = "Error al generar respuesta";
+                    Status = "No se pudo generar la respuesta";
                 }
             }
             finally
