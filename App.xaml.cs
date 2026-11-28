@@ -48,6 +48,7 @@ public partial class App : System.Windows.Application
             services.AddSingleton<DatabaseConnectorFactory>();
             services.AddSingleton<DatabaseManager>();
             services.AddSingleton<DatabaseSchemaCatalog>();
+            services.AddSingleton<DatabaseValueCatalog>();
             services.AddSingleton<ChatViewModel>();
             services.AddSingleton<MainWindow>();
 
