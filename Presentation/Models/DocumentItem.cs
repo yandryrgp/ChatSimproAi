@@ -1,4 +1,4 @@
-﻿
+using ChatSimproAI.Core.Documents;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace ChatSimproAI.Models
@@ -22,6 +22,10 @@ namespace ChatSimproAI.Models
 
         [ObservableProperty]
         private string status = "Pendiente";
+
+        public List<DocumentChunk> Chunks { get; set; } = new();
+
+        public int ChunkCount => Chunks.Count;
 
         public int CharacterCount => Content.Length;
 
