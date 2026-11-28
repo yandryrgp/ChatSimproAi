@@ -30,6 +30,7 @@ public sealed class MarkdownView : Grid
 
     private bool _initialized;
     private bool _initializing;
+    private bool _navigationCompleted;
 
     public static readonly DependencyProperty MarkdownProperty =
         DependencyProperty.Register(
@@ -60,11 +61,20 @@ public sealed class MarkdownView : Grid
     public MarkdownView()
     {
         MinHeight = 36;
-        Height = 44;
+        Height = double.NaN;
         ClipToBounds = true;
+
+        _browser.Visibility = Visibility.Collapsed;
+        _fallback.Visibility = Visibility.Visible;
 
         Children.Add(_browser);
         Children.Add(_fallback);
+
+        _fallback.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(Markdown))
+        {
+            Source = this,
+            Mode = System.Windows.Data.BindingMode.OneWay
+        });
 
         Loaded += MarkdownView_Loaded;
         Unloaded += MarkdownView_Unloaded;
@@ -94,20 +104,18 @@ public sealed class MarkdownView : Grid
             _browser.CoreWebView2.Settings.IsWebMessageEnabled = true;
 
             _browser.CoreWebView2.NavigationStarting += CoreWebView2_NavigationStarting;
+            _browser.CoreWebView2.NavigationCompleted += CoreWebView2_NavigationCompleted;
             _browser.CoreWebView2.WebMessageReceived += CoreWebView2_WebMessageReceived;
 
             _initialized = true;
-            _fallback.Visibility = Visibility.Collapsed;
-            _browser.Visibility = Visibility.Visible;
-
             RenderMarkdown();
         }
         catch (Exception ex)
         {
             _browser.Visibility = Visibility.Collapsed;
-            _fallback.Text = "No se pudo iniciar el visor Markdown de WebView2. " +
-                             "Comprueba que Microsoft Edge WebView2 Runtime esté instalado.\n" +
-                             ex.GetBaseException().Message + "\n\n" + Markdown;
+            _fallback.Text = (Markdown ?? string.Empty) +
+                             "\n\n[Vista Markdown simplificada: no se pudo iniciar WebView2. " +
+                             "Comprueba que Microsoft Edge WebView2 Runtime esté instalado.]";
             _fallback.Visibility = Visibility.Visible;
             Height = double.NaN;
         }
@@ -122,6 +130,7 @@ public sealed class MarkdownView : Grid
         if (_initialized)
         {
             _browser.CoreWebView2.NavigationStarting -= CoreWebView2_NavigationStarting;
+            _browser.CoreWebView2.NavigationCompleted -= CoreWebView2_NavigationCompleted;
             _browser.CoreWebView2.WebMessageReceived -= CoreWebView2_WebMessageReceived;
         }
     }
@@ -151,18 +160,51 @@ public sealed class MarkdownView : Grid
         }
     }
 
+    private async void CoreWebView2_NavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs e)
+    {
+        if (!e.IsSuccess)
+        {
+            _browser.Visibility = Visibility.Collapsed;
+            _fallback.Text = (Markdown ?? string.Empty) +
+                "\\n\\n[No se pudo renderizar el contenido HTML. Se muestra el texto original.]";
+            _fallback.Visibility = Visibility.Visible;
+            Height = double.NaN;
+            return;
+        }
+
+        _navigationCompleted = true;
+        _fallback.Visibility = Visibility.Collapsed;
+        _browser.Visibility = Visibility.Visible;
+
+        try
+        {
+            string result = await _browser.ExecuteScriptAsync(
+                "Math.max(document.body.scrollHeight, document.documentElement.scrollHeight).toString()");
+            if (int.TryParse(result.Trim('"'), NumberStyles.Integer, CultureInfo.InvariantCulture, out int measured))
+                Height = Math.Clamp(measured + 12, 36, 12000);
+        }
+        catch
+        {
+            // El contenido permanece visible; el script de ResizeObserver seguirá intentando ajustar la altura.
+        }
+    }
+
     private void CoreWebView2_WebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
-        if (int.TryParse(e.TryGetWebMessageAsString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int contentHeight))
+        if (_navigationCompleted &&
+            int.TryParse(e.TryGetWebMessageAsString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int contentHeight))
         {
-            Height = Math.Clamp(contentHeight + 4, 36, 12000);
+            Height = Math.Clamp(contentHeight + 12, 36, 12000);
         }
     }
 
     private void RenderMarkdown()
     {
         if (!_initialized)
+        {
+            _fallback.Text = Markdown ?? string.Empty;
             return;
+        }
 
         string markdown = Markdown ?? string.Empty;
         string html = Markdig.Markdown.ToHtml(markdown, Pipeline);
@@ -257,6 +299,11 @@ public sealed class MarkdownView : Grid
             </html>
             """;
 
+        _navigationCompleted = false;
+        _browser.Visibility = Visibility.Collapsed;
+        _fallback.Text = markdown;
+        _fallback.Visibility = Visibility.Visible;
+        Height = double.NaN;
         _browser.NavigateToString(document);
     }
 }
