@@ -108,11 +108,55 @@ public partial class MainWindow : Window
 
     private void CopyMessage_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is System.Windows.Controls.Button button &&
-            button.DataContext is ChatSimproAI.Models.Message message &&
-            !string.IsNullOrEmpty(message.Content))
+        if (sender is not System.Windows.Controls.Button button ||
+            button.DataContext is not ChatSimproAI.Models.Message message ||
+            string.IsNullOrEmpty(message.Content))
         {
-            Clipboard.SetText(message.Content);
+            return;
         }
+
+        Clipboard.SetText(message.Content);
+
+        if (button.Content is not System.Windows.Controls.StackPanel panel ||
+            panel.Children.Count < 2 ||
+            panel.Children[0] is not System.Windows.Controls.TextBlock icon ||
+            panel.Children[1] is not System.Windows.Controls.TextBlock label)
+        {
+            return;
+        }
+
+        if (button.Tag is DispatcherTimer previousTimer)
+            previousTimer.Stop();
+
+        icon.Text = "✓";
+        label.Text = "Copiado";
+        button.Background = System.Windows.Media.Brushes.Honeydew;
+        button.Foreground = System.Windows.Media.Brushes.ForestGreen;
+        button.ToolTip = "Mensaje copiado";
+
+        var timer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(2)
+        };
+
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+
+            if (!ReferenceEquals(button.Tag, timer))
+                return;
+
+            icon.Text = "▢";
+            label.Text = "Copiar";
+            button.Background = new System.Windows.Media.SolidColorBrush(
+                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#F0F4F8"));
+            button.Foreground = new System.Windows.Media.SolidColorBrush(
+                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#536579"));
+            button.ToolTip = "Copiar mensaje";
+            button.Tag = null;
+        };
+
+        button.Tag = timer;
+        timer.Start();
     }
 }
