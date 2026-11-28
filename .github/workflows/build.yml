@@ -17,9 +17,13 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - name: Restore
-        run: dotnet restore ChatSimproAI.slnx
-      - name: Build
-        run: dotnet build ChatSimproAI.slnx --configuration Release --no-restore
-      - name: Test
+      - name: Restore application
+        run: dotnet restore ChatSimproAI.csproj
+      - name: Restore tests
+        run: dotnet restore tests/ChatSimproAI.Tests/ChatSimproAI.Tests.csproj
+      - name: Build application
+        run: dotnet build ChatSimproAI.csproj --configuration Release --no-restore
+      - name: Build tests
+        run: dotnet build tests/ChatSimproAI.Tests/ChatSimproAI.Tests.csproj --configuration Release --no-restore
+      - name: Run tests
         run: dotnet test tests/ChatSimproAI.Tests/ChatSimproAI.Tests.csproj --configuration Release --no-build
