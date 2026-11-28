@@ -185,118 +185,106 @@
                     </Grid>
                 </Border>
 
-                <!--  TABLA  -->
+                <!--  TABLA RESPONSIVA  -->
                 <Border
                     x:Name="TablePart"
-                    Margin="0,5"
-                    BorderBrush="#B8C8D8"
+                    Margin="0,8,0,10"
+                    HorizontalAlignment="Stretch"
+                    Background="#FFFFFF"
+                    BorderBrush="#D8E1EB"
                     BorderThickness="1"
-                    CornerRadius="5"
-                    Visibility="Collapsed">
+                    CornerRadius="10"
+                    Visibility="Collapsed"
+                    SnapsToDevicePixels="True">
 
-                    <ScrollViewer
-                        CanContentScroll="False"
-                        HorizontalScrollBarVisibility="Auto"
-                        VerticalScrollBarVisibility="Disabled">
+                    <Grid ClipToBounds="True">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
 
-                        <StackPanel>
+                        <!--  ENCABEZADOS: columnas de igual ancho que ocupan la burbuja  -->
+                        <ItemsControl
+                            Grid.Row="0"
+                            ItemsSource="{Binding Headers}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="{Binding DataContext.Headers.Count, RelativeSource={RelativeSource AncestorType={x:Type Border}}}" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        MinHeight="44"
+                                        Padding="13,11"
+                                        Background="#174F7A"
+                                        BorderBrush="#315F82"
+                                        BorderThickness="0,0,1,1">
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="#FFFFFF"
+                                            Text="{Binding}"
+                                            TextWrapping="Wrap" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
-                            <!--  ENCABEZADOS  -->
-                            <ItemsControl ItemsSource="{Binding Headers}">
-
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border
-                                            Width="190"
-                                            MinHeight="42"
-                                            Padding="10,9"
-                                            Background="#174F7A"
-                                            BorderBrush="#426C8E"
-                                            BorderThickness="0,0,1,1">
-
-                                            <TextBlock
-                                                VerticalAlignment="Center"
-                                                FontSize="12"
-                                                FontWeight="Bold"
-                                                Foreground="#FFFFFF"
-                                                Text="{Binding}"
-                                                TextWrapping="Wrap" />
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-
-                            </ItemsControl>
-
-                            <!--  FILAS  -->
-                            <ItemsControl AlternationCount="2" ItemsSource="{Binding Rows}">
-
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-
-                                        <Border
-                                            x:Name="RowBorder"
-                                            HorizontalAlignment="Left"
-                                            Background="#FFFFFF"
-                                            BorderBrush="#CBD5E1"
-                                            BorderThickness="0,0,0,1">
-
-                                            <ItemsControl ItemsSource="{Binding}">
-
-                                                <ItemsControl.ItemsPanel>
-                                                    <ItemsPanelTemplate>
-                                                        <StackPanel Orientation="Horizontal" />
-                                                    </ItemsPanelTemplate>
-                                                </ItemsControl.ItemsPanel>
-
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <Border
-                                                            Width="190"
-                                                            MinHeight="38"
-                                                            Padding="10,8"
-                                                            BorderBrush="#D5DEE8"
-                                                            BorderThickness="0,0,1,0">
-
-                                                            <markdown:MarkdownViewer
-                                                                Padding="0"
-                                                                HorizontalAlignment="Left"
-                                                                Background="Transparent"
-                                                                Markdown="{Binding}"
-                                                                Theme="Light" />
-
-                                                        </Border>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-
-                                            </ItemsControl>
-                                        </Border>
-
-                                        <DataTemplate.Triggers>
-                                            <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ContentPresenter}}, Path=(ItemsControl.AlternationIndex)}" Value="1">
-
-                                                <Setter TargetName="RowBorder" Property="Background" Value="#EEF3F8" />
-                                            </DataTrigger>
-                                        </DataTemplate.Triggers>
-
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-
-                            </ItemsControl>
-
-                        </StackPanel>
-                    </ScrollViewer>
+                        <!--  FILAS: cada celda comparte el ancho disponible  -->
+                        <ItemsControl
+                            Grid.Row="1"
+                            AlternationCount="2"
+                            ItemsSource="{Binding Rows}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        x:Name="RowBorder"
+                                        BorderBrush="#E5EAF0"
+                                        BorderThickness="0,0,0,1"
+                                        Background="#FFFFFF">
+                                        <ItemsControl ItemsSource="{Binding}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Columns="{Binding DataContext.Headers.Count, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}, AncestorLevel=2}}" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border
+                                                        MinHeight="42"
+                                                        Padding="13,10"
+                                                        BorderBrush="#E8EDF3"
+                                                        BorderThickness="0,0,1,0">
+                                                        <markdown:MarkdownViewer
+                                                            Padding="0"
+                                                            HorizontalAlignment="Stretch"
+                                                            VerticalAlignment="Center"
+                                                            Background="Transparent"
+                                                            Markdown="{Binding}"
+                                                            Theme="Light" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger
+                                            Binding="{Binding RelativeSource={RelativeSource AncestorType={x:Type ContentPresenter}}, Path=(ItemsControl.AlternationIndex)}"
+                                            Value="1">
+                                            <Setter TargetName="RowBorder" Property="Background" Value="#F3F7FB" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
                 </Border>
 
             </Grid>
