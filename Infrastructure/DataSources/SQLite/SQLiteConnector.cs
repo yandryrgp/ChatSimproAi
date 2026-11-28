@@ -78,6 +78,26 @@ public sealed class SQLiteConnector : IDatabaseConnector
                 });
             }
 
+            await columnReader.CloseAsync();
+
+            await using var foreignKeyCommand = connection.CreateCommand();
+            foreignKeyCommand.CommandText = $"PRAGMA foreign_key_list(\"{safeName}\");";
+
+            await using var foreignKeyReader =
+                await foreignKeyCommand.ExecuteReaderAsync(cancellationToken);
+
+            while (await foreignKeyReader.ReadAsync(cancellationToken))
+            {
+                table.ForeignKeys.Add(new ForeignKeySchema
+                {
+                    ConstraintId = foreignKeyReader.GetInt32(0),
+                    Sequence = foreignKeyReader.GetInt32(1),
+                    ReferencedTable = foreignKeyReader.GetString(2),
+                    Column = foreignKeyReader.IsDBNull(3) ? string.Empty : foreignKeyReader.GetString(3),
+                    ReferencedColumn = foreignKeyReader.IsDBNull(4) ? string.Empty : foreignKeyReader.GetString(4)
+                });
+            }
+
             schema.Tables.Add(table);
         }
 

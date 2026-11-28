@@ -47,6 +47,7 @@ public partial class App : System.Windows.Application
             services.AddSingleton<IDocumentPicker, WpfDocumentPicker>();
             services.AddSingleton<DatabaseConnectorFactory>();
             services.AddSingleton<DatabaseManager>();
+            services.AddSingleton<DatabaseSchemaCatalog>();
             services.AddSingleton<ChatViewModel>();
             services.AddSingleton<MainWindow>();
 

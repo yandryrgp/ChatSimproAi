@@ -39,7 +39,23 @@ namespace ChatSimproAI.Models.DataSources
         public string Type { get; set; } = "TABLE";
 
         public List<ColumnSchema> Columns { get; set; } = new();
+
+        public List<ForeignKeySchema> ForeignKeys { get; set; } = new();
     }
+
+    public class ForeignKeySchema
+    {
+        public int ConstraintId { get; set; }
+
+        public int Sequence { get; set; }
+
+        public string Column { get; set; } = string.Empty;
+
+        public string ReferencedTable { get; set; } = string.Empty;
+
+        public string ReferencedColumn { get; set; } = string.Empty;
+    }
+
     public class ColumnSchema
     {
         public string Name { get; set; } = string.Empty;

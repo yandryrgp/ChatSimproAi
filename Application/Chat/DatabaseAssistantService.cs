@@ -10,15 +10,18 @@ public sealed class DatabaseAssistantService
 {
     private readonly AppSettings _settings;
     private readonly DatabaseManager _databaseManager;
+    private readonly DatabaseSchemaCatalog _schemaCatalog;
     private readonly LMStudioService _ai;
 
     public DatabaseAssistantService(
         AppSettings settings,
         DatabaseManager databaseManager,
+        DatabaseSchemaCatalog schemaCatalog,
         LMStudioService ai)
     {
         _settings = settings;
         _databaseManager = databaseManager;
+        _schemaCatalog = schemaCatalog;
         _ai = ai;
     }
 
@@ -56,7 +59,7 @@ public sealed class DatabaseAssistantService
 
             try
             {
-                var schema = await _databaseManager.ConnectAndDiscoverAsync(source, cancellationToken);
+                var schema = await _schemaCatalog.GetSchemaAsync(source, cancellationToken);
                 available.Add((source, schema));
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -91,6 +94,12 @@ public sealed class DatabaseAssistantService
                     type = column.DataType,
                     nullable = column.IsNullable,
                     primaryKey = column.IsPrimaryKey
+                }),
+                foreignKeys = table.ForeignKeys.Select(key => new
+                {
+                    column = key.Column,
+                    referencedTable = key.ReferencedTable,
+                    referencedColumn = key.ReferencedColumn
                 })
             })
         }));
