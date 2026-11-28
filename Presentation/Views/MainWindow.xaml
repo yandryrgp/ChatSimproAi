@@ -1289,6 +1289,7 @@
                                 <Grid Grid.Column="2">
                                     <TextBox
                                         x:Name="MessageInput"
+                                        Panel.ZIndex="1"
                                         MinHeight="46"
                                         MaxHeight="125"
                                         Margin="0,0,8,0"
@@ -1305,7 +1306,7 @@
                                         VerticalScrollBarVisibility="Auto" />
                                     <TextBlock
                                         x:Name="MessageInputHighlight"
-                                        Panel.ZIndex="1"
+                                        Panel.ZIndex="0"
                                         Margin="12,11,20,11"
                                         IsHitTestVisible="False"
                                         TextWrapping="Wrap"
