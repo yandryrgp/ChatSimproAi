@@ -1298,21 +1298,11 @@
                                         AcceptsReturn="True"
                                         Background="Transparent"
                                         PreviewKeyDown="MessageInput_PreviewKeyDown"
-                                        TextChanged="MessageInput_TextChanged"
-                                        Foreground="Transparent"
+                                        Foreground="#172B3A"
                                         Style="{StaticResource ChatTextBoxStyle}"
                                         Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
                                         TextWrapping="Wrap"
                                         VerticalScrollBarVisibility="Auto" />
-                                    <TextBlock
-                                        x:Name="MessageInputHighlight"
-                                        Panel.ZIndex="0"
-                                        Margin="12,11,20,11"
-                                        IsHitTestVisible="False"
-                                        TextWrapping="Wrap"
-                                        VerticalAlignment="Center"
-                                        FontFamily="Segoe UI"
-                                        FontSize="14" />
 
                                     <Popup
                                         DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"
