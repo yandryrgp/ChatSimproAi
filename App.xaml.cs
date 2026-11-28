@@ -1,4 +1,5 @@
 using ChatSimproAI.Application.Documents;
+using ChatSimproAI.Application.Chat;
 using ChatSimproAI.Configuration;
 using ChatSimproAI.Infrastructure.DataSources;
 using ChatSimproAI.Presentation.Dialogs;
@@ -35,6 +36,7 @@ public partial class App : System.Windows.Application
                     settings.AI.Model,
                     settings.AI.Temperature));
             services.AddSingleton<ConversationContextService>();
+            services.AddSingleton<ChatContextBuilder>();
             services.AddSingleton<DocumentService>();
             services.AddSingleton<SkillService>();
             services.AddSingleton<SkillMatcher>();
