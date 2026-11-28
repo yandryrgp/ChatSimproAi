@@ -35,7 +35,7 @@ public sealed class ConversationPdfExporter
                 page.Margin(1.8f, Unit.Centimetre);
                 page.PageColor(Colors.White);
                 page.DefaultTextStyle(style => style
-                    .FontFamily("Arial")
+                    .FontFamily("Lato")
                     .FontSize(10)
                     .FontColor("#243447"));
 
@@ -115,9 +115,17 @@ public sealed class ConversationPdfExporter
                 {
                     string heading = trimmed[(headingLevel + 1)..].Trim();
                     float size = headingLevel switch { 1 => 17, 2 => 14, 3 => 12, _ => 11 };
-                    column.Item().PaddingTop(headingLevel == 1 ? 7 : 4)
-                        .Text(text => AddInline(text, heading))
-                        .FontSize(size).Bold().FontColor("#174F7A");
+                    column.Item()
+     .PaddingTop(headingLevel == 1 ? 7 : 4)
+     .Text(text =>
+     {
+         text.DefaultTextStyle(style => style
+             .FontSize(size)
+             .Bold()
+             .FontColor("#174F7A"));
+
+         AddInline(text, heading);
+     });
                     continue;
                 }
 
@@ -125,8 +133,14 @@ public sealed class ConversationPdfExporter
                 {
                     string quote = trimmed.TrimStart('>').Trim();
                     column.Item().PaddingLeft(10).BorderLeft(2).BorderColor("#8CBCE8")
-                        .Text(text => AddInline(text, quote))
-                        .Italic().FontColor("#536579");
+                       .Text(text =>
+                       {
+                           text.DefaultTextStyle(style => style
+                               .Italic()
+                               .FontColor("#536579"));
+
+                           AddInline(text, quote);
+                       });
                     continue;
                 }
 
@@ -163,7 +177,7 @@ public sealed class ConversationPdfExporter
             if (token.StartsWith("**") || token.StartsWith("__"))
                 text.Span(token[2..^2]).Bold();
             else if (token.StartsWith("`"))
-                text.Span(token[1..^1]).FontFamily("Consolas").FontColor("#A33A24");
+                text.Span(token[1..^1]).FontFamily("Lato").FontColor("#A33A24");
             else
                 text.Span(token[1..^1]).Italic();
 
@@ -212,7 +226,7 @@ public sealed class ConversationPdfExporter
             column.Item().Text(string.IsNullOrWhiteSpace(part.Language) ? "código" : part.Language)
                 .FontSize(8).Bold().FontColor("#93C5FD");
             column.Item().PaddingTop(5).Text(part.Content)
-                .FontFamily("Consolas").FontSize(8).FontColor("#E5E7EB");
+                .FontFamily("Lato").FontSize(8).FontColor("#E5E7EB");
         });
     }
 }
