@@ -111,10 +111,10 @@ public partial class MainWindow : Window
             if (e.Key is Key.Enter or Key.Tab)
             {
                 e.Handled = true;
-                if (AutocompleteList.SelectedItem is string selected)
+                if (AutocompleteList.SelectedItem is ChatSimproAI.Models.AutocompleteSuggestion selected)
                     _viewModel.SelectAutocompleteSuggestion(selected);
-                else if (AutocompleteList.Items.Count > 0)
-                    _viewModel.SelectAutocompleteSuggestion(AutocompleteList.Items[0] as string ?? string.Empty);
+                else if (AutocompleteList.Items.Count > 0 && AutocompleteList.Items[0] is ChatSimproAI.Models.AutocompleteSuggestion first)
+                    _viewModel.SelectAutocompleteSuggestion(first);
 
                 MessageInput.CaretIndex = MessageInput.Text.Length;
                 MessageInput.Focus();
@@ -139,7 +139,7 @@ public partial class MainWindow : Window
 
     private void AutocompleteList_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (AutocompleteList.SelectedItem is string selected)
+        if (AutocompleteList.SelectedItem is ChatSimproAI.Models.AutocompleteSuggestion selected)
         {
             _viewModel.SelectAutocompleteSuggestion(selected);
             MessageInput.CaretIndex = MessageInput.Text.Length;
