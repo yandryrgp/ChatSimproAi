@@ -52,29 +52,26 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => ChatScrollViewer.ScrollToEnd()));
     }
 
-    private async void ExportConversationPdf_Click(object sender, RoutedEventArgs e)
+    private async void ExportMessagePdf_Click(object sender, RoutedEventArgs e)
     {
-        if (_viewModel.Messages.Count == 0)
+        if (sender is not System.Windows.Controls.Button exportButton ||
+            exportButton.DataContext is not ChatSimproAI.Models.Message message ||
+            message.IsUser)
         {
-            MessageBox.Show(this, "No hay mensajes para exportar.", "Exportar conversación",
-                MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         var dialog = new SaveFileDialog
         {
-            Title = "Exportar conversación a PDF",
+            Title = "Exportar respuesta a PDF",
             Filter = "Documento PDF (*.pdf)|*.pdf",
             DefaultExt = ".pdf",
             AddExtension = true,
             OverwritePrompt = true,
-            FileName = $"ChatSimproAI_Conversacion_{DateTime.Now:yyyyMMdd_HHmm}.pdf"
+            FileName = $"ChatSimproAI_Respuesta_{message.Timestamp:yyyyMMdd_HHmm}.pdf"
         };
 
         if (dialog.ShowDialog(this) != true)
-            return;
-
-        if (sender is not System.Windows.Controls.Button exportButton)
             return;
 
         try
@@ -82,15 +79,14 @@ public partial class MainWindow : Window
             exportButton.IsEnabled = false;
             Mouse.OverrideCursor = Cursors.Wait;
 
-            var messages = _viewModel.Messages.ToList();
-            await Task.Run(() => _pdfExporter.Export(messages, dialog.FileName));
+            await Task.Run(() => _pdfExporter.ExportMessage(message, dialog.FileName));
 
-            MessageBox.Show(this, $"La conversación se exportó correctamente.\n\n{dialog.FileName}",
+            MessageBox.Show(this, $"La respuesta se exportó correctamente.\\n\\n{dialog.FileName}",
                 "PDF generado", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, $"No se pudo exportar la conversación.\n\n{ex.GetBaseException().Message}",
+            MessageBox.Show(this, $"No se pudo exportar la respuesta.\\n\\n{ex.GetBaseException().Message}",
                 "Error al exportar PDF", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
