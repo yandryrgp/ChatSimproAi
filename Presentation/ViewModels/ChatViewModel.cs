@@ -20,6 +20,8 @@ namespace ChatSimproAI.ViewModels
         private readonly SkillMatcher _skillMatcher;
         private readonly IDocumentPicker _documentPicker;
         private readonly ChatContextBuilder _chatContextBuilder;
+        private readonly DocumentChunker _documentChunker;
+        private readonly DocumentSearchService _documentSearch;
         private readonly DatabaseAssistantService _databaseAssistant;
 
         private CancellationTokenSource? _generationCts;
@@ -62,6 +64,8 @@ namespace ChatSimproAI.ViewModels
             SkillMatcher skillMatcher,
             IDocumentPicker documentPicker,
             ChatContextBuilder chatContextBuilder,
+            DocumentChunker documentChunker,
+            DocumentSearchService documentSearch,
             DatabaseAssistantService databaseAssistant)
         {
             _ai = ai ?? throw new ArgumentNullException(nameof(ai));
@@ -71,6 +75,8 @@ namespace ChatSimproAI.ViewModels
             _skillMatcher = skillMatcher ?? throw new ArgumentNullException(nameof(skillMatcher));
             _documentPicker = documentPicker ?? throw new ArgumentNullException(nameof(documentPicker));
             _chatContextBuilder = chatContextBuilder ?? throw new ArgumentNullException(nameof(chatContextBuilder));
+            _documentChunker = documentChunker ?? throw new ArgumentNullException(nameof(documentChunker));
+            _documentSearch = documentSearch ?? throw new ArgumentNullException(nameof(documentSearch));
             _databaseAssistant = databaseAssistant ?? throw new ArgumentNullException(nameof(databaseAssistant));
         }
 
@@ -180,12 +186,9 @@ namespace ChatSimproAI.ViewModels
                 Status = "Generando respuesta...";
                 var relevantSkills = _skillMatcher.FindRelevantSkills(question, Skills);
 
-                var documentContextItems = AttachedDocuments
-                    .Where(document =>
-                        document.Status == "Listo" &&
-                        !string.IsNullOrWhiteSpace(document.Content))
-                    .Select(document => (document.FileName, document.Content))
-                    .ToList();
+                var documentContextItems = _documentSearch.Search(
+                    question,
+                    AttachedDocuments.ToList());
 
                 var prompt = _chatContextBuilder.Build(
                     Messages.Select(message => (message.Role, message.Content)).ToList(),
@@ -343,9 +346,15 @@ namespace ChatSimproAI.ViewModels
                 try
                 {
                     document.Content = await _documentService.ExtractTextAsync(filePath);
+                    document.Chunks = _documentChunker
+                        .CreateChunks(document.Id, document.FileName, document.Content)
+                        .ToList();
                     document.Status = string.IsNullOrWhiteSpace(document.Content)
                         ? "Sin texto extraíble"
-                        : "Listo";
+                        : document.Chunks.Count == 0
+                            ? "Sin fragmentos indexables"
+                            : "Listo";
+                    OnPropertyChanged(nameof(AttachedDocuments));
                 }
                 catch (Exception ex)
                 {

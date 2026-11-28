@@ -40,6 +40,8 @@ public partial class App : System.Windows.Application
             services.AddSingleton<ChatContextBuilder>();
             services.AddSingleton<DatabaseAssistantService>();
             services.AddSingleton<DocumentService>();
+            services.AddSingleton<DocumentChunker>();
+            services.AddSingleton<DocumentSearchService>();
             services.AddSingleton<SkillService>();
             services.AddSingleton<SkillMatcher>();
             services.AddSingleton<IDocumentPicker, WpfDocumentPicker>();

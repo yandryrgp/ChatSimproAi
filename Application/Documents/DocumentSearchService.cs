@@ -64,6 +64,18 @@ public sealed class DocumentSearchService
             .Take(maxResults)
             .ToList();
 
+        // Para solicitudes generales como resumir o explicar el documento,
+        // devolver el inicio del material en lugar de un contexto vacío.
+        if (scored.Count == 0)
+        {
+            scored = allChunks
+                .OrderBy(chunk => chunk.FileName, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(chunk => chunk.Index)
+                .Take(Math.Min(3, maxResults))
+                .Select(chunk => new { Chunk = chunk, Score = 0d })
+                .ToList();
+        }
+
         var results = new List<(string FileName, string Content)>();
         int usedCharacters = 0;
 
