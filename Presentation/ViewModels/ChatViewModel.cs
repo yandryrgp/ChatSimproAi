@@ -299,7 +299,7 @@ namespace ChatSimproAI.ViewModels
             {
                 _context.AddMessage(
                     "assistant",
-                    "¡Hola! Soy ChatSimproAI. ¿Qué necesitas hacer hoy?\n\nPuedes hacerme preguntas, consultar tus bases de datos con /db o analizar documentos que cargues en el chat.");
+                    "¡Hola! Bienvenido a ChatSimproAI.\n\nEstoy aquí para ayudarte en tu labor educativa. ¿Qué necesitas hacer hoy?\n\nPuedo ayudarte a revisar el rendimiento académico, analizar resultados, identificar dificultades de aprendizaje, preparar informes y organizar información de tus estudiantes.");
             }
 
             ConnectionState = "Connecting";
