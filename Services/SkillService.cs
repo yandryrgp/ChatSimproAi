@@ -1,0 +1,309 @@
+﻿
+using ChatSimproAI.Models;
+using System.IO;
+using System.IO.Compression;
+using System.Text.Json;
+
+namespace ChatSimproAI.Services
+{
+    public class SkillService
+    {
+        private readonly string _skillsDirectory;
+        private readonly string _settingsFile;
+
+        public SkillService()
+        {
+            string appDirectory = Path.Combine(
+                Environment.GetFolderPath(
+                    Environment.SpecialFolder.LocalApplicationData),
+                "ChatSimproAI");
+
+            _skillsDirectory = Path.Combine(appDirectory, "Skills");
+            _settingsFile = Path.Combine(appDirectory, "skills-settings.json");
+
+            Directory.CreateDirectory(_skillsDirectory);
+        }
+
+        // IMPORTAR DESDE UNA CARPETA
+        public Skill ImportFromFolder(string sourceDirectory)
+        {
+            if (!Directory.Exists(sourceDirectory))
+                throw new DirectoryNotFoundException(
+                    "La carpeta seleccionada no existe.");
+
+            string skillFile = Path.Combine(sourceDirectory, "SKILL.md");
+
+            if (!File.Exists(skillFile))
+                throw new InvalidOperationException(
+                    "La carpeta no contiene un archivo SKILL.md.");
+
+            string destination = CreateUniqueDirectory(
+                Path.GetFileName(sourceDirectory));
+
+            CopyDirectory(sourceDirectory, destination);
+
+            return LoadSkill(destination);
+        }
+
+        // IMPORTAR DESDE UN ARCHIVO ZIP
+        public Skill ImportFromZip(string zipPath)
+        {
+            if (!File.Exists(zipPath))
+                throw new FileNotFoundException(
+                    "No se encontró el archivo ZIP.", zipPath);
+
+            string temporaryDirectory = Path.Combine(
+                Path.GetTempPath(),
+                "ChatSimproAI_" + Guid.NewGuid().ToString("N"));
+
+            Directory.CreateDirectory(temporaryDirectory);
+
+            try
+            {
+                using (ZipArchive archive = ZipFile.OpenRead(zipPath))
+                {
+                    foreach (ZipArchiveEntry entry in archive.Entries)
+                    {
+                        string destinationPath = Path.GetFullPath(
+                            Path.Combine(temporaryDirectory, entry.FullName));
+
+                        string rootPath = Path.GetFullPath(temporaryDirectory)
+                            + Path.DirectorySeparatorChar;
+
+                        if (!destinationPath.StartsWith(
+                            rootPath,
+                            StringComparison.OrdinalIgnoreCase))
+                        {
+                            throw new InvalidOperationException(
+                                "El ZIP contiene una ruta no permitida.");
+                        }
+
+                        if (string.IsNullOrEmpty(entry.Name))
+                        {
+                            Directory.CreateDirectory(destinationPath);
+                            continue;
+                        }
+
+                        string? directory = Path.GetDirectoryName(
+                            destinationPath);
+
+                        if (directory != null)
+                            Directory.CreateDirectory(directory);
+
+                        entry.ExtractToFile(destinationPath, true);
+                    }
+                }
+
+                string[] skillFiles = Directory.GetFiles(
+                    temporaryDirectory,
+                    "SKILL.md",
+                    SearchOption.AllDirectories);
+
+                if (skillFiles.Length != 1)
+                {
+                    throw new InvalidOperationException(
+                        "El ZIP debe contener un único archivo SKILL.md.");
+                }
+
+                string skillSourceDirectory =
+                    Path.GetDirectoryName(skillFiles[0])!;
+
+                string destination = CreateUniqueDirectory(
+                    Path.GetFileName(skillSourceDirectory));
+
+                CopyDirectory(skillSourceDirectory, destination);
+
+                return LoadSkill(destination);
+            }
+            finally
+            {
+                if (Directory.Exists(temporaryDirectory))
+                    Directory.Delete(temporaryDirectory, true);
+            }
+        }
+
+        // OBTENER TODOS LOS SKILLS INSTALADOS
+        public List<Skill> GetSkills()
+        {
+            var skills = new List<Skill>();
+
+            if (!Directory.Exists(_skillsDirectory))
+                return skills;
+
+            foreach (string directory in Directory.GetDirectories(
+                _skillsDirectory))
+            {
+                string skillFile = Path.Combine(directory, "SKILL.md");
+
+                if (!File.Exists(skillFile))
+                    continue;
+
+                try
+                {
+                    skills.Add(LoadSkill(directory));
+                }
+                catch
+                {
+                    // Ignorar Skills que no puedan leerse.
+                }
+            }
+
+            Dictionary<string, bool> settings = LoadSettings();
+
+            foreach (Skill skill in skills)
+            {
+                if (settings.TryGetValue(skill.Name, out bool enabled))
+                    skill.IsEnabled = enabled;
+            }
+
+            return skills;
+        }
+
+        // ACTIVAR / DESACTIVAR SKILL
+        public void SetEnabled(Skill skill, bool enabled)
+        {
+            var settings = LoadSettings();
+
+            skill.IsEnabled = enabled;
+            settings[skill.Name] = enabled;
+
+            File.WriteAllText(
+                _settingsFile,
+                JsonSerializer.Serialize(
+                    settings,
+                    new JsonSerializerOptions
+                    {
+                        WriteIndented = true
+                    }));
+        }
+
+        // CARGAR UN SKILL
+        private Skill LoadSkill(string directory)
+        {
+            string skillFile = Path.Combine(directory, "SKILL.md");
+
+            string content = File.ReadAllText(skillFile);
+
+            var skill = new Skill
+            {
+                Name = Path.GetFileName(directory),
+                Description = string.Empty,
+                DirectoryPath = directory,
+                SkillFilePath = skillFile,
+                Instructions = content
+            };
+
+            ParseMetadata(skill, content);
+
+            return skill;
+        }
+
+        // LEER METADATOS DEL FRONTMATTER
+        private void ParseMetadata(Skill skill, string content)
+        {
+            using var reader = new StringReader(content);
+
+            string? firstLine = reader.ReadLine();
+
+            if (firstLine?.Trim() != "---")
+                return;
+
+            string? line;
+
+            while ((line = reader.ReadLine()) != null)
+            {
+                if (line.Trim() == "---")
+                    break;
+
+                int separator = line.IndexOf(':');
+
+                if (separator < 0)
+                    continue;
+
+                string key = line[..separator].Trim();
+                string value = line[(separator + 1)..].Trim();
+
+                value = value.Trim('"', '\'');
+
+                if (key.Equals(
+                    "name",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    skill.Name = value;
+                }
+                else if (key.Equals(
+                    "description",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    skill.Description = value;
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(skill.Name))
+                skill.Name = Path.GetFileName(skill.DirectoryPath);
+        }
+
+        // CREAR DIRECTORIO ÚNICO
+        private string CreateUniqueDirectory(string name)
+        {
+            string safeName = string.Concat(
+                name.Select(c =>
+                    Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+
+            if (string.IsNullOrWhiteSpace(safeName))
+                safeName = "Skill";
+
+            string destination = Path.Combine(
+                _skillsDirectory, safeName);
+
+            if (Directory.Exists(destination))
+            {
+                destination = Path.Combine(
+                    _skillsDirectory,
+                    safeName + "_" + Guid.NewGuid().ToString("N")[..8]);
+            }
+
+            return destination;
+        }
+
+        // COPIAR CARPETA Y SUBCARPETAS
+        private void CopyDirectory(string source, string destination)
+        {
+            Directory.CreateDirectory(destination);
+
+            foreach (string file in Directory.GetFiles(source))
+            {
+                string target = Path.Combine(
+                    destination, Path.GetFileName(file));
+
+                File.Copy(file, target);
+            }
+
+            foreach (string directory in Directory.GetDirectories(source))
+            {
+                string target = Path.Combine(
+                    destination, Path.GetFileName(directory));
+
+                CopyDirectory(directory, target);
+            }
+        }
+
+        // CARGAR CONFIGURACIÓN
+        private Dictionary<string, bool> LoadSettings()
+        {
+            if (!File.Exists(_settingsFile))
+                return new Dictionary<string, bool>();
+
+            try
+            {
+                return JsonSerializer.Deserialize<Dictionary<string, bool>>(
+                    File.ReadAllText(_settingsFile))
+                    ?? new Dictionary<string, bool>();
+            }
+            catch
+            {
+                return new Dictionary<string, bool>();
+            }
+        }
+    }
+}

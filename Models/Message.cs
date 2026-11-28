@@ -1,0 +1,450 @@
+using System.ComponentModel;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace ChatSimproAI.Models
+{
+    public class Message : INotifyPropertyChanged
+    {
+        public string Role { get; set; } = "user";
+
+        public string Content { get; set; } = string.Empty;
+
+        public DateTime Timestamp { get; set; } = DateTime.Now;
+
+        public bool IsUser => Role == "user";
+
+        public string DisplayRole =>
+            Role == "user" ? "Tú" : "ChatSimproAI";
+
+        public string MarkdownTheme => IsUser ? "Dark" : "Light";
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        protected void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(propertyName));
+        }
+
+        private static readonly Regex CodeFenceRegex = new(
+            @"^\s*(```|~~~)",
+            RegexOptions.Multiline);
+
+        public List<string> UsedSkills { get; set; } = new();
+
+        public bool HasUsedSkills => UsedSkills.Count > 0;
+
+        private static readonly Regex CodePattern = new(
+            @"(^\s*(using\s+[\w.]+;|namespace\s+[\w.]+|public\s+(class|static|async|void|int|string)|private\s+(class|static|async|void|int|string)|var\s+\w+\s*=|return\s+.+;))|" +
+            @"(^\s*(SELECT|INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|CREATE\s+TABLE|ALTER\s+TABLE)\b)|" +
+            @"(^\s*(def\s+\w+\s*\(|class\s+\w+|import\s+\w+|from\s+\w+\s+import)\b)|" +
+            @"(^\s*(function\s+\w+\s*\(|const\s+\w+\s*=|let\s+\w+\s*=|console\.log\s*\())|" +
+            @"(^\s*[\{\}\[\]]\s*[,;]?$)|" +
+            @"(=>|==|!=|<=|>=|\+\+|--|&&|\|\|)",
+            RegexOptions.Multiline | RegexOptions.IgnoreCase);
+
+        private static readonly Regex SingleLineCodeRegex = new(
+            @"^(Console\.Write(Line)?|Debug\.Log|print|console\.log|return|SELECT)\b.+[;)]?$",
+            RegexOptions.IgnoreCase);
+
+        private static readonly Regex TableSeparatorRegex = new(
+            @"^:?-{3,}:?$");
+
+        public bool HasCode
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(Content))
+                    return false;
+
+                if (CodeFenceRegex.IsMatch(Content))
+                    return true;
+
+                string[] lines = Content.Split(
+                    '\n',
+                    StringSplitOptions.RemoveEmptyEntries);
+
+                if (lines.Length >= 2 &&
+                    CodePattern.IsMatch(Content))
+                {
+                    return true;
+                }
+
+                return SingleLineCodeRegex.IsMatch(Content.Trim());
+            }
+        }
+
+        public bool HasMarkdown
+        {
+            get
+            {
+                if (string.IsNullOrWhiteSpace(Content))
+                    return false;
+
+                if (HasCode)
+                    return true;
+
+                return Regex.IsMatch(
+                    Content,
+                    @"(^\s{0,3}#{1,6}\s)|" +
+                    @"(```|~~~)|" +
+                    @"(\*\*[^\*]+\*\*)|" +
+                    @"(__[^_]+__)|" +
+                    @"(^\s*[-*+]\s)|" +
+                    @"(^\s*\d+\.\s)|" +
+                    @"(^\s*>\s)|" +
+                    @"(\|.*\|)|" +
+                    @"(\[[^\]]+\]\([^)]+\))",
+                    RegexOptions.Multiline);
+            }
+        }
+
+        public string RenderedContent
+        {
+            get
+            {
+                if (!HasCode || CodeFenceRegex.IsMatch(Content))
+                    return Content;
+
+                string language = DetectLanguage();
+
+                return $"```{language}\n{Content}\n```";
+            }
+        }
+
+        // Divide el mensaje en bloques Markdown y tablas.
+
+        public List<MessagePart> RenderedParts
+        {
+            get
+            {
+                var parts = new List<MessagePart>();
+
+                if (string.IsNullOrWhiteSpace(Content))
+                    return parts;
+
+                string[] lines = Content
+                    .Replace("\r\n", "\n")
+                    .Split('\n');
+
+                var markdown = new StringBuilder();
+
+                int i = 0;
+                bool insideCodeFence = false;
+
+                while (i < lines.Length)
+                {
+                    string line = lines[i];
+                    string trimmed = line.Trim();
+
+                    // Conservar bloques de código Markdown explícitos.
+                    if (trimmed.StartsWith("```") ||
+                        trimmed.StartsWith("~~~"))
+                    {
+                        markdown.AppendLine(line);
+                        insideCodeFence = !insideCodeFence;
+                        i++;
+                        continue;
+                    }
+
+                    if (insideCodeFence)
+                    {
+                        markdown.AppendLine(line);
+                        i++;
+                        continue;
+                    }
+
+                    // Detectar el comienzo de código sin delimitadores.
+                    if (IsCodeStartLine(line))
+                    {
+                        AddMarkdownPart(parts, markdown.ToString());
+                        markdown.Clear();
+
+                        var code = new StringBuilder();
+
+                        int start = i;
+
+                        while (i < lines.Length)
+                        {
+                            string current = lines[i];
+
+                            if (current.Trim().StartsWith("```") ||
+                                current.Trim().StartsWith("~~~"))
+                                break;
+
+                            if (i > start &&
+                                !IsCodeContinuationLine(current))
+                            {
+                                break;
+                            }
+
+                            code.AppendLine(current);
+                            i++;
+                        }
+
+                        string codeContent = code.ToString().TrimEnd();
+
+                        if (!string.IsNullOrWhiteSpace(codeContent))
+                        {
+                            string language = DetectLanguage(codeContent);
+
+                            parts.Add(new MessagePart
+                            {
+                                Type = MessagePartType.Markdown,
+                                Content = $"```{language}\n{codeContent}\n```"
+                            });
+                        }
+
+                        continue;
+                    }
+
+                    // Detectar tablas fuera de los bloques de código.
+                    if (TryParseTableStart(lines, i, out var headers))
+                    {
+                        AddMarkdownPart(parts, markdown.ToString());
+                        markdown.Clear();
+
+                        var tablePart = new MessagePart
+                        {
+                            Type = MessagePartType.Table,
+                            Headers = headers
+                        };
+
+                        i += 2;
+
+                        while (i < lines.Length &&
+                               !string.IsNullOrWhiteSpace(lines[i]) &&
+                               TryParseTableRow(lines[i], out var cells))
+                        {
+                            while (cells.Count < headers.Count)
+                                cells.Add(string.Empty);
+
+                            if (cells.Count > headers.Count)
+                            {
+                                cells.RemoveRange(
+                                    headers.Count,
+                                    cells.Count - headers.Count);
+                            }
+
+                            tablePart.Rows.Add(cells);
+                            i++;
+                        }
+
+                        parts.Add(tablePart);
+                        continue;
+                    }
+
+                    markdown.AppendLine(line);
+                    i++;
+                }
+
+                AddMarkdownPart(parts, markdown.ToString());
+
+                return parts;
+            }
+        }
+
+        private static bool IsCodeStartLine(string line)
+        {
+            if (string.IsNullOrWhiteSpace(line))
+                return false;
+
+            return CodePattern.IsMatch(line) ||
+                   SingleLineCodeRegex.IsMatch(line.Trim());
+        }
+
+        private static bool IsCodeContinuationLine(string line)
+        {
+            if (string.IsNullOrWhiteSpace(line))
+                return true;
+
+            string trimmed = line.Trim();
+
+            // Líneas estructurales habituales.
+            if (Regex.IsMatch(
+                trimmed,
+                @"^(\{|\}|\);|;|\)|\(|\]|,|=>|else\b|catch\b|finally\b|if\b|return\b|throw\b|var\b|public\b|private\b|protected\b|internal\b|await\b|using\b|Console\.|Debug\.)"))
+                return true;
+
+            // Líneas indentadas dentro de un bloque de código.
+            if (char.IsWhiteSpace(line[0]))
+                return true;
+
+            // Continuaciones de expresiones.
+            return Regex.IsMatch(
+                trimmed,
+                @"(=>|==|!=|<=|>=|\+\+|--|&&|\|\||[=;{}(),])$");
+        }
+
+
+        private static void AddMarkdownPart(List<MessagePart> parts, string content)
+        {
+            if (string.IsNullOrWhiteSpace(content))
+                return;
+
+            // Eliminar saltos de línea sobrantes al inicio y al final.
+            string cleaned = content.Trim();
+
+            if (string.IsNullOrWhiteSpace(cleaned))
+                return;
+
+            parts.Add(new MessagePart
+            {
+                Type = MessagePartType.Markdown,
+                Content = FormatMarkdownSegment(cleaned)
+            });
+        }
+
+        private static string FormatMarkdownSegment(string content)
+        {
+            return content;
+        }
+
+        private static bool TryParseTableStart(string[] lines, int index, out List<string> headers)
+        {
+            headers = new List<string>();
+
+            if (index + 1 >= lines.Length)
+                return false;
+
+            if (!TryParseTableRow(lines[index], out headers))
+                return false;
+
+            if (!TryParseTableRow(lines[index + 1], out var separators))
+                return false;
+
+            if (headers.Count != separators.Count || headers.Count < 2)
+                return false;
+
+            foreach (string separator in separators)
+            {
+                if (!TableSeparatorRegex.IsMatch(separator))
+                {
+                    headers.Clear();
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool TryParseTableRow(string line, out List<string> cells)
+        {
+            cells = new List<string>();
+
+            if (string.IsNullOrWhiteSpace(line) ||
+                !line.Contains('|'))
+                return false;
+
+            string value = line.Trim();
+
+            // Eliminar delimitadores exteriores.
+            if (value.StartsWith("|"))
+                value = value[1..];
+
+            if (value.EndsWith("|"))
+                value = value[..^1];
+
+            // Separar las celdas respetando los pipes escapados.
+            var cell = new StringBuilder();
+            bool escaped = false;
+
+            foreach (char character in value)
+            {
+                if (escaped)
+                {
+                    cell.Append(character);
+                    escaped = false;
+                    continue;
+                }
+
+                if (character == '\\')
+                {
+                    escaped = true;
+                    continue;
+                }
+
+                if (character == '|')
+                {
+                    cells.Add(cell.ToString().Trim());
+                    cell.Clear();
+                }
+                else
+                {
+                    cell.Append(character);
+                }
+            }
+
+            if (escaped)
+                cell.Append('\\');
+
+            cells.Add(cell.ToString().Trim());
+
+            return cells.Count >= 2;
+        }
+
+        private string DetectLanguage()
+        {
+            return DetectLanguage(Content);
+        }
+
+        private static string DetectLanguage(string content)
+        {
+            if (string.IsNullOrWhiteSpace(content))
+                return "text";
+
+            string code = content.Trim();
+
+            // C#
+            if (Regex.IsMatch(code,
+                @"\b(using\s+[\w.]+;|namespace\s+[\w.]+|public\s+class|private\s+class|internal\s+class|async\s+Task|Task<|CancellationToken|Console\.WriteLine|Debug\.Log)\b",
+                RegexOptions.IgnoreCase))
+                return "csharp";
+
+            // SQL
+            if (Regex.IsMatch(code,
+                @"\b(SELECT|INSERT\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|CREATE\s+TABLE|ALTER\s+TABLE|DROP\s+TABLE|JOIN|WHERE)\b",
+                RegexOptions.IgnoreCase))
+                return "sql";
+
+            // Python
+            if (Regex.IsMatch(code,
+                @"\b(def\s+\w+\s*\(|import\s+\w+|from\s+\w+\s+import|print\s*\(|elif\b|self\.)",
+                RegexOptions.IgnoreCase))
+                return "python";
+
+            // JavaScript / TypeScript
+            if (Regex.IsMatch(code,
+                @"\b(const|let|var)\s+\w+\s*=|console\.log\s*\(|function\s+\w+\s*\(|=>",
+                RegexOptions.IgnoreCase))
+                return "javascript";
+
+            // JSON
+            if (Regex.IsMatch(code,
+                @"^\s*[\{\[][\s\S]*[\}\]]\s*$"))
+                return "json";
+
+            // XML / XAML / HTML
+            if (Regex.IsMatch(code,
+                @"<\?xml|<Window\b|<Grid\b|<StackPanel\b|<Page\b|<html\b|<body\b",
+                RegexOptions.IgnoreCase))
+                return "xml";
+
+            // PowerShell
+            if (Regex.IsMatch(code,
+                @"(\$\w+\s*=|Get-\w+|Set-\w+|Start-\w+|Write-Host)",
+                RegexOptions.IgnoreCase))
+                return "powershell";
+
+            // BAT / CMD
+            if (Regex.IsMatch(code,
+                @"(@echo\s+off|set\s+\w+=|echo\s+|start\s+)",
+                RegexOptions.IgnoreCase))
+                return "bat";
+
+            return "text";
+        }
+    }
+}
