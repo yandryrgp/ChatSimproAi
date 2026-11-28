@@ -598,6 +598,9 @@ namespace ChatSimproAI.ViewModels
             foreach (var previous in AttachedDocuments.Where(d => d.IsFolderDocument).ToList())
                 AttachedDocuments.Remove(previous);
 
+            if (SelectedDocument?.IsFolderDocument == true)
+                SelectedDocument = null;
+
             try
             {
                 var files = _documentService.GetSupportedFiles(selectedFolder);
