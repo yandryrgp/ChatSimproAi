@@ -117,7 +117,7 @@ namespace ChatSimproAI.ViewModels
             string command = isSkill ? "/skill " : "/docs ";
             int valueStart = commandStart + command.Length;
             string remaining = InputText[valueStart..];
-            int tokenEnd = remaining.IndexOfAny(new[] { ' ', '\\t', '\\r', '\\n' });
+            int tokenEnd = remaining.IndexOfAny(new[] { ' ', '\t', '\r', '\n' });
             if (tokenEnd < 0)
                 tokenEnd = remaining.Length;
 
