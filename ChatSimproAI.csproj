@@ -24,4 +24,10 @@
     <None Update="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Los archivos de pruebas pertenecen al proyecto de test, no al ejecutable WPF. -->
+    <Compile Remove="tests/**/*.cs" />
+    <None Remove="tests/**" />
+  </ItemGroup>
+
 </Project>
