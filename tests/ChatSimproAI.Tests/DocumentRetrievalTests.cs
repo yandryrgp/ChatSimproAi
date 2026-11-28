@@ -66,4 +66,32 @@ public class DocumentRetrievalTests
         Assert.NotEmpty(results);
         Assert.Contains("Introducción", results[0].Content);
     }
+
+    [Fact]
+    public void CollectionSummaryIncludesARepresentativeChunkFromEveryLoadedDocument()
+    {
+        var chunker = new DocumentChunker();
+        var documents = Enumerable.Range(1, 7).Select(index =>
+        {
+            var document = new DocumentItem
+            {
+                Id = $"doc-{index}",
+                FileName = index == 7 ? "manual.pdf" : $"documento-{index}.docx",
+                Status = "Listo",
+                Content = $"Contenido exclusivo del archivo {index}. Tema general y conclusiones."
+            };
+            document.Chunks = chunker.CreateChunks(
+                document.Id,
+                document.FileName,
+                document.Content).ToList();
+            return document;
+        }).ToList();
+
+        var results = new DocumentSearchService().Search(
+            "Hazme un resumen de todos los documentos cargados",
+            documents);
+
+        Assert.Equal(7, results.Select(result => result.FileName).Distinct().Count());
+        Assert.Contains(results, result => result.FileName.Contains("manual.pdf", StringComparison.OrdinalIgnoreCase));
+    }
 }
