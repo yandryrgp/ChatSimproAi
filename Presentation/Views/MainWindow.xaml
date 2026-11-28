@@ -548,9 +548,12 @@
         <!--  BARRA LATERAL  -->
         <Border
             Grid.Column="0"
-            Padding="20"
-            Background="#EAF0F6"
-            CornerRadius="16,0,0,16">
+            Margin="0,0,10,0"
+            Padding="20,22"
+            Background="#FFFFFF"
+            BorderBrush="#E2E8F0"
+            BorderThickness="1"
+            CornerRadius="18">
 
             <Grid>
                 <Grid.RowDefinitions>
@@ -560,65 +563,58 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!--  IDENTIDAD  -->
-                <StackPanel Grid.Row="0" Margin="0,5,0,30">
-
+                <!--  IDENTIDAD DE LA APLICACIÓN  -->
+                <StackPanel Grid.Row="0" Margin="0,2,0,30">
                     <Border
-                        Width="48"
-                        Height="48"
+                        Width="46"
+                        Height="46"
                         HorizontalAlignment="Left"
                         Background="#1677D2"
-                        CornerRadius="15">
-
+                        CornerRadius="14">
                         <TextBlock
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            FontSize="20"
+                            FontSize="18"
                             FontWeight="Bold"
                             Foreground="White"
-                            Text="AI" />
+                            Text="CS" />
                     </Border>
 
                     <TextBlock
-                        Margin="0,13,0,3"
-                        FontSize="20"
+                        Margin="0,14,0,3"
+                        FontSize="19"
                         FontWeight="Bold"
                         Foreground="#172B3A"
                         Text="ChatSimproAI" />
 
                     <TextBlock
                         FontSize="11"
-                        Foreground="#536579"
-                        Text="Inteligencia artificial local" />
-
+                        Foreground="#718397"
+                        Text="Tu asistente educativo" />
                 </StackPanel>
 
-                <!--  NUEVA CONVERSACIÓN  -->
+                <!--  ACCIÓN PRINCIPAL  -->
                 <Button
                     Grid.Row="1"
                     Height="44"
-                    Margin="0,0,0,26"
+                    Margin="0,0,0,28"
                     Command="{Binding NewChatCommand}"
                     Content="+   Nueva conversación"
                     Style="{StaticResource PrimaryButton}" />
 
                 <!--  NAVEGACIÓN  -->
                 <StackPanel Grid.Row="2">
-
                     <TextBlock
                         Margin="5,0,0,12"
                         FontSize="10"
                         FontWeight="Bold"
-                        Foreground="#64778A"
+                        Foreground="#8795A5"
                         Text="ESPACIO DE TRABAJO" />
 
-                    <!--  CHAT ACTIVO  -->
                     <Border
-                        Margin="0,0,0,5"
-                        Padding="12"
-                        Background="#D4E8FA"
-                        CornerRadius="10">
-
+                        Padding="12,13"
+                        Background="#EAF4FF"
+                        CornerRadius="11">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="4" />
@@ -635,8 +631,9 @@
                                 Grid.Column="1"
                                 Margin="12,0,12,0"
                                 VerticalAlignment="Center"
+                                FontSize="15"
                                 Foreground="#1677D2"
-                                Text="●" />
+                                Text="◉" />
 
                             <TextBlock
                                 Grid.Column="2"
@@ -644,100 +641,61 @@
                                 FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="#145A91"
-                                Text="Chat" />
+                                Text="Conversación" />
                         </Grid>
                     </Border>
 
-                    <TextBlock
-                        Margin="5,23,0,12"
-                        FontSize="10"
-                        FontWeight="Bold"
-                        Foreground="#64778A"
-                        Text="HERRAMIENTAS" />
-
-                    <!--  BASE DE DATOS  -->
                     <Border
-                        Margin="0,0,0,4"
+                        Margin="0,22,0,0"
                         Padding="12"
-                        Background="Transparent"
-                        CornerRadius="10"
-                        Opacity="0.65">
-
-                        <StackPanel Orientation="Horizontal">
+                        Background="#F7F9FC"
+                        CornerRadius="11">
+                        <StackPanel>
                             <TextBlock
-                                Width="28"
-                                FontSize="16"
-                                Foreground="#536579"
-                                Text="▤" />
-
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="#34495E"
+                                Text="¿En qué puedo ayudarte?" />
                             <TextBlock
-                                FontSize="13"
-                                Foreground="#536579"
-                                Text="Base de datos" />
+                                Margin="0,5,0,0"
+                                FontSize="10"
+                                Foreground="#718397"
+                                Text="Consulta, analiza información y prepara tus informes desde una sola conversación."
+                                TextWrapping="Wrap"
+                                LineHeight="16" />
                         </StackPanel>
                     </Border>
-
-                    <!--  RAG  -->
-                    <Border
-                        Padding="12"
-                        Background="Transparent"
-                        CornerRadius="10"
-                        Opacity="0.65">
-
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock
-                                Width="28"
-                                FontSize="16"
-                                Foreground="#536579"
-                                Text="◈" />
-
-                            <TextBlock
-                                FontSize="13"
-                                Foreground="#536579"
-                                Text="Conocimiento RAG" />
-                        </StackPanel>
-                    </Border>
-
                 </StackPanel>
 
-
-
-                <!--  ESTADO DEL MOTOR  -->
+                <!--  ESTADO DEL ASISTENTE  -->
                 <Border
                     Grid.Row="3"
                     Padding="13"
-                    Background="#FFFFFF"
-                    BorderBrush="#D5DEE8"
+                    Background="#F7F9FC"
+                    BorderBrush="#E2E8F0"
                     BorderThickness="1"
-                    CornerRadius="12"
-                    ToolTip="{Binding Status}">
-
+                    CornerRadius="12">
                     <StackPanel>
-
                         <TextBlock
                             Margin="0,0,0,10"
                             FontSize="10"
                             FontWeight="Bold"
-                            Foreground="#64778A"
-                            Text="MOTOR DE IA" />
+                            Foreground="#8795A5"
+                            Text="ESTADO DEL ASISTENTE" />
 
                         <StackPanel Orientation="Horizontal">
-
                             <Ellipse
                                 Width="8"
                                 Height="8"
                                 Margin="0,0,9,0"
                                 VerticalAlignment="Center">
-
                                 <Ellipse.Style>
                                     <Style TargetType="Ellipse">
                                         <Setter Property="Fill" Value="#E5A000" />
-
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding ConnectionState}" Value="Connected">
                                                 <Setter Property="Fill" Value="#22B573" />
                                             </DataTrigger>
-
                                             <DataTrigger Binding="{Binding ConnectionState}" Value="Error">
                                                 <Setter Property="Fill" Value="#D94848" />
                                             </DataTrigger>
@@ -749,23 +707,31 @@
                             <TextBlock
                                 FontSize="12"
                                 FontWeight="SemiBold"
-                                Foreground="#172B3A"
-                                Text="LM Studio" />
-
+                                Foreground="#172B3A">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="Conectando..." />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ConnectionState}" Value="Connected">
+                                                <Setter Property="Text" Value="Disponible" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ConnectionState}" Value="Error">
+                                                <Setter Property="Text" Value="No disponible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </StackPanel>
 
                         <TextBlock
-                            Margin="0,7,0,0"
+                            Margin="17,6,0,0"
                             FontSize="10"
                             Foreground="#718397"
-                            Text="{Binding Status}"
-                            TextTrimming="CharacterEllipsis" />
-
+                            Text="Listo para ayudarte en tu labor educativa"
+                            TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
-
-
-
             </Grid>
         </Border>
 
