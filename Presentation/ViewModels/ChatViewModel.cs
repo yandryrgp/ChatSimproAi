@@ -420,7 +420,7 @@ namespace ChatSimproAI.ViewModels
             }
 
             question = string.Join(" ", question.Split(
-                new[] { ' ', '\\t', '\\r', '\\n' },
+                new[] { ' ', '\t', '\r', '\n' },
                 StringSplitOptions.RemoveEmptyEntries));
 
             return (question, selectedSkill, selectedDocument);
