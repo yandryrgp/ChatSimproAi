@@ -24,10 +24,15 @@ public sealed class DatabaseAssistantService
 
     public async Task<string?> TryAnswerAsync(
         string question,
+        bool forceDatabase = false,
         CancellationToken cancellationToken = default)
     {
-        // No abrir conexiones ni descubrir esquemas para preguntas generales o documentales.
-        if (!DatabaseQuestionRouter.IsDatabaseQuestion(question))
+        if (forceDatabase && string.IsNullOrWhiteSpace(question))
+            return "Después de /db escribe qué información deseas consultar.";
+
+        // No abrir conexiones ni descubrir esquemas para preguntas generales o documentales,
+        // salvo que el usuario haya solicitado explícitamente /db.
+        if (!forceDatabase && !DatabaseQuestionRouter.IsDatabaseQuestion(question))
             return null;
 
         // La estructura interna nunca se entrega al usuario, aunque la solicite explícitamente.
