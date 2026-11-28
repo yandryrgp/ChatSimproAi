@@ -1,4 +1,6 @@
+using ChatSimproAI.Application.Exporting;
 using ChatSimproAI.ViewModels;
+using Microsoft.Win32;
 using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Input;
@@ -9,12 +11,14 @@ namespace ChatSimproAI.Presentation.Views;
 public partial class MainWindow : Window
 {
     private readonly ChatViewModel _viewModel;
+    private readonly ConversationPdfExporter _pdfExporter;
 
-    public MainWindow(ChatViewModel viewModel)
+    public MainWindow(ChatViewModel viewModel, ConversationPdfExporter pdfExporter)
     {
         InitializeComponent();
 
         _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
+        _pdfExporter = pdfExporter ?? throw new ArgumentNullException(nameof(pdfExporter));
         DataContext = _viewModel;
 
         _viewModel.PropertyChanged += ViewModel_PropertyChanged;
@@ -46,6 +50,51 @@ public partial class MainWindow : Window
     {
         if (e.PropertyName == nameof(ChatViewModel.IsBusy))
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => ChatScrollViewer.ScrollToEnd()));
+    }
+
+    private async void ExportConversationPdf_Click(object sender, RoutedEventArgs e)
+    {
+        if (_viewModel.Messages.Count == 0)
+        {
+            MessageBox.Show(this, "No hay mensajes para exportar.", "Exportar conversación",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "Exportar conversación a PDF",
+            Filter = "Documento PDF (*.pdf)|*.pdf",
+            DefaultExt = ".pdf",
+            AddExtension = true,
+            OverwritePrompt = true,
+            FileName = $"ChatSimproAI_Conversacion_{DateTime.Now:yyyyMMdd_HHmm}.pdf"
+        };
+
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        try
+        {
+            IsEnabled = false;
+            Mouse.OverrideCursor = Cursors.Wait;
+
+            var messages = _viewModel.Messages.ToList();
+            await Task.Run(() => _pdfExporter.Export(messages, dialog.FileName));
+
+            MessageBox.Show(this, $"La conversación se exportó correctamente.\n\n{dialog.FileName}",
+                "PDF generado", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, $"No se pudo exportar la conversación.\n\n{ex.GetBaseException().Message}",
+                "Error al exportar PDF", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            Mouse.OverrideCursor = null;
+            IsEnabled = true;
+        }
     }
 
     private void MessageInput_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -134,15 +183,10 @@ public partial class MainWindow : Window
         button.Foreground = System.Windows.Media.Brushes.ForestGreen;
         button.ToolTip = "Mensaje copiado";
 
-        var timer = new DispatcherTimer
-        {
-            Interval = TimeSpan.FromSeconds(2)
-        };
-
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         timer.Tick += (_, _) =>
         {
             timer.Stop();
-
             if (!ReferenceEquals(button.Tag, timer))
                 return;
 
