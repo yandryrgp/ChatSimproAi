@@ -1,3 +1,5 @@
+using System.Net.Http;
+
 namespace ChatSimproAI.Services;
 
 public sealed class NetworkTestService

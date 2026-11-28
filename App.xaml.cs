@@ -4,6 +4,7 @@ using ChatSimproAI.Presentation.Views;
 using ChatSimproAI.Services;
 using ChatSimproAI.ViewModels;
 using SQLitePCL;
+using System.IO;
 using System.Windows;
 
 namespace ChatSimproAI;
