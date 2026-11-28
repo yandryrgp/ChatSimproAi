@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace ChatSimproAI.Services
 {
-    public class LMStudioService
+    public sealed class LMStudioService : IDisposable
     {
         private readonly HttpClient _http;
         private readonly string _baseUrl;
@@ -35,7 +35,7 @@ namespace ChatSimproAI.Services
         }
 
         // ==========================================
-        // PROBAR CONEXIÓN
+        // PROBAR CONEXIÃ“N
         // ==========================================
 
         public async Task<string> TestConnectionAsync(
@@ -64,7 +64,7 @@ namespace ChatSimproAI.Services
             if (!exists)
             {
                 throw new Exception(
-                    $"El modelo configurado '{_model}' no está disponible en LM Studio.");
+                    $"El modelo configurado '{_model}' no estÃ¡ disponible en LM Studio.");
             }
 
             return _model;
@@ -119,5 +119,10 @@ namespace ChatSimproAI.Services
                 .GetProperty("content")
                 .GetString() ?? "Sin respuesta del modelo.";
         }
+    }
+
+    public void Dispose()
+    {
+        _http.Dispose();
     }
 }

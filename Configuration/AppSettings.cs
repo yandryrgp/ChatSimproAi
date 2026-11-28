@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using ChatSimproAI.Models.DataSources;
 
@@ -15,16 +16,26 @@ public sealed class AppSettings
         if (!File.Exists(path))
             return new AppSettings();
 
-        string json = File.ReadAllText(path);
+        JsonObject root = JsonNode.Parse(File.ReadAllText(path)) as JsonObject
+            ?? new JsonObject();
+
+        string localPath = Path.Combine(
+            Path.GetDirectoryName(path) ?? AppContext.BaseDirectory,
+            "appsettings.Local.json");
+
+        if (File.Exists(localPath) &&
+            JsonNode.Parse(File.ReadAllText(localPath)) is JsonObject local)
+        {
+            Merge(root, local);
+        }
+
         var options = new JsonSerializerOptions
         {
             PropertyNameCaseInsensitive = true
         };
         options.Converters.Add(new JsonStringEnumConverter());
 
-        var settings = JsonSerializer.Deserialize<AppSettings>(json, options)
-            ?? new AppSettings();
-
+        var settings = root.Deserialize<AppSettings>(options) ?? new AppSettings();
         settings.AI ??= new AISettings();
         settings.DataSources ??= new List<DataSourceConfig>();
 
@@ -40,6 +51,22 @@ public sealed class AppSettings
         settings.AI.Temperature = Math.Clamp(settings.AI.Temperature, 0d, 2d);
 
         return settings;
+    }
+
+    private static void Merge(JsonObject target, JsonObject source)
+    {
+        foreach (var item in source)
+        {
+            if (item.Value is JsonObject sourceObject &&
+                target[item.Key] is JsonObject targetObject)
+            {
+                Merge(targetObject, sourceObject);
+            }
+            else
+            {
+                target[item.Key] = item.Value?.DeepClone();
+            }
+        }
     }
 }
 

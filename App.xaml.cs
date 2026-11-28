@@ -1,8 +1,10 @@
 using ChatSimproAI.Configuration;
+using ChatSimproAI.Infrastructure.DataSources;
 using ChatSimproAI.Presentation.Dialogs;
 using ChatSimproAI.Presentation.Views;
 using ChatSimproAI.Services;
 using ChatSimproAI.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
 using SQLitePCL;
 using System.IO;
 using System.Windows;
@@ -11,6 +13,8 @@ namespace ChatSimproAI;
 
 public partial class App : System.Windows.Application
 {
+    private ServiceProvider? _serviceProvider;
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -21,26 +25,27 @@ public partial class App : System.Windows.Application
             string settingsPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
             AppSettings settings = AppSettings.Load(settingsPath);
 
-            var aiService = new LMStudioService(
-                settings.AI.BaseUrl,
-                settings.AI.Model,
-                settings.AI.Temperature);
+            var services = new ServiceCollection();
 
-            var conversationContext = new ConversationContextService();
-            var documentService = new DocumentService();
-            var skillService = new SkillService();
-            var skillMatcher = new SkillMatcher();
-            var documentPicker = new WpfDocumentPicker();
+            services.AddSingleton(settings);
+            services.AddSingleton<LMStudioService>(_ =>
+                new LMStudioService(
+                    settings.AI.BaseUrl,
+                    settings.AI.Model,
+                    settings.AI.Temperature));
+            services.AddSingleton<ConversationContextService>();
+            services.AddSingleton<DocumentService>();
+            services.AddSingleton<SkillService>();
+            services.AddSingleton<SkillMatcher>();
+            services.AddSingleton<IDocumentPicker, WpfDocumentPicker>();
+            services.AddSingleton<DatabaseConnectorFactory>();
+            services.AddSingleton<DatabaseManager>();
+            services.AddSingleton<ChatViewModel>();
+            services.AddSingleton<MainWindow>();
 
-            var viewModel = new ChatViewModel(
-                aiService,
-                conversationContext,
-                documentService,
-                skillService,
-                skillMatcher,
-                documentPicker);
+            _serviceProvider = services.BuildServiceProvider();
 
-            var window = new MainWindow(viewModel);
+            var window = _serviceProvider.GetRequiredService<MainWindow>();
             MainWindow = window;
             window.Show();
         }
@@ -53,5 +58,11 @@ public partial class App : System.Windows.Application
                 MessageBoxImage.Error);
             Shutdown(-1);
         }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _serviceProvider?.Dispose();
+        base.OnExit(e);
     }
 }

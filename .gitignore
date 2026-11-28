@@ -16,11 +16,20 @@ artifacts/
 .idea/
 .vscode/
 
+# Local configuration and secrets
+appsettings.Local.json
+appsettings.*.Local.json
+.env
+.env.*
+
 # Local databases and runtime data
+*.db
 *.db-shm
 *.db-wal
 *.sqlite
 *.sqlite3
+!Samples/**/*.db
+!Tests/Fixtures/**/*.db
 
 # Logs and temporary files
 *.log
