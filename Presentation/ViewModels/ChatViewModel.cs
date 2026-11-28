@@ -65,7 +65,7 @@ namespace ChatSimproAI.ViewModels
             AutocompleteSuggestions.Clear();
             IsAutocompleteOpen = false;
 
-            int tokenStart = value.LastIndexOfAny(new[] { ' ', '\\t', '\\r', '\\n' }) + 1;
+            int tokenStart = value.LastIndexOfAny(new[] { ' ', '\t', '\r', '\n' }) + 1;
             string trailingToken = value[tokenStart..];
             if (trailingToken.StartsWith("/", StringComparison.Ordinal) &&
                 "/db".StartsWith(trailingToken, StringComparison.OrdinalIgnoreCase) &&
@@ -126,7 +126,7 @@ namespace ChatSimproAI.ViewModels
             if (skillStart < 0 && docsStart < 0 &&
                 string.Equals(suggestion, "db", StringComparison.OrdinalIgnoreCase))
             {
-                int tokenStart = InputText.LastIndexOfAny(new[] { ' ', '\\t', '\\r', '\\n' }) + 1;
+                int tokenStart = InputText.LastIndexOfAny(new[] { ' ', '\t', '\r', '\n' }) + 1;
                 string prefix = InputText[..tokenStart];
                 InputText = prefix + "/db ";
                 IsAutocompleteOpen = false;
