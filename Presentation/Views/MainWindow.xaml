@@ -324,6 +324,25 @@
                         <!--  IDENTIDAD Y ACCIÓN DE COPIAR  -->
                         <DockPanel Margin="0,0,0,9" LastChildFill="True">
                             <Button
+                                x:Name="ExportMessageButton"
+                                DockPanel.Dock="Right"
+                                Margin="0,0,6,0"
+                                Padding="8,3"
+                                Background="#EAF4FF"
+                                BorderThickness="0"
+                                Click="ExportMessagePdf_Click"
+                                Cursor="Hand"
+                                FontSize="10"
+                                Foreground="#28649B"
+                                ToolTip="Exportar esta respuesta a PDF"
+                                Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Margin="0,0,5,0" Text="↓" />
+                                    <TextBlock Text="PDF" />
+                                </StackPanel>
+                            </Button>
+                            
+                            <Button
                                 x:Name="CopyMessageButton"
                                 DockPanel.Dock="Right"
                                 Padding="8,3"
@@ -432,6 +451,10 @@
             </Grid>
 
             <DataTemplate.Triggers>
+
+                <DataTrigger Binding="{Binding IsUser}" Value="False">
+                    <Setter TargetName="ExportMessageButton" Property="Visibility" Value="Visible" />
+                </DataTrigger>
 
                 <!--  TEXTO PLANO  -->
                 <DataTrigger Binding="{Binding HasMarkdown}" Value="False">
@@ -816,19 +839,6 @@
                             Grid.Column="2"
                             VerticalAlignment="Center"
                             Orientation="Horizontal">
-
-                            <!--  EXPORTAR CONVERSACIÓN  -->
-                            <Button
-                                Margin="0,0,10,0"
-                                Padding="12,8"
-                                Click="ExportConversationPdf_Click"
-                                Style="{StaticResource SecondaryButton}"
-                                ToolTip="Guardar la conversación completa en PDF">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Margin="0,0,7,0" FontSize="13" Text="↓" />
-                                    <TextBlock FontSize="11" FontWeight="SemiBold" Text="Exportar PDF" />
-                                </StackPanel>
-                            </Button>
 
                             <!--  REGENERAR RESPUESTA  -->
                             <Button
