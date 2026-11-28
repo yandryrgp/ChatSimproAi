@@ -360,14 +360,17 @@ namespace ChatSimproAI.Models
 
             string value = line.Trim();
 
-            // Eliminar delimitadores exteriores.
-            if (value.StartsWith("|"))
+            // Detectar delimitadores exteriores antes de dividir las celdas.
+            bool hasLeadingPipe = value.StartsWith("|");
+            bool hasTrailingPipe = value.EndsWith("|");
+
+            if (hasLeadingPipe)
                 value = value[1..];
 
-            if (value.EndsWith("|"))
+            if (hasTrailingPipe && value.Length > 0)
                 value = value[..^1];
 
-            // Separar las celdas respetando los pipes escapados.
+            // Separar por pipes no escapados, conservando el contenido literal \\|.
             var cell = new StringBuilder();
             bool escaped = false;
 
@@ -375,7 +378,14 @@ namespace ChatSimproAI.Models
             {
                 if (escaped)
                 {
-                    cell.Append(character);
+                    if (character == '|')
+                        cell.Append('|');
+                    else
+                    {
+                        cell.Append('\\');
+                        cell.Append(character);
+                    }
+
                     escaped = false;
                     continue;
                 }
@@ -401,6 +411,20 @@ namespace ChatSimproAI.Models
                 cell.Append('\\');
 
             cells.Add(cell.ToString().Trim());
+
+            // Algunos modelos generan pipes exteriores duplicados (|| ... ||).
+            // Esos delimitadores producen columnas vacías artificiales.
+            if (hasLeadingPipe)
+            {
+                while (cells.Count > 0 && string.IsNullOrEmpty(cells[0]))
+                    cells.RemoveAt(0);
+            }
+
+            if (hasTrailingPipe)
+            {
+                while (cells.Count > 0 && string.IsNullOrEmpty(cells[^1]))
+                    cells.RemoveAt(cells.Count - 1);
+            }
 
             return cells.Count >= 2;
         }
