@@ -127,7 +127,8 @@
                     HorizontalAlignment="Stretch"
                     Background="Transparent"
                     Markdown="{Binding Content}"
-                    Theme="{Binding DataContext.MarkdownTheme, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}" />
+                    Theme="{Binding DataContext.MarkdownTheme, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                    PreviewMouseWheel="MarkdownViewer_PreviewMouseWheel" />
 
                 <!--  BLOQUE DE CÓDIGO  -->
                 <Border
