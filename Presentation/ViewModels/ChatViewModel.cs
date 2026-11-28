@@ -206,7 +206,8 @@ namespace ChatSimproAI.ViewModels
                 var prompt = _chatContextBuilder.Build(
                     Messages.Select(message => (message.Role, message.Content)).ToList(),
                     relevantSkills,
-                    documentContextItems);
+                    documentContextItems,
+                    AttachedDocuments.ToList());
 
                 var currentUserMessage = Messages.LastOrDefault(message => message.IsUser);
                 if (currentUserMessage != null)
