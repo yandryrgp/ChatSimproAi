@@ -113,7 +113,9 @@ public sealed class DatabaseAssistantService
                 "Usa exclusivamente tablas y columnas presentes en el esquema. Genera una sola consulta SELECT. " +
                 "Selecciona únicamente los campos necesarios para responder la pregunta; nunca uses SELECT *. " +
                 "Al comparar valores textuales que identifican entidades (nombres de grupos, personas, categorías u otras etiquetas), ignora diferencias de mayúsculas y espacios. " +
-                "Para coincidencia exacta normalizada, compara LOWER(REPLACE(TRIM(columna), ' ', '')) con LOWER(REPLACE(TRIM(valor), ' ', '')). " +
+                "Antes de generar SQL, identifica y conserva la expresión COMPLETA que nombra la entidad en la pregunta: no elimines el sustantivo, prefijo, categoría ni calificadores para quedarte solo con una letra o palabra final. " +
+                "Por ejemplo, si el usuario pregunta por 'los estudiantes del grupo a', el valor que debes comparar es 'grupo a', nunca solo 'a'; si pregunta por 'categoría deportiva juvenil', conserva 'categoría deportiva juvenil'. " +
+                "Para coincidencia exacta normalizada, compara LOWER(REPLACE(TRIM(columna), ' ', '')) con LOWER(REPLACE(TRIM(valor_completo), ' ', '')). " +
                 "Así, por ejemplo, GrupoA y Grupo A deben coincidir. Aplica esta normalización solo a valores textuales, no a números ni identificadores numéricos; no uses coincidencias parciales si el usuario pidió una entidad concreta. " +
                 "No uses comentarios, varias sentencias, PRAGMA, ATTACH, CTE ni operaciones de escritura. " +
                 "Incluye LIMIT 100 cuando corresponda. No inventes datos ni nombres de columnas. " +
