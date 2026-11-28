@@ -48,47 +48,6 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => ChatScrollViewer.ScrollToEnd()));
     }
 
-    private void MessageInput_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
-    {
-        MessageInputHighlight.Inlines.Clear();
-
-        string text = MessageInput.Text;
-        var matches = System.Text.RegularExpressions.Regex.Matches(
-            text,
-            @"/(?:skill|docs|db)\b",
-            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-
-        int position = 0;
-        foreach (System.Text.RegularExpressions.Match match in matches)
-        {
-            if (match.Index > position)
-                MessageInputHighlight.Inlines.Add(new System.Windows.Documents.Run(text[position..match.Index])
-                {
-                    Foreground = System.Windows.Media.Brushes.Black
-                });
-
-            string color = match.Value.Equals("/skill", StringComparison.OrdinalIgnoreCase)
-                ? "#7C3AED"
-                : match.Value.Equals("/docs", StringComparison.OrdinalIgnoreCase)
-                    ? "#0F8B8D"
-                    : "#1677D2";
-
-            MessageInputHighlight.Inlines.Add(new System.Windows.Documents.Run(match.Value)
-            {
-                Foreground = new System.Windows.Media.SolidColorBrush(
-                    (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(color))
-            });
-
-            position = match.Index + match.Length;
-        }
-
-        if (position < text.Length)
-            MessageInputHighlight.Inlines.Add(new System.Windows.Documents.Run(text[position..])
-            {
-                Foreground = System.Windows.Media.Brushes.Black
-            });
-    }
-
     private void MessageInput_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (_viewModel.IsAutocompleteOpen)
