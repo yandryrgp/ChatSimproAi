@@ -12,38 +12,48 @@ Asistente de escritorio WPF para consultar modelos de lenguaje y, progresivament
 
 1. Clonar el repositorio.
 2. Abrir `ChatSimproAI.csproj` o la solución en Visual Studio.
-3. Revisar `appsettings.json`.
+3. Configurar el modelo y las conexiones localmente.
 4. Restaurar paquetes y ejecutar el proyecto.
 
 ## Configuración
 
-La aplicación carga `appsettings.json` desde el directorio de salida.
+La aplicación carga `appsettings.json` desde el directorio de salida. Para valores propios de cada equipo, crear un archivo `appsettings.Local.json` junto al archivo principal. Este archivo local se combina con el principal y está excluido de Git.
+
+Ejemplo de `appsettings.Local.json`:
 
 ```json
 {
   "AI": {
     "BaseUrl": "http://127.0.0.1:1234/v1",
-    "Model": "nombre-del-modelo-cargado",
+    "Model": "nombre-exacto-del-modelo",
     "Temperature": 0.2
   },
-  "DataSources": []
+  "DataSources": [
+    {
+      "Name": "Base de datos local",
+      "Provider": "SQLite",
+      "ConnectionString": "Data Source=C:\\Datos\\mi-base.db",
+      "IsEnabled": true,
+      "ReadOnly": true
+    }
+  ]
 }
 ```
 
 - `AI.BaseUrl`: URL base compatible con la API OpenAI, incluido el segmento `/v1`.
 - `AI.Model`: identificador exacto del modelo expuesto por el servidor.
 - `AI.Temperature`: temperatura entre 0 y 2.
-- `DataSources`: configuración reservada para conexiones de datos; el conector implementado actualmente es SQLite.
+- `DataSources`: fuentes configurables. El conector implementado actualmente es SQLite.
 
-No guardar contraseñas ni cadenas de conexión sensibles en un repositorio público. Usar configuración local no versionada o un almacén seguro cuando se incorporen proveedores con credenciales.
+No guardar contraseñas ni cadenas de conexión sensibles en el repositorio. Mantenerlas en el archivo local o en un almacén seguro.
 
 ## Organización
 
 - `Application`: contratos y casos de uso.
-- `Core`: modelos y conceptos centrales.
+- `Core`: modelos y contratos centrales.
 - `Infrastructure`: integración con IA, bases de datos, documentos y Skills.
 - `Presentation`: ventanas, diálogos, modelos de presentación y ViewModels.
-- `Configuration`: lectura y validación de configuración.
+- `Configuration`: lectura, combinación y validación de configuración.
 
 ## Estado funcional
 
@@ -51,5 +61,7 @@ No guardar contraseñas ni cadenas de conexión sensibles en un repositorio púb
 - Lectura de documentos PDF, DOCX y TXT.
 - Importación y activación de Skills.
 - Descubrimiento de esquema SQLite.
+- La selección de documentos está desacoplada del ViewModel mediante `IDocumentPicker`.
 - El envío completo de documentos al modelo es contexto directo limitado; todavía no constituye un pipeline RAG con indexación y recuperación vectorial.
 - MySQL y SQL Server están contemplados en el diseño, pero sus conectores todavía no están implementados.
+- GitHub Actions compila el proyecto con .NET 8 en Windows.

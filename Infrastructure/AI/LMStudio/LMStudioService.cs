@@ -119,10 +119,10 @@ namespace ChatSimproAI.Services
                 .GetProperty("content")
                 .GetString() ?? "Sin respuesta del modelo.";
         }
-    }
 
-    public void Dispose()
-    {
-        _http.Dispose();
+        public void Dispose()
+        {
+            _http.Dispose();
+        }
     }
 }
