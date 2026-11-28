@@ -2,7 +2,7 @@
 using ChatSimproAI.Models;
 using System.Collections.ObjectModel;
 
-namespace ChatSimproAI.Services;
+namespace ChatSimproAI.Presentation.State;
 
 public class ConversationContextService
 {

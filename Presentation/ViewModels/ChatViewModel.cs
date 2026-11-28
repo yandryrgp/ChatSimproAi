@@ -3,6 +3,7 @@ using ChatSimproAI.Application.Chat;
 using ChatSimproAI.Application.Documents;
 using ChatSimproAI.Models;
 using ChatSimproAI.Services;
+using ChatSimproAI.Presentation.State;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
