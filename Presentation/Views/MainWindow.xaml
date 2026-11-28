@@ -355,7 +355,7 @@
                             FontSize="14"
                             Foreground="#1B2A3A"
                             LineHeight="23"
-                            Text="{Binding Content}"
+                            Text="{Binding DisplayContent}"
                             TextWrapping="Wrap"
                             Visibility="Collapsed" />
 
