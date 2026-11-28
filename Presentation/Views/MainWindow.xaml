@@ -321,13 +321,31 @@
 
                     <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
-                        <!--  IDENTIDAD  -->
-                        <TextBlock
-                            Margin="0,0,0,9"
-                            FontSize="10"
-                            FontWeight="SemiBold"
-                            Foreground="#3977B8"
-                            Text="{Binding DisplayRole}" />
+                        <!--  IDENTIDAD Y ACCIÓN DE COPIAR  -->
+                        <DockPanel Margin="0,0,0,9" LastChildFill="True">
+                            <Button
+                                x:Name="CopyMessageButton"
+                                DockPanel.Dock="Right"
+                                Padding="8,3"
+                                Background="#F0F4F8"
+                                BorderThickness="0"
+                                Click="CopyMessage_Click"
+                                Cursor="Hand"
+                                FontSize="10"
+                                Foreground="#536579"
+                                ToolTip="Copiar respuesta">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Margin="0,0,5,0" Text="▢" />
+                                    <TextBlock Text="Copiar" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="10"
+                                FontWeight="SemiBold"
+                                Foreground="#3977B8"
+                                Text="{Binding DisplayRole}" />
+                        </DockPanel>
 
                         <!--  TEXTO PLANO  -->
                         <TextBlock
@@ -432,6 +450,7 @@
                 <!--  MENSAJE DEL USUARIO  -->
                 <DataTrigger Binding="{Binding IsUser}" Value="True">
 
+                    <Setter TargetName="CopyMessageButton" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="Bubble" Property="HorizontalAlignment" Value="Right" />
 
                     <Setter TargetName="Bubble" Property="Background" Value="#EAF3FF" />
@@ -1169,21 +1188,71 @@
                                 </Button>
 
                                 <!--  CAMPO DE TEXTO  -->
-                                <TextBox
-                                    x:Name="MessageInput"
-                                    Grid.Column="2"
-                                    MinHeight="46"
-                                    MaxHeight="125"
-                                    Margin="0,0,8,0"
-                                    Padding="12,11"
-                                    VerticalContentAlignment="Center"
-                                    AcceptsReturn="True"
-                                    Background="#FFFFFF"
-                                    PreviewKeyDown="MessageInput_PreviewKeyDown"
-                                    Style="{StaticResource ChatTextBoxStyle}"
-                                    Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
-                                    TextWrapping="Wrap"
-                                    VerticalScrollBarVisibility="Auto" />
+                                <Grid Grid.Column="2">
+                                    <TextBox
+                                        x:Name="MessageInput"
+                                        MinHeight="46"
+                                        MaxHeight="125"
+                                        Margin="0,0,8,0"
+                                        Padding="12,11"
+                                        VerticalContentAlignment="Center"
+                                        AcceptsReturn="True"
+                                        Background="#FFFFFF"
+                                        PreviewKeyDown="MessageInput_PreviewKeyDown"
+                                        Style="{StaticResource ChatTextBoxStyle}"
+                                        Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
+                                        TextWrapping="Wrap"
+                                        VerticalScrollBarVisibility="Auto" />
+
+                                    <Popup
+                                        AllowsTransparency="True"
+                                        IsOpen="{Binding IsAutocompleteOpen}"
+                                        Placement="Top"
+                                        PlacementTarget="{Binding ElementName=MessageInput}"
+                                        StaysOpen="False">
+                                        <Border
+                                            Width="480"
+                                            MaxHeight="300"
+                                            Padding="10"
+                                            Background="#FFFFFF"
+                                            BorderBrush="#CBD7E4"
+                                            BorderThickness="1"
+                                            CornerRadius="12">
+                                            <StackPanel>
+                                                <TextBlock
+                                                    Margin="5,3,5,9"
+                                                    FontSize="10"
+                                                    FontWeight="Bold"
+                                                    Foreground="#64778A"
+                                                    Text="{Binding AutocompleteTitle}" />
+                                                <ListBox
+                                                    x:Name="AutocompleteList"
+                                                    MaxHeight="245"
+                                                    BorderThickness="0"
+                                                    ItemsSource="{Binding AutocompleteSuggestions}"
+                                                    PreviewMouseLeftButtonUp="AutocompleteList_PreviewMouseLeftButtonUp"
+                                                    ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                                    <ListBox.ItemContainerStyle>
+                                                        <Style TargetType="ListBoxItem">
+                                                            <Setter Property="Padding" Value="9,8" />
+                                                            <Setter Property="Margin" Value="0,1" />
+                                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                                        </Style>
+                                                    </ListBox.ItemContainerStyle>
+                                                    <ListBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock
+                                                                FontSize="12"
+                                                                Foreground="#243447"
+                                                                Text="{Binding}"
+                                                                TextTrimming="CharacterEllipsis" />
+                                                        </DataTemplate>
+                                                    </ListBox.ItemTemplate>
+                                                </ListBox>
+                                            </StackPanel>
+                                        </Border>
+                                    </Popup>
+                                </Grid>
 
                                 <!--  BOTÓN ENVIAR  -->
                                 <Button
