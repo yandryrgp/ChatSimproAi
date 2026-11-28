@@ -136,7 +136,9 @@ public sealed class DatabaseAssistantService
             !root.TryGetProperty("sql", out var sqlElement))
             throw new InvalidOperationException("La IA devolvió un plan SQL incompleto.");
 
-        string sql = ReadOnlySqlPolicy.Validate(sqlElement.GetString() ?? string.Empty);
+        string generatedSql = sqlElement.GetString() ?? string.Empty;
+        System.Diagnostics.Debug.WriteLine($"[ChatSimproAI SQL generado] {generatedSql}");
+        string sql = ReadOnlySqlPolicy.Validate(generatedSql);
 
         var selected = available.FirstOrDefault(item => item.Config.Id == sourceId);
         if (selected.Config is null)
