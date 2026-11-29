@@ -142,7 +142,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ActionBorder" Property="Opacity" Value="0.82" />
+                                <Setter TargetName="ActionBorder" Property="Background" Value="#1677D2" />
+                                <Setter TargetName="ActionBorder" Property="BorderBrush" Value="#1677D2" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                <Setter TargetName="ActionBorder" Property="Opacity" Value="1" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="ActionBorder" Property="Opacity" Value="0.65" />
@@ -382,6 +385,8 @@
                                     Margin="0,0,5,0"
                                     Padding="0"
                                     Background="Transparent"
+                                    BorderBrush="Transparent"
+                                    Style="{StaticResource MessageActionButton}"
                                     BorderThickness="0"
                                     Click="ExportMessagePdf_Click"
                                     Cursor="Hand"
@@ -389,7 +394,7 @@
                                     ToolTip="Exportar respuesta a PDF"
                                     Opacity="0"
                                     IsHitTestVisible="False">
-                                    <ui:SymbolIcon FontSize="15" Symbol="ArrowDownload24" />
+                                    <ui:SymbolIcon FontSize="15" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" Symbol="ArrowDownload24" />
                                 </Button>
 
                                 <Button
@@ -398,6 +403,8 @@
                                     Height="28"
                                     Padding="0"
                                     Background="Transparent"
+                                    BorderBrush="Transparent"
+                                    Style="{StaticResource MessageActionButton}"
                                     BorderThickness="0"
                                     Click="CopyMessage_Click"
                                     Cursor="Hand"
@@ -405,7 +412,7 @@
                                     ToolTip="Copiar respuesta"
                                     Opacity="0"
                                     IsHitTestVisible="False">
-                                    <ui:SymbolIcon FontSize="15" Symbol="SaveCopy24" />
+                                    <ui:SymbolIcon FontSize="15" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" Symbol="SaveCopy24" />
                                 </Button>
 
                                 <Button
@@ -415,6 +422,8 @@
                                     Margin="5,0,0,0"
                                     Padding="0"
                                     Background="Transparent"
+                                    BorderBrush="Transparent"
+                                    Style="{StaticResource MessageActionButton}"
                                     BorderThickness="0"
                                     Click="RegenerateMessage_Click"
                                     Cursor="Hand"
@@ -422,7 +431,7 @@
                                     ToolTip="Regenerar respuesta"
                                     Opacity="0"
                                     IsHitTestVisible="False">
-                                    <ui:SymbolIcon FontSize="15" Symbol="ArrowClockwise24" />
+                                    <ui:SymbolIcon FontSize="15" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" Symbol="ArrowClockwise24" />
                                 </Button>
                             </StackPanel>
 
