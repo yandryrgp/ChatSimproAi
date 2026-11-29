@@ -148,15 +148,16 @@ public sealed class DocumentService
     private static int GetHeadingLevel(Paragraph paragraph)
     {
         string styleId = paragraph.ParagraphProperties?.ParagraphStyleId?.Val?.Value ?? string.Empty;
-        string normalized = styleId.Replace(" ", string.Empty).ToLowerInvariant();
+        string normalized = styleId.Replace(" ", string.Empty)
+            .Replace("í", "i", StringComparison.OrdinalIgnoreCase)
+            .ToLowerInvariant();
 
-        if (normalized.StartsWith("heading", StringComparison.Ordinal) &&
-            int.TryParse(normalized["heading".Length..], out int level))
-            return Math.Clamp(level, 1, 6);
-
-        if (normalized.StartsWith("titulo", StringComparison.Ordinal) &&
-            int.TryParse(normalized["titulo".Length..], out level))
-            return Math.Clamp(level, 1, 6);
+        foreach (string prefix in new[] { "heading", "titulo", "title" })
+        {
+            if (normalized.StartsWith(prefix, StringComparison.Ordinal) &&
+                int.TryParse(normalized[prefix.Length..], out int level))
+                return Math.Clamp(level, 1, 6);
+        }
 
         return 0;
     }
