@@ -276,6 +276,19 @@ public partial class MainWindow : Window
         }
     }
 
+    private void RegenerateMessage_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button button ||
+            button.DataContext is not ChatSimproAI.Models.Message message ||
+            !message.IsLatestAssistant ||
+            !_viewModel.RegenerateCommand.CanExecute(null))
+        {
+            return;
+        }
+
+        _viewModel.RegenerateCommand.Execute(null);
+    }
+
     private void CopyMessage_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not System.Windows.Controls.Button button ||
