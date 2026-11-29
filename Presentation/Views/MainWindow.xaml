@@ -327,40 +327,44 @@
 
                     <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
-                        <!--  IDENTIDAD Y ACCIÓN DE COPIAR  -->
-                        <DockPanel Margin="0,0,0,9" LastChildFill="True">
+                        <!--  IDENTIDAD Y ACCIONES COMPACTAS  -->
+                        <DockPanel Margin="0,0,0,8" LastChildFill="True">
                             <Button
                                 x:Name="ExportMessageButton"
                                 DockPanel.Dock="Right"
-                                Margin="0,0,6,0"
-                                Padding="8,3"
-                                Background="#EAF4FF"
-                                BorderThickness="0"
+                                Margin="0,0,5,0"
+                                Padding="9,4"
+                                Background="#EEF5FC"
+                                BorderBrush="#DCE8F4"
+                                BorderThickness="1"
                                 Click="ExportMessagePdf_Click"
                                 Cursor="Hand"
                                 FontSize="10"
+                                FontWeight="SemiBold"
                                 Foreground="#28649B"
-                                ToolTip="Exportar esta respuesta a PDF"
+                                ToolTip="Descargar esta respuesta como PDF"
                                 Visibility="Collapsed">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Margin="0,0,5,0" Text="↓" />
+                                    <TextBlock Margin="0,0,5,0" FontSize="11" Text="↓" />
                                     <TextBlock Text="PDF" />
                                 </StackPanel>
                             </Button>
-                            
+
                             <Button
                                 x:Name="CopyMessageButton"
                                 DockPanel.Dock="Right"
-                                Padding="8,3"
-                                Background="#F0F4F8"
-                                BorderThickness="0"
+                                Padding="9,4"
+                                Background="#F4F6F9"
+                                BorderBrush="#E5EAF0"
+                                BorderThickness="1"
                                 Click="CopyMessage_Click"
                                 Cursor="Hand"
                                 FontSize="10"
+                                FontWeight="SemiBold"
                                 Foreground="#536579"
-                                ToolTip="Copiar mensaje">
+                                ToolTip="Copiar respuesta">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Margin="0,0,5,0" Text="▢" />
+                                    <TextBlock Margin="0,0,5,0" FontSize="11" Text="▢" />
                                     <TextBlock Text="Copiar" />
                                 </StackPanel>
                             </Button>
@@ -406,10 +410,70 @@
                     </StackPanel>
                 </Border>
 
-                <!--  SKILLS UTILIZADOS: se muestran debajo de la burbuja del asistente  -->
-                <StackPanel Grid.Row="1" Margin="14,5,0,0">
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
+                <!--  SKILLS ACTIVADOS: fila compacta de etiquetas  -->
+                <Border Grid.Row="1" Margin="12,4,0,0"
+                        Padding="8,5"
+                        HorizontalAlignment="Left"
+                        Background="#F7F9FC"
+                        BorderBrush="#E8EDF3"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Margin="0,0,7,0"
+                                   VerticalAlignment="Center"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="#718397"
+                                   Text="✦ Skills" />
+                        <ItemsControl ItemsSource="{Binding UsedSkills}">
+                            <ItemsControl.Style>
+                                <Style TargetType="ItemsControl">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasUsedSkills}" Value="False">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ItemsControl.Style>
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel VerticalAlignment="Center" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,5,0"
+                                            Padding="7,3"
+                                            Background="#EAF2FA"
+                                            BorderBrush="#D8E5F2"
+                                            BorderThickness="1"
+                                            CornerRadius="6">
+                                        <TextBlock FontSize="10"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#315F85"
+                                                   Text="{Binding}" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock FontSize="10"
+                                   Foreground="#8493A5"
+                                   Text="Ninguno activado">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasUsedSkills}" Value="False">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                    <Border.Style>
+                        <Style TargetType="Border">
                             <Setter Property="Visibility" Value="Collapsed" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding IsUser}" Value="False">
@@ -417,66 +481,8 @@
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </StackPanel.Style>
-
-                    <TextBlock
-                        Margin="0,0,0,4"
-                        FontSize="9"
-                        FontWeight="SemiBold"
-                        Foreground="#718397"
-                        Text="SKILLS UTILIZADOS" />
-
-                    <ItemsControl ItemsSource="{Binding UsedSkills}">
-                        <ItemsControl.Style>
-                            <Style TargetType="ItemsControl">
-                                <Setter Property="Visibility" Value="Visible" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding HasUsedSkills}" Value="False">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ItemsControl.Style>
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border
-                                    Margin="0,0,6,4"
-                                    Padding="9,4"
-                                    Background="#EAF4FF"
-                                    BorderBrush="#B8D8F5"
-                                    BorderThickness="1"
-                                    CornerRadius="10">
-                                    <TextBlock
-                                        FontSize="11"
-                                        FontWeight="SemiBold"
-                                        Foreground="#28649B"
-                                        Text="{Binding}" />
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <TextBlock
-                        FontSize="10"
-                        Foreground="#8493A5"
-                        Text="No se activó ningún Skill especializado.">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding HasUsedSkills}" Value="False">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </StackPanel>
+                    </Border.Style>
+                </Border>
 
             </Grid>
 
