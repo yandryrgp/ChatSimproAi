@@ -689,7 +689,7 @@ namespace ChatSimproAI.ViewModels
 
                 try
                 {
-                    document.Content = await _documentService.ExtractTextAsync(filePath);
+                    document.Content = await _documentService.ExtractMarkdownAsync(filePath);
                     document.Chunks = _documentChunker
                         .CreateChunks(document.Id, document.FileName, document.Content)
                         .ToList();
@@ -757,7 +757,7 @@ namespace ChatSimproAI.ViewModels
 
                     try
                     {
-                        document.Content = await _documentService.ExtractTextAsync(filePath);
+                        document.Content = await _documentService.ExtractMarkdownAsync(filePath);
                         document.Chunks = _documentChunker
                             .CreateChunks(document.Id, document.FileName, document.Content)
                             .ToList();
