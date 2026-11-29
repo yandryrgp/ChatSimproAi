@@ -41,6 +41,7 @@ public partial class App : System.Windows.Application
             services.AddSingleton<ChatContextBuilder>();
             services.AddSingleton<DatabaseAssistantService>();
             services.AddSingleton<ConversationPdfExporter>();
+            services.AddSingleton<DocumentMarkdownConverter>();
             services.AddSingleton<DocumentService>();
             services.AddSingleton<DocumentChunker>();
             services.AddSingleton<DocumentSearchService>();
