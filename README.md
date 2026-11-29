@@ -40,6 +40,19 @@ Asistente de escritorio para trabajar con modelos de lenguaje locales, analizar 
 
 La clave protegida se almacena en `%LOCALAPPDATA%\\SimproNexusAI\\Security\\skills.key`. Los Skills cifrados solo pueden descifrarse desde el perfil de Windows que generó la clave. Esta protección está orientada a evitar el acceso casual por usuarios normales; no impide la extracción por depuración o inspección de memoria.
 
+#### Transferencia de Skills entre equipos
+
+La clave AES está protegida mediante Windows DPAPI y queda vinculada al perfil de Windows que la generó. Por este motivo, **copiar únicamente la carpeta `Skills` a otro equipo no permite descifrar sus archivos `SKILL.enc`**. Copiar también `skills.key` tampoco resuelve el traslado, porque el equipo de destino no puede descifrar esa protección DPAPI.
+
+El traslado directo de los Skills cifrados entre máquinas o perfiles de Windows diferentes no está soportado actualmente. Para habilitar una migración segura, está previsto incorporar un mecanismo de exportación e importación portable:
+
+1. Exportar los Skills a un paquete de transferencia (`.simproskills`).
+2. Proteger el paquete con una contraseña mediante AES-256-GCM.
+3. Importar el paquete en el equipo de destino solicitando esa contraseña.
+4. Descifrar las instrucciones durante la importación y volver a almacenarlas con una nueva clave AES protegida por DPAPI en el equipo de destino.
+
+**Estado:** este mecanismo de exportación e importación todavía no está implementado. Hasta que esté disponible, conserva los Skills originales o sus fuentes de instalación para poder importarlos de nuevo en otra máquina. No elimines la clave `skills.key` del equipo actual: perderla puede impedir el acceso a los Skills ya cifrados.
+
 ### Bases de datos
 - Integración conversacional inicial con fuentes **SQLite**.
 - Descubrimiento de esquemas y metadatos para ayudar a construir consultas.
