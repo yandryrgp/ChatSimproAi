@@ -41,9 +41,6 @@ public sealed class DatabaseManager
         if (maxValuesPerColumn is < 1 or > 200)
             throw new ArgumentOutOfRangeException(nameof(maxValuesPerColumn));
 
-        // El catálogo usa actualmente el conector SQLite, único proveedor registrado.
-        if (config.Provider != DatabaseProvider.SQLite)
-            return new List<(string, string, string)>();
 
         var connector = _factory.GetConnector(config.Provider);
         await using var connection = connector.CreateConnection(config.ConnectionString);
@@ -62,21 +59,33 @@ public sealed class DatabaseManager
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            string tableName = QuoteIdentifier(candidate.Table);
-            string columnName = QuoteIdentifier(candidate.Column);
+            string tableName = QuoteIdentifier(candidate.Table, config.Provider);
+            string columnName = QuoteIdentifier(candidate.Column, config.Provider);
 
             await using var command = connection.CreateCommand();
-            command.CommandText = $"""
-                SELECT DISTINCT value
-                FROM (
-                    SELECT CAST({columnName} AS TEXT) AS value
-                    FROM {tableName}
-                    WHERE typeof({columnName}) = 'text'
-                      AND TRIM(CAST({columnName} AS TEXT)) <> ''
-                    LIMIT 1500
-                )
-                LIMIT {maxValuesPerColumn};
-                """;
+            command.CommandText = config.Provider == DatabaseProvider.MySQL
+                ? $"""
+                    SELECT DISTINCT value
+                    FROM (
+                        SELECT CAST({columnName} AS CHAR) AS value
+                        FROM {tableName}
+                        WHERE {columnName} IS NOT NULL
+                          AND TRIM(CAST({columnName} AS CHAR)) <> ''
+                        LIMIT 1500
+                    ) AS source_values
+                    LIMIT {maxValuesPerColumn};
+                    """
+                : $"""
+                    SELECT DISTINCT value
+                    FROM (
+                        SELECT CAST({columnName} AS TEXT) AS value
+                        FROM {tableName}
+                        WHERE typeof({columnName}) = 'text'
+                          AND TRIM(CAST({columnName} AS TEXT)) <> ''
+                        LIMIT 1500
+                    )
+                    LIMIT {maxValuesPerColumn};
+                    """;
             command.CommandTimeout = 8;
 
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
@@ -108,8 +117,12 @@ public sealed class DatabaseManager
                type.Contains("BINARY", StringComparison.Ordinal);
     }
 
-    private static string QuoteIdentifier(string identifier) =>
-        "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+    private static string QuoteIdentifier(string identifier, DatabaseProvider provider)
+    {
+        return provider == DatabaseProvider.MySQL
+            ? "`" + identifier.Replace("`", "``", StringComparison.Ordinal) + "`"
+            : "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+    }
 
     public async Task<DatabaseQueryResult> ExecuteReadOnlyQueryAsync(
         DataSourceConfig config,
