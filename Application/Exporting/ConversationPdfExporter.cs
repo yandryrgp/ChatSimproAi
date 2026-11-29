@@ -44,7 +44,7 @@ public sealed class ConversationPdfExporter
                     .PaddingBottom(12)
                     .Column(header =>
                     {
-                        header.Item().Text("ChatSimproAI")
+                        header.Item().Text("Simpro Nexus AI")
                             .FontSize(18).Bold().FontColor("#1677D2");
                         header.Item().PaddingTop(3).Text("Informe generado por el asistente")
                             .FontSize(9).FontColor("#64748B");
