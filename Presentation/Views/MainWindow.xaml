@@ -675,7 +675,7 @@
                         FontSize="19"
                         FontWeight="Bold"
                         Foreground="#172B3A"
-                        Text="ChatSimproAI" />
+                        Text="Simpro Nexus AI" />
 
                     <TextBlock
                         FontSize="11"
