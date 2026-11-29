@@ -12,7 +12,8 @@
     MinHeight="650"
     Background="#F8FAFC"
     FontFamily="Segoe UI"
-    WindowStartupLocation="CenterScreen">
+    WindowStartupLocation="CenterScreen"
+    PreviewKeyDown="MainWindow_PreviewKeyDown">
 
     <Window.Resources>
 
@@ -799,7 +800,7 @@
                         </Grid>
                     </Border>
 
-                    <Button x:Name="SkillExportButton" Margin="0,12,0,0" Padding="12,9"
+                    <Button x:Name="SkillExportButton" Visibility="Collapsed" Margin="0,12,0,0" Padding="12,9"
                             HorizontalContentAlignment="Left" Background="#F0F4F8" BorderThickness="0"
                             Click="ExportSkills_Click" ToolTip="Exportar Skills para transferirlos a otro equipo">
                         <StackPanel Orientation="Horizontal">
@@ -808,7 +809,7 @@
                                        Foreground="#34495E" Text="Exportar Skills" />
                         </StackPanel>
                     </Button>
-                    <Button x:Name="SkillImportButton" Margin="0,6,0,0" Padding="12,9"
+                    <Button x:Name="SkillImportButton" Visibility="Collapsed" Margin="0,6,0,0" Padding="12,9"
                             HorizontalContentAlignment="Left" Background="#F0F4F8" BorderThickness="0"
                             Click="ImportSkills_Click" ToolTip="Importar un paquete .simproskills">
                         <StackPanel Orientation="Horizontal">

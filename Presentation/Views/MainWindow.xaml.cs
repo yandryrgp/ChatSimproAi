@@ -40,6 +40,7 @@ public partial class MainWindow : Window
     }
 
     private bool _isSidebarCollapsed;
+    private bool _skillTransferActionsUnlocked;
 
     private void SidebarToggleButton_Click(object sender, RoutedEventArgs e)
     {
@@ -101,8 +102,8 @@ public partial class MainWindow : Window
             : new Thickness(12, 0, 12, 0);
         conversationIcon.HorizontalAlignment = HorizontalAlignment.Center;
         helpCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
-        skillExportButton.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
-        skillImportButton.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        skillExportButton.Visibility = !_isSidebarCollapsed && _skillTransferActionsUnlocked ? Visibility.Visible : Visibility.Collapsed;
+        skillImportButton.Visibility = !_isSidebarCollapsed && _skillTransferActionsUnlocked ? Visibility.Visible : Visibility.Collapsed;
         statusCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
 
         newChatButton.Width = _isSidebarCollapsed ? 48 : double.NaN;
@@ -411,67 +412,270 @@ public partial class MainWindow : Window
         {
             Title = title,
             Owner = this,
-            Width = 390,
-            Height = 185,
+            Width = 460,
+            Height = 300,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             ResizeMode = ResizeMode.NoResize,
-            WindowStyle = WindowStyle.ToolWindow,
-            Background = new SolidColorBrush(Color.FromRgb(248, 250, 252))
+            WindowStyle = WindowStyle.None,
+            AllowsTransparency = true,
+            Background = Brushes.Transparent,
+            ShowInTaskbar = false
         };
+
+        var card = new Border
+        {
+            Background = Brushes.White,
+            BorderBrush = new SolidColorBrush(Color.FromRgb(225, 232, 240)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(16),
+            Padding = new Thickness(26),
+            Effect = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                BlurRadius = 22,
+                ShadowDepth = 4,
+                Opacity = 0.16,
+                Color = Colors.Black
+            }
+        };
+
+        var layout = new Grid();
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+        var header = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
+        var icon = new Border
+        {
+            Width = 42,
+            Height = 42,
+            CornerRadius = new CornerRadius(12),
+            Background = new SolidColorBrush(Color.FromRgb(234, 244, 255)),
+            Child = new SymbolIcon
+            {
+                Symbol = SymbolRegular.LockClosed24,
+                FontSize = 22,
+                Foreground = new SolidColorBrush(Color.FromRgb(22, 119, 210)),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            }
+        };
+        header.Children.Add(icon);
+        var heading = new StackPanel { Margin = new Thickness(13, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        heading.Children.Add(new TextBlock
+        {
+            Text = title,
+            FontSize = 17,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = new SolidColorBrush(Color.FromRgb(23, 43, 58))
+        });
+        heading.Children.Add(new TextBlock
+        {
+            Text = title.StartsWith("Crear", StringComparison.OrdinalIgnoreCase)
+                ? "Protege el paquete para trasladar tus Skills."
+                : "Introduce la contraseña para desbloquear el paquete.",
+            Margin = new Thickness(0, 3, 0, 0),
+            FontSize = 11,
+            Foreground = new SolidColorBrush(Color.FromRgb(113, 131, 151))
+        });
+        header.Children.Add(heading);
+        Grid.SetRow(header, 0);
+        layout.Children.Add(header);
+
+        var fieldLabel = new TextBlock
+        {
+            Text = "CONTRASEÑA",
+            Margin = new Thickness(0, 18, 0, 8),
+            FontSize = 10,
+            FontWeight = FontWeights.Bold,
+            Foreground = new SolidColorBrush(Color.FromRgb(100, 116, 139))
+        };
+        Grid.SetRow(fieldLabel, 1);
+        layout.Children.Add(fieldLabel);
+
+        var passwordContainer = new Grid { Height = 44 };
+        var passwordBorder = new Border
+        {
+            Background = new SolidColorBrush(Color.FromRgb(248, 250, 252)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(215, 225, 236)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(9)
+        };
+        passwordContainer.Children.Add(passwordBorder);
+
         var passwordBox = new PasswordBox
         {
-            Margin = new Thickness(18, 10, 18, 12),
-            Padding = new Thickness(9, 0, 0, 7),
-            FontSize = 14
+            Margin = new Thickness(12, 0, 76, 0),
+            VerticalContentAlignment = VerticalAlignment.Center,
+            FontSize = 13,
+            BorderThickness = new Thickness(0),
+            Background = Brushes.Transparent,
+            Padding = new Thickness(0)
         };
+        var visiblePassword = new System.Windows.Controls.TextBox
+        {
+            Margin = new Thickness(12, 0, 76, 0),
+            VerticalContentAlignment = VerticalAlignment.Center,
+            FontSize = 13,
+            BorderThickness = new Thickness(0),
+            Background = Brushes.Transparent,
+            Padding = new Thickness(0),
+            Visibility = Visibility.Collapsed
+        };
+        var revealButton = new Button
+        {
+            Content = "Mostrar",
+            Width = 62,
+            Height = 30,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 7, 0),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Foreground = new SolidColorBrush(Color.FromRgb(22, 119, 210)),
+            FontSize = 11,
+            FontWeight = FontWeights.SemiBold,
+            Cursor = Cursors.Hand
+        };
+        passwordContainer.Children.Add(passwordBox);
+        passwordContainer.Children.Add(visiblePassword);
+        passwordContainer.Children.Add(revealButton);
+        Grid.SetRow(passwordContainer, 2);
+        layout.Children.Add(passwordContainer);
+
+        var footer = new Grid { Margin = new Thickness(0, 18, 0, 0) };
+        footer.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        footer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        footer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var hint = new TextBlock
+        {
+            Text = "Mínimo 8 caracteres",
+            VerticalAlignment = VerticalAlignment.Center,
+            FontSize = 10,
+            Foreground = new SolidColorBrush(Color.FromRgb(132, 147, 165))
+        };
+        Grid.SetColumn(hint, 0);
+        footer.Children.Add(hint);
+
+        var cancelButton = new Button
+        {
+            Content = "Cancelar",
+            Width = 88,
+            Height = 36,
+            Margin = new Thickness(0, 0, 8, 0),
+            IsCancel = true,
+            Background = Brushes.White,
+            BorderBrush = new SolidColorBrush(Color.FromRgb(215, 225, 236)),
+            BorderThickness = new Thickness(1),
+            Foreground = new SolidColorBrush(Color.FromRgb(71, 85, 105)),
+            FontSize = 11,
+            Cursor = Cursors.Hand
+        };
+        Grid.SetColumn(cancelButton, 1);
+        footer.Children.Add(cancelButton);
+
         var confirmButton = new Button
         {
             Content = "Continuar",
             Width = 100,
-            Height = 34,
-            Margin = new Thickness(0, 0, 8, 0),
+            Height = 36,
             IsDefault = true,
-            Style = (Style)FindResource("PrimaryButton")
+            IsEnabled = false,
+            Background = new SolidColorBrush(Color.FromRgb(22, 119, 210)),
+            BorderThickness = new Thickness(0),
+            Foreground = Brushes.White,
+            FontSize = 11,
+            FontWeight = FontWeights.SemiBold,
+            Cursor = Cursors.Hand
         };
-        var cancelButton = new Button
+        Grid.SetColumn(confirmButton, 2);
+        footer.Children.Add(confirmButton);
+        Grid.SetRow(footer, 4);
+        layout.Children.Add(footer);
+
+        void UpdatePasswordState()
         {
-            Content = "Cancelar",
-            Width = 90,
-            Height = 34,
-            IsCancel = true,
-            Style = (Style)FindResource("SecondaryButton")
+            string value = visiblePassword.Visibility == Visibility.Visible
+                ? visiblePassword.Text
+                : passwordBox.Password;
+            confirmButton.IsEnabled = value.Length >= 8;
+            hint.Text = value.Length >= 8
+                ? "Contraseña válida"
+                : $"{value.Length}/8 caracteres como mínimo";
+            hint.Foreground = value.Length >= 8
+                ? new SolidColorBrush(Color.FromRgb(22, 163, 74))
+                : new SolidColorBrush(Color.FromRgb(132, 147, 165));
+        }
+
+        passwordBox.PasswordChanged += (_, _) =>
+        {
+            if (visiblePassword.Visibility != Visibility.Visible)
+                visiblePassword.Text = passwordBox.Password;
+            UpdatePasswordState();
         };
-        var buttons = new StackPanel
+        visiblePassword.TextChanged += (_, _) =>
         {
-            Orientation = Orientation.Horizontal,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(18, 0, 18, 12)
+            if (visiblePassword.Visibility == Visibility.Visible)
+                passwordBox.Password = visiblePassword.Text;
+            UpdatePasswordState();
         };
-        buttons.Children.Add(confirmButton);
-        buttons.Children.Add(cancelButton);
-        var layout = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
-        layout.Children.Add(new TextBlock
+        revealButton.Click += (_, _) =>
         {
-            Text = "Contraseña (mínimo 8 caracteres)",
-            Margin = new Thickness(18, 0, 18, 0),
-            Foreground = new SolidColorBrush(Color.FromRgb(52, 73, 94)),
-            FontSize = 12
-        });
-        layout.Children.Add(passwordBox);
-        layout.Children.Add(buttons);
-        dialog.Content = layout;
+            bool show = visiblePassword.Visibility != Visibility.Visible;
+            if (show)
+            {
+                visiblePassword.Text = passwordBox.Password;
+                passwordBox.Visibility = Visibility.Collapsed;
+                visiblePassword.Visibility = Visibility.Visible;
+                revealButton.Content = "Ocultar";
+                visiblePassword.Focus();
+                visiblePassword.CaretIndex = visiblePassword.Text.Length;
+            }
+            else
+            {
+                passwordBox.Password = visiblePassword.Text;
+                visiblePassword.Visibility = Visibility.Collapsed;
+                passwordBox.Visibility = Visibility.Visible;
+                revealButton.Content = "Mostrar";
+                passwordBox.Focus();
+            }
+        };
         confirmButton.Click += (_, _) =>
         {
-            if (passwordBox.Password.Length < 8)
-            {
-                MessageBox.Show(dialog, "La contraseña debe contener al menos 8 caracteres.",
-                    "Contraseña no válida", MessageBoxButton.OK, MessageBoxImage.Warning);
+            string value = passwordBox.Password;
+            if (value.Length < 8)
                 return;
-            }
             dialog.DialogResult = true;
         };
+
+        card.Child = layout;
+        dialog.Content = card;
         dialog.Loaded += (_, _) => passwordBox.Focus();
         return dialog.ShowDialog() == true ? passwordBox.Password : null;
     }
+
+
+    private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        // Atajo reservado para mostrar u ocultar las funciones administrativas.
+        if (e.Key == Key.S &&
+            Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift | ModifierKeys.Alt))
+        {
+            _skillTransferActionsUnlocked = !_skillTransferActionsUnlocked;
+
+            var exportButton = (Button)FindName("SkillExportButton");
+            var importButton = (Button)FindName("SkillImportButton");
+            Visibility visibility = _skillTransferActionsUnlocked && !_isSidebarCollapsed
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            exportButton.Visibility = visibility;
+            importButton.Visibility = visibility;
+            e.Handled = true;
+        }
+    }
+
 
 }
