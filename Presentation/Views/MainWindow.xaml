@@ -1291,6 +1291,8 @@
                                                     ScrollViewer.VerticalScrollBarVisibility="Auto">
                                                     <ListBox.ItemContainerStyle>
                                                         <Style TargetType="ListBoxItem">
+                                                            <!-- WPF-UI anima Background.Color al pasar el cursor; se asigna un brush animable. -->
+                                                            <Setter Property="Background" Value="#FFFFFF" />
                                                             <Setter Property="Padding" Value="9,8" />
                                                             <Setter Property="Margin" Value="0,1" />
                                                             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
