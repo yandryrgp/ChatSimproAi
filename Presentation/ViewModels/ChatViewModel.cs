@@ -17,7 +17,7 @@ namespace ChatSimproAI.ViewModels
         private readonly ConversationContextService _context;
         private readonly DocumentService _documentService;
         private readonly SkillService _skillService;
-        private readonly SkillMatcher _skillMatcher;
+        private readonly SkillSelector _skillSelector;
         private readonly IDocumentPicker _documentPicker;
         private readonly ChatContextBuilder _chatContextBuilder;
         private readonly DocumentChunker _documentChunker;
@@ -259,7 +259,7 @@ namespace ChatSimproAI.ViewModels
             ConversationContextService context,
             DocumentService documentService,
             SkillService skillService,
-            SkillMatcher skillMatcher,
+            SkillSelector skillSelector,
             IDocumentPicker documentPicker,
             ChatContextBuilder chatContextBuilder,
             DocumentChunker documentChunker,
@@ -270,7 +270,7 @@ namespace ChatSimproAI.ViewModels
             _context = context ?? throw new ArgumentNullException(nameof(context));
             _documentService = documentService ?? throw new ArgumentNullException(nameof(documentService));
             _skillService = skillService ?? throw new ArgumentNullException(nameof(skillService));
-            _skillMatcher = skillMatcher ?? throw new ArgumentNullException(nameof(skillMatcher));
+            _skillSelector = skillSelector ?? throw new ArgumentNullException(nameof(skillSelector));
             _documentPicker = documentPicker ?? throw new ArgumentNullException(nameof(documentPicker));
             _chatContextBuilder = chatContextBuilder ?? throw new ArgumentNullException(nameof(chatContextBuilder));
             _documentChunker = documentChunker ?? throw new ArgumentNullException(nameof(documentChunker));
@@ -421,7 +421,7 @@ namespace ChatSimproAI.ViewModels
 
                 currentStage = "Selección de Skills";
                 Status = "Generando respuesta...";
-                var relevantSkills = _skillMatcher.FindRelevantSkills(question, Skills);
+                var relevantSkills = _skillSelector.Select(question, Skills);
                 if (explicitSelection.Skill != null &&
                     !relevantSkills.Any(skill => string.Equals(
                         skill.Name, explicitSelection.Skill.Name, StringComparison.OrdinalIgnoreCase)))
