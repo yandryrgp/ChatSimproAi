@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:markdown="clr-namespace:WpfMarkdown.Controls;assembly=WpfMarkdown.Controls"
     xmlns:models="clr-namespace:ChatSimproAI.Models"
-    Title="ChatSimproAI"
+    Title="Simpro Nexus AI"
     Icon="{StaticResource ChatSimproLogo}"
     Width="1350"
     Height="850"
@@ -1494,7 +1494,7 @@
                                 HorizontalAlignment="Left"
                                 FontSize="10"
                                 Foreground="#718397"
-                                Text="ChatSimproAI · Impulsado por LM Studio" />
+                                Text="Simpro Nexus AI · Impulsado por LM Studio" />
 
                             <TextBlock
                                 HorizontalAlignment="Right"
