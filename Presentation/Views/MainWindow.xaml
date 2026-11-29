@@ -1175,7 +1175,6 @@
                         <Border
                             Padding="14,11,12,10"
                             Background="#FFFFFF"
-                            BorderBrush="#D9E2EC"
                             BorderThickness="1"
                             CornerRadius="22"
                             SnapsToDevicePixels="True">
@@ -1230,8 +1229,7 @@
                                         FontSize="14"
                                         Foreground="#8996A5"
                                         IsHitTestVisible="False"
-                                        Text="Escribe un mensaje..."
-                                        Visibility="Collapsed">
+                                        Text="Escribe un mensaje...">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -1395,8 +1393,7 @@
                                         Padding="0"
                                         Background="#D94848"
                                         Command="{Binding StopCommand}"
-                                        ToolTip="Detener generación"
-                                        Visibility="Collapsed">
+                                        ToolTip="Detener generación">
                                         <Button.Style>
                                             <Style BasedOn="{StaticResource PrimaryButton}" TargetType="Button">
                                                 <Setter Property="Width" Value="40" />
