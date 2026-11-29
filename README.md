@@ -200,7 +200,7 @@ Usa una ruta absoluta al archivo de base de datos. La conexión se abre en modo 
 
 ### Configurar una fuente MySQL
 
-La rama `feature/mysql-provider` incorpora el conector inicial. Para configurarlo, añade una entrada `DataSources` en `appsettings.Local.json`:
+La rama `feature/mysql-provider` incorpora el conector inicial. Copia `appsettings.Local.example.json` como `appsettings.Local.json` y sustituye los valores de ejemplo, o añade la siguiente entrada `DataSources` a tu configuración local:
 
 ```json
 {
