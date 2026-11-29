@@ -1,8 +1,13 @@
 <Application
     x:Class="ChatSimproAI.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ControlsDictionary />
+            </ResourceDictionary.MergedDictionaries>
         <SolidColorBrush x:Key="PrimaryColor" Color="#2563EB" />
         <SolidColorBrush x:Key="BackgroundColor" Color="#F3F5F9" />
         <SolidColorBrush x:Key="TextColor" Color="#172033" />
@@ -43,5 +48,6 @@
             </DrawingImage.Drawing>
         </DrawingImage>
 
+        </ResourceDictionary>
     </Application.Resources>
 </Application>
