@@ -60,13 +60,18 @@ La aplicación registra excepciones globales para facilitar el diagnóstico cuan
 - Excepciones de tareas asíncronas que no hayan sido observadas.
 - Errores capturados durante el arranque de la aplicación.
 
-Los registros se guardan automáticamente en archivos diarios:
+Los registros se guardan automáticamente en archivos diarios dentro de la carpeta `Logs`, situada junto al ejecutable de la aplicación:
 
 ```text
-%LOCALAPPDATA%\\SimproNexusAI\\Logs\\error-AAAA-MM-DD.log
+SimproNexusAI/
+├── SimproNexusAI.exe
+└── Logs/
+    └── error-AAAA-MM-DD.log
 ```
 
-Cada informe incluye fecha y hora, contexto del fallo, versión de la aplicación, sistema operativo, versión de .NET, arquitectura, proceso, PID, mensaje de error y traza de pila. Si no es posible escribir en la carpeta principal, la aplicación intenta guardar un informe alternativo en la carpeta temporal de Windows.
+La ruta se construye a partir del directorio de instalación o ejecución de la aplicación (`AppContext.BaseDirectory`). Los informes no se guardan en el perfil del usuario ni en la carpeta temporal de Windows. La carpeta donde se encuentra la aplicación debe permitir escritura para que el registro funcione.
+
+Cada informe incluye fecha y hora, contexto del fallo, versión de la aplicación, sistema operativo, versión de .NET, arquitectura, proceso, PID, mensaje de error y traza de pila.
 
 **Nota:** el registro global captura excepciones no controladas y los errores de inicio que se envían expresamente al registrador. No puede garantizar un informe si el proceso es terminado forzosamente desde el Administrador de tareas, se apaga el equipo o se produce una pérdida de energía. Los errores que el propio código captura y gestiona internamente tampoco se registran automáticamente salvo que se envíen expresamente al registrador.
 
