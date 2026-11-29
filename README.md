@@ -33,6 +33,9 @@ Asistente de escritorio para trabajar con modelos de lenguaje locales, analizar 
 - Clave AES protegida mediante **Windows DPAPI**, vinculada al usuario de Windows.
 - Descifrado en memoria al cargar las instrucciones; no se genera un Markdown descifrado en disco.
 - Importación desde carpetas y ZIP con cifrado automático.
+- Exportación de Skills a paquetes portables `.simproskills` protegidos con contraseña mediante PBKDF2-SHA256 y AES-256-GCM.
+- Importación de paquetes `.simproskills` en otro equipo; cada Skill se cifra nuevamente con la clave DPAPI local.
+- Transferencia de archivos auxiliares y subcarpetas que acompañan a cada Skill.
 - Migración automática de Skills existentes que todavía contienen `SKILL.md` en texto plano.
 - Selección de Skills relevantes para una consulta.
 - Selección explícita mediante la directiva `/skill NombreDelSkill`.
@@ -42,16 +45,15 @@ La clave protegida se almacena en `%LOCALAPPDATA%\\SimproNexusAI\\Security\\skil
 
 #### Transferencia de Skills entre equipos
 
-La clave AES está protegida mediante Windows DPAPI y queda vinculada al perfil de Windows que la generó. Por este motivo, **copiar únicamente la carpeta `Skills` a otro equipo no permite descifrar sus archivos `SKILL.enc`**. Copiar también `skills.key` tampoco resuelve el traslado, porque el equipo de destino no puede descifrar esa protección DPAPI.
+La aplicación incorpora opciones **Exportar Skills** e **Importar Skills** en la barra lateral.
 
-El traslado directo de los Skills cifrados entre máquinas o perfiles de Windows diferentes no está soportado actualmente. Para habilitar una migración segura, está previsto incorporar un mecanismo de exportación e importación portable:
+- **Exportar:** genera un paquete `.simproskills` con las instrucciones y archivos auxiliares de todos los Skills instalados. La aplicación solicita una contraseña y su confirmación.
+- **Protección del paquete:** deriva una clave mediante PBKDF2-SHA256 (600.000 iteraciones) y cifra el contenido con AES-256-GCM. La contraseña no se almacena en el paquete.
+- **Importar:** solicita el paquete y su contraseña, verifica la autenticidad del contenido y vuelve a almacenar cada `SKILL.md` como `SKILL.enc`, protegido con una nueva clave DPAPI del equipo de destino.
+- Las instrucciones se descifran en memoria durante la exportación/importación; no se crea un `SKILL.md` temporal en disco en estos procesos.
+- La contraseña debe tener al menos 8 caracteres. Conserva el paquete y la contraseña en ubicaciones seguras; si pierdes la contraseña no será posible recuperar el contenido del paquete.
 
-1. Exportar los Skills a un paquete de transferencia (`.simproskills`).
-2. Proteger el paquete con una contraseña mediante AES-256-GCM.
-3. Importar el paquete en el equipo de destino solicitando esa contraseña.
-4. Descifrar las instrucciones durante la importación y volver a almacenarlas con una nueva clave AES protegida por DPAPI en el equipo de destino.
-
-**Estado:** este mecanismo de exportación e importación todavía no está implementado. Hasta que esté disponible, conserva los Skills originales o sus fuentes de instalación para poder importarlos de nuevo en otra máquina. No elimines la clave `skills.key` del equipo actual: perderla puede impedir el acceso a los Skills ya cifrados.
+Este mecanismo permite trasladar Skills entre equipos y perfiles de Windows sin copiar la clave DPAPI original. La importación conserva los archivos auxiliares incluidos dentro de cada carpeta de Skill.
 
 ### Bases de datos
 - Integración conversacional inicial con fuentes **SQLite**.
