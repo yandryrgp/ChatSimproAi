@@ -678,6 +678,7 @@
                 <!--  IDENTIDAD DE LA APLICACIÓN  -->
                 <StackPanel x:Name="SidebarBrandDetails" Grid.Row="0" Margin="0,42,0,30">
                     <Image
+                        x:Name="SidebarLogo"
                         Width="58"
                         Height="58"
                         HorizontalAlignment="Left"
@@ -686,6 +687,7 @@
                         SnapsToDevicePixels="True" />
 
                     <TextBlock
+                        x:Name="SidebarBrandTitle"
                         Margin="0,14,0,3"
                         FontSize="19"
                         FontWeight="Bold"
@@ -693,6 +695,7 @@
                         Text="Simpro Nexus AI" />
 
                     <TextBlock
+                        x:Name="SidebarBrandSubtitle"
                         FontSize="11"
                         Foreground="#718397"
                         Text="Tu asistente educativo" />
