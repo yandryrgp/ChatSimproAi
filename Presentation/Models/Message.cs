@@ -33,6 +33,21 @@ namespace ChatSimproAI.Models
 
         public DateTime Timestamp { get; set; } = DateTime.Now;
 
+        private bool _isLatestAssistant;
+
+        public bool IsLatestAssistant
+        {
+            get => _isLatestAssistant;
+            set
+            {
+                if (_isLatestAssistant == value)
+                    return;
+
+                _isLatestAssistant = value;
+                OnPropertyChanged(nameof(IsLatestAssistant));
+            }
+        }
+
         public bool IsUser => Role == "user";
 
         public string DisplayRole =>
