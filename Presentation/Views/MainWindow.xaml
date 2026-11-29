@@ -717,7 +717,7 @@
                         Foreground="#8795A5"
                         Text="ESPACIO DE TRABAJO" />
 
-                    <Border
+                    <Border x:Name="WorkspaceNavItem"
                         Padding="12,13"
                         Background="#EAF4FF"
                         CornerRadius="11">
@@ -733,7 +733,7 @@
                                 Background="#1677D2"
                                 CornerRadius="3" />
 
-                            <TextBlock
+                            <TextBlock x:Name="ConversationIcon"
                                 Grid.Column="1"
                                 Margin="12,0,12,0"
                                 VerticalAlignment="Center"
