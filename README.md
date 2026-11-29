@@ -1,4 +1,4 @@
-# ChatSimproAI
+# Simpro Nexus AI
 
 Asistente de escritorio WPF para consultar modelos de lenguaje y, progresivamente, fuentes de datos y documentos.
 
