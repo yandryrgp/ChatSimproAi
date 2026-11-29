@@ -2,6 +2,7 @@ using ChatSimproAI.Models;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace ChatSimproAI.Application.Exporting;
@@ -93,6 +94,9 @@ public sealed class ConversationPdfExporter
 
     private static void ComposeMarkdown(IContainer container, string markdown)
     {
+        // El PDF utiliza fuentes embebidas; se eliminan emojis que no tienen glifos
+        // en Lato sin modificar el contenido original mostrado en el chat.
+        markdown = RemoveEmojiCharacters(markdown);
         var lines = markdown.Replace("\r\n", "\n").Split('\n');
 
         container.Column(column =>
@@ -164,6 +168,7 @@ public sealed class ConversationPdfExporter
 
     private static void AddInline(TextDescriptor text, string value)
     {
+        value = RemoveEmojiCharacters(value);
         var matches = Regex.Matches(value,
             @"(\*\*.+?\*\*|__.+?__|\*[^*]+\*|_[^_]+_|\x60[^\x60]+\x60)");
 
@@ -203,7 +208,7 @@ public sealed class ConversationPdfExporter
                 foreach (string cell in part.Headers)
                 {
                     header.Cell().Background("#174F7A").Padding(6)
-                        .Text(cell).FontSize(8).Bold().FontColor(Colors.White);
+                        .Text(RemoveEmojiCharacters(cell)).FontSize(8).Bold().FontColor(Colors.White);
                 }
             });
 
@@ -211,7 +216,7 @@ public sealed class ConversationPdfExporter
             {
                 for (int i = 0; i < part.Headers.Count; i++)
                 {
-                    string cell = i < row.Count ? row[i] : string.Empty;
+                    string cell = i < row.Count ? RemoveEmojiCharacters(row[i]) : string.Empty;
                     table.Cell().BorderBottom(1).BorderColor("#E2E8F0").Padding(6)
                         .Text(cell).FontSize(8).FontColor("#243447");
                 }
@@ -223,10 +228,50 @@ public sealed class ConversationPdfExporter
     {
         container.Background("#111827").Padding(10).Column(column =>
         {
-            column.Item().Text(string.IsNullOrWhiteSpace(part.Language) ? "código" : part.Language)
+            column.Item().Text(string.IsNullOrWhiteSpace(part.Language)
+                    ? "código"
+                    : RemoveEmojiCharacters(part.Language))
                 .FontSize(8).Bold().FontColor("#93C5FD");
-            column.Item().PaddingTop(5).Text(part.Content)
+            column.Item().PaddingTop(5).Text(RemoveEmojiCharacters(part.Content))
                 .FontFamily("Lato").FontSize(8).FontColor("#E5E7EB");
         });
+    }
+
+    private static string RemoveEmojiCharacters(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return value;
+
+        var result = new StringBuilder(value.Length);
+
+        foreach (Rune rune in value.EnumerateRunes())
+        {
+            int codePoint = rune.Value;
+
+            if (IsEmojiCodePoint(codePoint))
+                continue;
+
+            result.Append(rune.ToString());
+        }
+
+        return result.ToString();
+    }
+
+    private static bool IsEmojiCodePoint(int codePoint)
+    {
+        return
+            (codePoint >= 0x1F000 && codePoint <= 0x1FAFF) ||
+            (codePoint >= 0x1FC00 && codePoint <= 0x1FFFD) ||
+            (codePoint >= 0x2600 && codePoint <= 0x27BF) ||
+            (codePoint >= 0x2300 && codePoint <= 0x23FF) ||
+            (codePoint >= 0x2B00 && codePoint <= 0x2BFF) ||
+            (codePoint >= 0xE0020 && codePoint <= 0xE007F) ||
+            codePoint == 0x00A9 || codePoint == 0x00AE ||
+            codePoint == 0x203C || codePoint == 0x2049 ||
+            codePoint == 0x2122 || codePoint == 0x2139 ||
+            codePoint == 0x3030 || codePoint == 0x303D ||
+            codePoint == 0x3297 || codePoint == 0x3299 ||
+            codePoint == 0x200D || codePoint == 0x20E3 ||
+            codePoint == 0xFE0E || codePoint == 0xFE0F;
     }
 }
