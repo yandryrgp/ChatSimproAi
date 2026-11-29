@@ -13,13 +13,19 @@ public class ConversationContextService
         string content,
         IReadOnlyList<string>? usedSkills = null)
     {
-        Messages.Add(new Message
+        foreach (var previousMessage in Messages.Where(message => message.IsLatestAssistant))
+            previousMessage.IsLatestAssistant = false;
+
+        var newMessage = new Message
         {
             Role = role,
             Content = content,
             UsedSkills = usedSkills?.ToList() ?? new List<string>(),
-            Timestamp = DateTime.Now
-        });
+            Timestamp = DateTime.Now,
+            IsLatestAssistant = string.Equals(role, "assistant", StringComparison.OrdinalIgnoreCase)
+        };
+
+        Messages.Add(newMessage);
     }
 
     public IReadOnlyList<Message> GetHistory(int count = 10)
@@ -31,6 +37,9 @@ public class ConversationContextService
 
     public void Clear()
     {
+        foreach (var message in Messages)
+            message.IsLatestAssistant = false;
+
         Messages.Clear();
     }
 }
