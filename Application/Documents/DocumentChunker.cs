@@ -13,8 +13,8 @@ public sealed class DocumentChunker
     public const int DefaultChunkSize = 1200;
     public const int DefaultOverlap = 180;
 
-    private static readonly Regex HeadingPattern = new(@"^(#{1,6})\\s+(.+?)\\s*#*\\s*$", RegexOptions.Compiled);
-    private static readonly Regex PagePattern = new(@"^Página\\s+(\\d+)\\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private static readonly Regex HeadingPattern = new(@"^(#{1,6})\s+(.+?)\s*#*\s*$", RegexOptions.Compiled);
+    private static readonly Regex PagePattern = new(@"^Página\s+(\d+)\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     public IReadOnlyList<DocumentChunk> CreateChunks(
         string documentId,
@@ -40,7 +40,7 @@ public sealed class DocumentChunker
         {
             string prefix = string.IsNullOrWhiteSpace(section.SectionPath)
                 ? string.Empty
-                : $"Sección: {section.SectionPath}\\n";
+                : $"Sección: {section.SectionPath}\n";
 
             int contentBudget = Math.Max(200, chunkSize - prefix.Length);
             int start = 0;
@@ -146,7 +146,7 @@ public sealed class DocumentChunker
     }
 
     private static IEnumerable<string> SplitLinesWithOffsets(string text) =>
-        text.Split('\\n');
+        text.Split('\n');
 
     private static int FindBoundary(string text, int start, int maxLength)
     {
@@ -155,7 +155,7 @@ public sealed class DocumentChunker
             return text.Length;
 
         int minimumBoundary = start + Math.Max(100, maxLength / 2);
-        int newline = text.LastIndexOf('\\n', end - 1, end - minimumBoundary);
+        int newline = text.LastIndexOf('\n', end - 1, end - minimumBoundary);
         if (newline >= minimumBoundary)
             return newline + 1;
 
@@ -164,9 +164,9 @@ public sealed class DocumentChunker
     }
 
     private static string Normalize(string text) =>
-        text.Replace("\\r\\n", "\\n")
-            .Replace('\\r', '\\n')
-            .Replace('\\0', ' ')
+        text.Replace("\r\n", "\n")
+            .Replace('\r', '\n')
+            .Replace('\0', ' ')
             .Trim();
 
     private sealed record DocumentSection(
