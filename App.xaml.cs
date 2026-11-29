@@ -46,7 +46,7 @@ public partial class App : System.Windows.Application
             services.AddSingleton<DocumentChunker>();
             services.AddSingleton<DocumentSearchService>();
             services.AddSingleton<SkillService>();
-            services.AddSingleton<SkillMatcher>();
+            services.AddSingleton<SkillSelector>();
             services.AddSingleton<IDocumentPicker, WpfDocumentPicker>();
             services.AddSingleton<DatabaseConnectorFactory>();
             services.AddSingleton<DatabaseManager>();
