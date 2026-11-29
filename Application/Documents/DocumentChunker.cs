@@ -83,6 +83,7 @@ public sealed class DocumentChunker
         int sectionStart = 0;
         int currentOffset = 0;
         int? pageNumber = null;
+        bool insideCodeFence = false;
 
         void FlushSection()
         {
@@ -104,7 +105,21 @@ public sealed class DocumentChunker
             int lineStart = currentOffset;
             currentOffset += line.Length + 1;
 
-            Match heading = HeadingPattern.Match(line);
+            string trimmedLine = line.TrimStart();
+            if (trimmedLine.StartsWith("```", StringComparison.Ordinal) ||
+                trimmedLine.StartsWith("~~~", StringComparison.Ordinal))
+            {
+                if (body.Length == 0)
+                    sectionStart = lineStart;
+
+                body.Append(line).Append('\n');
+                insideCodeFence = !insideCodeFence;
+                continue;
+            }
+
+            Match heading = insideCodeFence
+                ? Match.Empty
+                : HeadingPattern.Match(line);
             if (heading.Success)
             {
                 FlushSection();
