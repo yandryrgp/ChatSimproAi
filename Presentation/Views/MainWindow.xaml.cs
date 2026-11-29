@@ -46,6 +46,12 @@ public partial class MainWindow : Window
         SidebarBrandDetails.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
         WorkspaceTitle.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
         ConversationLabel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        WorkspaceNavItem.Padding = _isSidebarCollapsed
+            ? new Thickness(6, 10, 6, 10)
+            : new Thickness(12, 13, 12, 13);
+        ConversationIcon.Margin = _isSidebarCollapsed
+            ? new Thickness(0)
+            : new Thickness(12, 0, 12, 0);
         SidebarHelpCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
         SidebarStatusCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
 
