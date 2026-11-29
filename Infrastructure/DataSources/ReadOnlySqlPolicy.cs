@@ -18,12 +18,22 @@ public static class ReadOnlySqlPolicy
         @"\bINTO\s+(OUTFILE|DUMPFILE|@)|\bFOR\s+UPDATE\b|\bLOCK\s+IN\s+SHARE\s+MODE\b|\bFOR\s+SHARE\b|\b(LOAD_FILE|GET_LOCK|RELEASE_LOCK|SLEEP|BENCHMARK)\s*\(",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
+    private static readonly Regex MySqlExecutableComment = new(
+        @"/\*!",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
     public static string Validate(string sql, DatabaseProvider provider = DatabaseProvider.SQLite)
     {
         if (string.IsNullOrWhiteSpace(sql))
             throw new InvalidOperationException("La IA no generó una consulta SQL.");
 
         string query = sql.Trim();
+
+        // MySQL ejecuta comentarios de versión /*! ... */ como SQL.
+        // No se pueden tratar como comentarios ordinarios durante la validación.
+        if (provider == DatabaseProvider.MySQL && MySqlExecutableComment.IsMatch(query))
+            throw new InvalidOperationException("No se permiten comentarios ejecutables de MySQL.");
+
         string queryForValidation = RemoveComments(query);
 
         int semicolon = queryForValidation.IndexOf(';');
