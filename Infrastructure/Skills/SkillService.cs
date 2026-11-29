@@ -2,6 +2,9 @@
 using ChatSimproAI.Models;
 using System.IO;
 using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 
 namespace ChatSimproAI.Services
@@ -46,6 +49,8 @@ namespace ChatSimproAI.Services
 
                     if (!Directory.Exists(destination))
                         CopyDirectory(legacyDirectory, destination);
+
+                    EncryptSkillDirectory(destination);
                 }
             }
 
@@ -72,6 +77,7 @@ namespace ChatSimproAI.Services
                 Path.GetFileName(sourceDirectory));
 
             CopyDirectory(sourceDirectory, destination);
+            EncryptSkillDirectory(destination);
 
             return LoadSkill(destination);
         }
@@ -143,6 +149,7 @@ namespace ChatSimproAI.Services
                     Path.GetFileName(skillSourceDirectory));
 
                 CopyDirectory(skillSourceDirectory, destination);
+                EncryptSkillDirectory(destination);
 
                 return LoadSkill(destination);
             }
@@ -164,10 +171,14 @@ namespace ChatSimproAI.Services
             foreach (string directory in Directory.GetDirectories(
                 _skillsDirectory))
             {
-                string skillFile = Path.Combine(directory, "SKILL.md");
+                string encryptedSkillFile = Path.Combine(directory, "SKILL.enc");
+                string plainSkillFile = Path.Combine(directory, "SKILL.md");
 
-                if (!File.Exists(skillFile))
+                if (!File.Exists(encryptedSkillFile) && !File.Exists(plainSkillFile))
                     continue;
+
+                if (File.Exists(plainSkillFile))
+                    EncryptSkillDirectory(directory);
 
                 try
                 {
@@ -211,9 +222,20 @@ namespace ChatSimproAI.Services
         // CARGAR UN SKILL
         private Skill LoadSkill(string directory)
         {
-            string skillFile = Path.Combine(directory, "SKILL.md");
+            string skillFile = Path.Combine(directory, "SKILL.enc");
+            string content;
 
-            string content = File.ReadAllText(skillFile);
+            if (File.Exists(skillFile))
+            {
+                content = DecryptSkill(File.ReadAllBytes(skillFile));
+            }
+            else
+            {
+                string legacyFile = Path.Combine(directory, "SKILL.md");
+                content = File.ReadAllText(legacyFile);
+                EncryptSkillDirectory(directory);
+                skillFile = Path.Combine(directory, "SKILL.enc");
+            }
 
             var skill = new Skill
             {
@@ -317,6 +339,143 @@ namespace ChatSimproAI.Services
 
                 CopyDirectory(directory, target);
             }
+        }
+
+
+        // CIFRADO DEL CONTENIDO DEL SKILL
+        private static void EncryptSkillDirectory(string directory)
+        {
+            string plainFile = Path.Combine(directory, "SKILL.md");
+            string encryptedFile = Path.Combine(directory, "SKILL.enc");
+
+            if (!File.Exists(plainFile) || File.Exists(encryptedFile))
+                return;
+
+            byte[] encrypted = EncryptSkill(File.ReadAllBytes(plainFile));
+            File.WriteAllBytes(encryptedFile, encrypted);
+            File.Delete(plainFile);
+        }
+
+        private static byte[] EncryptSkill(byte[] plaintext)
+        {
+            byte[] key = SkillKeyStore.GetKey();
+            byte[] nonce = RandomNumberGenerator.GetBytes(12);
+            byte[] ciphertext = new byte[plaintext.Length];
+            byte[] tag = new byte[16];
+
+            try
+            {
+                using var aes = new AesGcm(key, 16);
+                aes.Encrypt(nonce, plaintext, ciphertext, tag);
+
+                byte[] result = new byte[nonce.Length + tag.Length + ciphertext.Length];
+                Buffer.BlockCopy(nonce, 0, result, 0, nonce.Length);
+                Buffer.BlockCopy(tag, 0, result, nonce.Length, tag.Length);
+                Buffer.BlockCopy(ciphertext, 0, result, nonce.Length + tag.Length, ciphertext.Length);
+                return result;
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(key);
+            }
+        }
+
+        private static string DecryptSkill(byte[] encrypted)
+        {
+            if (encrypted.Length < 28)
+                throw new CryptographicException("El archivo del Skill está dañado.");
+
+            byte[] key = SkillKeyStore.GetKey();
+            byte[] plaintext = new byte[encrypted.Length - 28];
+
+            try
+            {
+                using var aes = new AesGcm(key, 16);
+                aes.Decrypt(encrypted[..12], encrypted[28..], encrypted[12..28], plaintext);
+                return Encoding.UTF8.GetString(plaintext);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(key);
+                CryptographicOperations.ZeroMemory(plaintext);
+            }
+        }
+
+        // La clave AES se protege con DPAPI en el ámbito del usuario de Windows.
+        private static class SkillKeyStore
+        {
+            private static readonly string KeyPath = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "SimproNexusAI", "Security", "skills.key");
+
+            public static byte[] GetKey()
+            {
+                if (File.Exists(KeyPath))
+                    return Transform(File.ReadAllBytes(KeyPath), false);
+
+                string directory = Path.GetDirectoryName(KeyPath)!;
+                Directory.CreateDirectory(directory);
+
+                byte[] key = RandomNumberGenerator.GetBytes(32);
+                File.WriteAllBytes(KeyPath, Transform(key, true));
+                return key;
+            }
+
+            private static byte[] Transform(byte[] input, bool protect)
+            {
+                DataBlob inputBlob = DataBlob.FromBytes(input);
+                DataBlob outputBlob = default;
+
+                try
+                {
+                    bool success = protect
+                        ? CryptProtectData(ref inputBlob, "Simpro Nexus AI Skills", IntPtr.Zero,
+                            IntPtr.Zero, IntPtr.Zero, 0, out outputBlob)
+                        : CryptUnprotectData(ref inputBlob, IntPtr.Zero, IntPtr.Zero,
+                            IntPtr.Zero, IntPtr.Zero, 0, out outputBlob);
+
+                    if (!success)
+                        throw new CryptographicException(Marshal.GetLastWin32Error());
+
+                    byte[] output = new byte[outputBlob.Size];
+                    Marshal.Copy(outputBlob.Data, output, 0, output.Length);
+                    return output;
+                }
+                finally
+                {
+                    if (inputBlob.Data != IntPtr.Zero)
+                        Marshal.FreeHGlobal(inputBlob.Data);
+                    if (outputBlob.Data != IntPtr.Zero)
+                        LocalFree(outputBlob.Data);
+                }
+            }
+
+            [StructLayout(LayoutKind.Sequential)]
+            private struct DataBlob
+            {
+                public int Size;
+                public IntPtr Data;
+
+                public static DataBlob FromBytes(byte[] bytes)
+                {
+                    var blob = new DataBlob { Size = bytes.Length, Data = Marshal.AllocHGlobal(bytes.Length) };
+                    Marshal.Copy(bytes, 0, blob.Data, bytes.Length);
+                    return blob;
+                }
+            }
+
+            [DllImport("crypt32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+            [return: MarshalAs(UnmanagedType.Bool)]
+            private static extern bool CryptProtectData(ref DataBlob dataIn, string description,
+                IntPtr optionalEntropy, IntPtr reserved, IntPtr prompt, int flags, out DataBlob dataOut);
+
+            [DllImport("crypt32.dll", SetLastError = true)]
+            [return: MarshalAs(UnmanagedType.Bool)]
+            private static extern bool CryptUnprotectData(ref DataBlob dataIn, IntPtr description,
+                IntPtr optionalEntropy, IntPtr reserved, IntPtr prompt, int flags, out DataBlob dataOut);
+
+            [DllImport("kernel32.dll")]
+            private static extern IntPtr LocalFree(IntPtr memory);
         }
 
         // CARGAR CONFIGURACIÓN
