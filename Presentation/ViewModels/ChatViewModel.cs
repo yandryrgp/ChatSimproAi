@@ -397,13 +397,15 @@ namespace ChatSimproAI.ViewModels
 
                 // /db fuerza el flujo SQL; /docs mantiene prioridad y aísla la consulta
                 // documental cuando se selecciona explícitamente un archivo.
+                var databaseUsedSkills = new List<string>();
                 string? databaseAnswer = explicitSelection.Document == null
                     ? await _databaseAssistant.TryAnswerAsync(
                         question,
                         forceDatabase: forceDatabase,
                         explicitlySelectedSkill: explicitSelection.Skill,
                         cancellationToken: cts.Token,
-                        onProgress: message => Status = message)
+                        onProgress: message => Status = message,
+                        onSkillsSelected: names => databaseUsedSkills = names.ToList())
                     : null;
 
                 cts.Token.ThrowIfCancellationRequested();
@@ -413,7 +415,7 @@ namespace ChatSimproAI.ViewModels
 
                 if (databaseAnswer != null)
                 {
-                    _context.AddMessage("assistant", databaseAnswer);
+                    _context.AddMessage("assistant", databaseAnswer, databaseUsedSkills);
                     GenerationState = "Idle";
                     Status = $"Consulta completada · {_ai.Model}";
                     return;
@@ -452,10 +454,6 @@ namespace ChatSimproAI.ViewModels
                     documentContextItems,
                     documentsInScope);
 
-                var currentUserMessage = Messages.LastOrDefault(message => message.IsUser);
-                if (currentUserMessage != null)
-                    currentUserMessage.UsedSkills = prompt.UsedSkillNames;
-
                 currentStage = "Generación de respuesta en LM Studio";
                 string answer = await _ai.SendAsync(
                     prompt.Messages,
@@ -467,7 +465,7 @@ namespace ChatSimproAI.ViewModels
                 if (currentVersion != _conversationVersion)
                     return;
 
-                _context.AddMessage("assistant", answer);
+                _context.AddMessage("assistant", answer, prompt.UsedSkillNames);
 
                 GenerationState = "Idle";
                 Status = _ai.Model;
