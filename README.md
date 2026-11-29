@@ -29,9 +29,16 @@ Asistente de escritorio para trabajar con modelos de lenguaje locales, analizar 
 
 ### Skills
 - Carga de Skills desde el directorio `Skills`.
+- Contenido de instrucciones almacenado cifrado con **AES-256-GCM** en archivos `SKILL.enc`.
+- Clave AES protegida mediante **Windows DPAPI**, vinculada al usuario de Windows.
+- Descifrado en memoria al cargar las instrucciones; no se genera un Markdown descifrado en disco.
+- Importación desde carpetas y ZIP con cifrado automático.
+- Migración automática de Skills existentes que todavía contienen `SKILL.md` en texto plano.
 - Selección de Skills relevantes para una consulta.
 - Selección explícita mediante la directiva `/skill NombreDelSkill`.
 - Registro de los nombres de Skills utilizados en el contexto de la respuesta.
+
+La clave protegida se almacena en `%LOCALAPPDATA%\\SimproNexusAI\\Security\\skills.key`. Los Skills cifrados solo pueden descifrarse desde el perfil de Windows que generó la clave. Esta protección está orientada a evitar el acceso casual por usuarios normales; no impide la extracción por depuración o inspección de memoria.
 
 ### Bases de datos
 - Integración conversacional inicial con fuentes **SQLite**.
