@@ -227,12 +227,16 @@ public sealed class DatabaseAssistantService
             !root.TryGetProperty("sql", out var sqlElement))
             throw new InvalidOperationException("La IA devolvió un plan SQL incompleto.");
 
+        var selected = available.FirstOrDefault(item => item.Config.Id == sourceId);
+        if (selected.Config is null)
+            throw new InvalidOperationException("La IA seleccionó una fuente de datos que no está disponible.");
+
         string generatedSql = sqlElement.GetString() ?? string.Empty;
         string sql;
 
         try
         {
-            sql = ReadOnlySqlPolicy.Validate(generatedSql);
+            sql = ReadOnlySqlPolicy.Validate(generatedSql, selected.Config.Provider);
         }
         catch (InvalidOperationException ex)
         {
@@ -268,14 +272,10 @@ public sealed class DatabaseAssistantService
             }
 
             generatedSql = repairedSqlElement.GetString() ?? string.Empty;
-            sql = ReadOnlySqlPolicy.Validate(generatedSql);
+            sql = ReadOnlySqlPolicy.Validate(generatedSql, selected.Config.Provider);
         }
 
         System.Diagnostics.Debug.WriteLine($"[ChatSimproAI SQL generado y validado] {generatedSql}");
-
-        var selected = available.FirstOrDefault(item => item.Config.Id == sourceId);
-        if (selected.Config is null)
-            throw new InvalidOperationException("La IA seleccionó una fuente de datos que no está disponible.");
 
         DatabaseQueryResult result;
 
@@ -320,7 +320,7 @@ public sealed class DatabaseAssistantService
             }
 
             generatedSql = retrySqlElement.GetString() ?? string.Empty;
-            sql = ReadOnlySqlPolicy.Validate(generatedSql);
+            sql = ReadOnlySqlPolicy.Validate(generatedSql, selected.Config.Provider);
 
             result = await _databaseManager.ExecuteReadOnlyQueryAsync(
                 selected.Config,
