@@ -8,12 +8,16 @@ public class ConversationContextService
 {
     public ObservableCollection<Message> Messages { get; } = new();
 
-    public void AddMessage(string role, string content)
+    public void AddMessage(
+        string role,
+        string content,
+        IReadOnlyList<string>? usedSkills = null)
     {
         Messages.Add(new Message
         {
             Role = role,
             Content = content,
+            UsedSkills = usedSkills?.ToList() ?? new List<string>(),
             Timestamp = DateTime.Now
         });
     }
