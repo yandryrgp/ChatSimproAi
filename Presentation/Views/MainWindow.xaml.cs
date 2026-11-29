@@ -43,6 +43,9 @@ public partial class MainWindow : Window
         var sidebarColumn = rootGrid.ColumnDefinitions[0];
         var sidebarPanel = (Border)FindName("SidebarPanel");
         var brandDetails = (StackPanel)FindName("SidebarBrandDetails");
+        var brandLogo = (Image)FindName("SidebarLogo");
+        var brandTitle = (TextBlock)FindName("SidebarBrandTitle");
+        var brandSubtitle = (TextBlock)FindName("SidebarBrandSubtitle");
         var workspaceTitle = (TextBlock)FindName("WorkspaceTitle");
         var conversationLabel = (TextBlock)FindName("ConversationLabel");
         var workspaceNavItem = (Border)FindName("WorkspaceNavItem");
@@ -51,29 +54,62 @@ public partial class MainWindow : Window
         var statusCard = (Border)FindName("SidebarStatusCard");
         var newChatButton = (Button)FindName("NewChatButton");
         var toggleButton = (Button)FindName("SidebarToggleButton");
+        var navGrid = (Grid)workspaceNavItem.Child;
+        var navAccent = (Border)navGrid.Children[0];
 
-        sidebarColumn.Width = new GridLength(_isSidebarCollapsed ? 68 : 255);
+        sidebarColumn.Width = new GridLength(_isSidebarCollapsed ? 76 : 255);
         sidebarPanel.Padding = _isSidebarCollapsed
-            ? new Thickness(8, 22, 8, 12)
+            ? new Thickness(10, 18, 10, 14)
             : new Thickness(20, 22, 20, 22);
-        sidebarPanel.Margin = new Thickness(0, 0, _isSidebarCollapsed ? 6 : 10, 0);
+        sidebarPanel.Margin = new Thickness(0, 0, 10, 0);
 
-        brandDetails.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        brandDetails.Margin = _isSidebarCollapsed
+            ? new Thickness(0, 48, 0, 24)
+            : new Thickness(0, 42, 0, 30);
+        brandLogo.Width = _isSidebarCollapsed ? 42 : 58;
+        brandLogo.Height = _isSidebarCollapsed ? 42 : 58;
+        brandLogo.HorizontalAlignment = _isSidebarCollapsed ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        brandTitle.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        brandSubtitle.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+
         workspaceTitle.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
         conversationLabel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        workspaceNavItem.Width = _isSidebarCollapsed ? 48 : double.NaN;
+        workspaceNavItem.Height = _isSidebarCollapsed ? 48 : double.NaN;
+        workspaceNavItem.HorizontalAlignment = _isSidebarCollapsed ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;
         workspaceNavItem.Padding = _isSidebarCollapsed
-            ? new Thickness(6, 10, 6, 10)
+            ? new Thickness(0)
             : new Thickness(12, 13, 12, 13);
+        navAccent.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        navGrid.ColumnDefinitions[0].Width = _isSidebarCollapsed ? new GridLength(0) : new GridLength(4);
+        navGrid.ColumnDefinitions[1].Width = _isSidebarCollapsed ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
+        navGrid.ColumnDefinitions[2].Width = _isSidebarCollapsed ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
         conversationIcon.Margin = _isSidebarCollapsed
             ? new Thickness(0)
             : new Thickness(12, 0, 12, 0);
+        conversationIcon.HorizontalAlignment = HorizontalAlignment.Center;
         helpCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
         statusCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
 
-        newChatButton.Content = _isSidebarCollapsed ? "+" : "+   Nueva conversación";
+        newChatButton.Width = _isSidebarCollapsed ? 48 : double.NaN;
+        newChatButton.Height = 44;
+        newChatButton.HorizontalAlignment = _isSidebarCollapsed ? HorizontalAlignment.Center : HorizontalAlignment.Stretch;
+        newChatButton.Margin = _isSidebarCollapsed
+            ? new Thickness(0, 0, 0, 20)
+            : new Thickness(0, 0, 0, 28);
+        newChatButton.Content = _isSidebarCollapsed ? "＋" : "+   Nueva conversación";
+        newChatButton.FontSize = _isSidebarCollapsed ? 23 : 13;
         newChatButton.ToolTip = _isSidebarCollapsed ? "Nueva conversación" : null;
         newChatButton.Padding = _isSidebarCollapsed ? new Thickness(0) : new Thickness(22, 11, 22, 11);
-        toggleButton.Content = _isSidebarCollapsed ? "▶" : "◀";
+
+        toggleButton.Width = 34;
+        toggleButton.Height = 34;
+        toggleButton.Margin = _isSidebarCollapsed
+            ? new Thickness(0, 0, 0, 8)
+            : new Thickness(0, 0, 0, 8);
+        toggleButton.HorizontalAlignment = _isSidebarCollapsed ? HorizontalAlignment.Center : HorizontalAlignment.Right;
+        toggleButton.Content = _isSidebarCollapsed ? "›" : "‹";
+        toggleButton.FontSize = 20;
         toggleButton.ToolTip = _isSidebarCollapsed ? "Expandir barra lateral" : "Contraer barra lateral";
     }
 
