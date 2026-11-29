@@ -83,7 +83,7 @@ Asistente de escritorio para trabajar con modelos de lenguaje locales, analizar 
    git switch refactor/project-structure
    git pull origin refactor/project-structure
    ```
-3. Abre `ChatSimproAI.csproj) o la solución en Visual Studio.
+3. Abre `ChatSimproAI.csproj` o la solución en Visual Studio.
 4. Restaura los paquetes NuGet.
 5. Comprueba que LM Studio esté ejecutándose y tenga un modelo cargado.
 6. Ajusta la configuración local si la dirección del servidor no es la predeterminada.
@@ -126,7 +126,7 @@ Ejemplo para un servidor LM Studio en otro equipo de la red:
 }
 ```
 
-Sustituye la dirección por la IP y el puerto reales del servidor. La URL debe incluir `/v1). La aplicación consulta `/models) para detectar los modelos disponibles y selecciona automáticamente el primero que devuelve LM Studio.
+Sustituye la dirección por la IP y el puerto reales del servidor. La URL debe incluir `/v1`. La aplicación consulta `/models` para detectar los modelos disponibles y selecciona automáticamente el primero que devuelve LM Studio.
 
 ### Configurar una fuente SQLite
 
@@ -161,7 +161,7 @@ La solución mantiene una separación por responsabilidades:
 - `Configuration/`: carga, combinación y validación de configuración.
 - `Skills/`: Skills disponibles para el asistente.
 
-Los nombres internos del proyecto, namespaces y ensamblado conservan la denominación `ChatSimproAI), aunque el producto se presenta al usuario como **Simpro Nexus AI**.
+Los nombres internos del proyecto, namespaces y ensamblado conservan la denominación `ChatSimproAI`, aunque el producto se presenta al usuario como **Simpro Nexus AI**.
 
 ## Limitaciones y trabajo pendiente
 
@@ -174,7 +174,7 @@ Los nombres internos del proyecto, namespaces y ensamblado conservan la denomina
 
 ## Estado de desarrollo
 
-El desarrollo activo continúa en la rama `refactor/project-structure`. No se debe asumir que los cambios de esta rama están integrados en `main).
+El desarrollo activo continúa en la rama `refactor/project-structure`. No se debe asumir que los cambios de esta rama están integrados en `main`.
 
 ---
 
