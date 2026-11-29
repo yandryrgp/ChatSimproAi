@@ -312,9 +312,9 @@
                 <Border
                     x:Name="Bubble"
                     MinWidth="120"
-                    MaxWidth="1400"
+                    MaxWidth="960"
                     Padding="22,16"
-                    HorizontalAlignment="Stretch"
+                    HorizontalAlignment="Left"
                     Background="#FFFFFF"
                     BorderBrush="#E4EAF2"
                     BorderThickness="1"
