@@ -9,18 +9,18 @@ namespace ChatSimproAI.Services
     {
         private readonly HttpClient _http;
         private readonly string _baseUrl;
-        private string _model;
+        private string _model = string.Empty;
+        private IReadOnlyList<string> _availableModels = Array.Empty<string>();
         private readonly double _temperature;
 
         public string Model => _model;
+        public IReadOnlyList<string> AvailableModels => _availableModels;
 
         public LMStudioService(
             string baseUrl,
-            string model,
             double temperature)
         {
             _baseUrl = baseUrl.TrimEnd('/');
-            _model = model;
             _temperature = temperature;
 
             var handler = new HttpClientHandler
@@ -71,15 +71,11 @@ namespace ChatSimproAI.Services
             if (availableModels.Count == 0)
                 throw new InvalidOperationException("LM Studio no tiene modelos cargados.");
 
-            if (string.IsNullOrWhiteSpace(_model))
-            {
-                _model = availableModels[0];
-            }
-            else if (!availableModels.Contains(_model, StringComparer.OrdinalIgnoreCase))
-            {
-                throw new InvalidOperationException(
-                    $"El modelo configurado '{_model}' no está disponible. Modelos cargados: {string.Join(", ", availableModels)}");
-            }
+            // LM Studio devuelve los modelos disponibles/cargados en el servidor.
+            // La aplicación utiliza automáticamente el primero de la lista y no
+            // depende de un identificador escrito en appsettings.
+            _availableModels = availableModels.AsReadOnly();
+            _model = _availableModels[0];
 
             return _model;
         }
