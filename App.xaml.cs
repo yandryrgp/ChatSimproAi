@@ -136,8 +136,7 @@ internal static class CrashLogger
     private static readonly object SyncRoot = new();
 
     public static string LogDirectory { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "SimproNexusAI",
+        AppContext.BaseDirectory,
         "Logs");
 
     public static void Write(string context, Exception exception)
@@ -185,24 +184,9 @@ internal static class CrashLogger
         }
         catch
         {
-            // El sistema de registro nunca debe provocar una segunda excepción.
-            // Si LocalAppData no está disponible, se intenta guardar en TEMP.
-            try
-            {
-                string fallback = Path.Combine(
-                    Path.GetTempPath(),
-                    $"SimproNexusAI-error-{DateTime.Now:yyyyMMdd-HHmmss}.log");
-
-                File.WriteAllText(
-                    fallback,
-                    $"Error al escribir el registro principal.{Environment.NewLine}" +
-                    $"Contexto: {context}{Environment.NewLine}{details}",
-                    Encoding.UTF8);
-            }
-            catch
-            {
-                // No existe una ubicación de escritura disponible.
-            }
+            // El registrador nunca debe provocar una segunda excepción.
+            // Los informes se mantienen exclusivamente dentro de la carpeta Logs
+            // situada junto al ejecutable de la aplicación.
         }
     }
 }
