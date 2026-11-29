@@ -51,6 +51,27 @@ Asistente de escritorio para trabajar con modelos de lenguaje locales, analizar 
 - Exportación de conversaciones a PDF.
 - Identidad visual y recursos gráficos propios de Simpro Nexus AI.
 
+## Registro automático de errores
+
+La aplicación registra excepciones globales para facilitar el diagnóstico cuando ocurre un fallo durante la ejecución:
+
+- Excepciones no controladas en el hilo de interfaz WPF.
+- Excepciones no controladas del dominio de aplicación.
+- Excepciones de tareas asíncronas que no hayan sido observadas.
+- Errores capturados durante el arranque de la aplicación.
+
+Los registros se guardan automáticamente en archivos diarios:
+
+```text
+%LOCALAPPDATA%\\SimproNexusAI\\Logs\\error-AAAA-MM-DD.log
+```
+
+Cada informe incluye fecha y hora, contexto del fallo, versión de la aplicación, sistema operativo, versión de .NET, arquitectura, proceso, PID, mensaje de error y traza de pila. Si no es posible escribir en la carpeta principal, la aplicación intenta guardar un informe alternativo en la carpeta temporal de Windows.
+
+**Nota:** el registro global captura excepciones no controladas y los errores de inicio que se envían expresamente al registrador. No puede garantizar un informe si el proceso es terminado forzosamente desde el Administrador de tareas, se apaga el equipo o se produce una pérdida de energía. Los errores que el propio código captura y gestiona internamente tampoco se registran automáticamente salvo que se envíen expresamente al registrador.
+
+Para reportar un problema, adjunta el archivo `error-AAAA-MM-DD.log` correspondiente al día del fallo.
+ 
 ## Tecnologías
 
 | Área | Tecnología |
