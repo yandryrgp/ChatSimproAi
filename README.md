@@ -1,84 +1,142 @@
 # Simpro Nexus AI
 
-Asistente de escritorio WPF para consultar modelos de lenguaje y, progresivamente, fuentes de datos y documentos.
+Asistente de escritorio para trabajar con modelos de lenguaje locales, analizar documentos y consultar bases de datos desde una interfaz conversacional.
+
+> **Estado del proyecto:** en desarrollo activo. La rama de trabajo documentada es `refactor/project-structure`. El nombre visible de la aplicación es **Simpro Nexus AI**; los namespaces y nombres internos del código continúan siendo `ChatSimproAI`.
+
+## Características actuales
+
+### Chat e inferencia local
+- Integración con **LM Studio** mediante endpoints compatibles con la API de OpenAI.
+- Detección automática de los modelos que LM Studio expone en `/v1/models`.
+- Selección automática del primer modelo devuelto por el servidor; no es necesario escribir manualmente el identificador del modelo.
+- Envío de conversaciones a `/v1/chat/completions`.
+- Temperatura configurable.
+- Indicadores de actividad durante el procesamiento y generación.
+- Posibilidad de detener una generación y regenerar la última respuesta.
+- Renderizado de Markdown, bloques de código y tablas en las respuestas.
+
+### Documentos
+- Admite documentos PDF, DOCX y TXT.
+- Extracción del contenido y conversión a Markdown.
+- Procesamiento de varios archivos y exploración de carpetas.
+- División del contenido en fragmentos para facilitar su selección y recuperación.
+- Recuperación léxica de fragmentos relevantes para incorporarlos al contexto de una pregunta.
+- Referencias de origen dentro del contexto, incluyendo página PDF o sección cuando está disponible.
+- Gestión de documentos adjuntos desde la conversación.
+
+**Alcance actual:** el procesamiento documental utiliza extracción, fragmentación y recuperación léxica. Todavía no implementa embeddings, una base vectorial ni persistencia de índices entre sesiones. El contenido enviado al modelo está sujeto a los límites de contexto disponibles.
+
+### Skills
+- Carga de Skills desde el directorio `Skills`.
+- Selección de Skills relevantes para una consulta.
+- Selección explícita mediante la directiva `/skill NombreDelSkill`.
+- Registro de los nombres de Skills utilizados en el contexto de la respuesta.
+
+### Bases de datos
+- Integración conversacional inicial con fuentes **SQLite**.
+- Descubrimiento de esquemas y metadatos para ayudar a construir consultas.
+- Generación y ejecución de consultas SQL de solo lectura.
+- Restricción a una única sentencia `SELECT`.
+- Límite de 100 filas y 2.000 caracteres por celda en los resultados.
+- La conexión SQLite se abre en modo de solo lectura.
+
+**Pendiente:** MySQL y SQL Server están contemplados en la evolución del proyecto, pero sus conectores no están implementados en el flujo actual documentado.
+
+### Interfaz y exportación
+- Aplicación de escritorio WPF con diseño Fluent basado en WPF-UI.
+- Panel lateral de navegación colapsable.
+- Compositor de mensajes con soporte para adjuntar documentos y procesar carpetas.
+- Acciones contextuales en las respuestas: copiar, exportar a PDF y regenerar.
+- Exportación de conversaciones a PDF.
+- Identidad visual y recursos gráficos propios de Simpro Nexus AI.
+
+## Tecnologías
+
+| Área | Tecnología |
+|---|---|
+| Plataforma | .NET 8 |
+| Interfaz | WPF |
+| Componentes visuales | WPF-UI 4.3.0 |
+| Patrón MVVM | CommunityToolkit.Mvvm 8.4.2 |
+| Contenido Markdown | WpfMarkdown |
+| Inferencia | LM Studio / API compatible con OpenAI |
+| Documentos DOCX | DocumentFormat.OpenXml |
+| Lectura PDF | UglyToad.PdfPig |
+| Exportación PDF | QuestPDF |
+| Base de datos | SQLite |
+| Inyección de dependencias | Microsoft.Extensions.DependencyInjection |
 
 ## Requisitos
 
-- Windows 10/11
-- .NET 8 SDK
-- Visual Studio 2022/2026 con la carga de trabajo de desarrollo de escritorio .NET
+- Windows 10 o Windows 11.
+- .NET 8 SDK.
+- Visual Studio 2022 o posterior, con la carga de trabajo **Desarrollo de escritorio de .NET**.
+- LM Studio instalado y ejecutándose en el equipo local o en un equipo accesible por red.
+- Al menos un modelo cargado y disponible en el servidor de LM Studio.
 
-## Ejecutar
+## Instalación y ejecución
 
-1. Clonar el repositorio.
-2. Abrir `ChatSimproAI.csproj` o la solución en Visual Studio.
-3. Configurar el modelo y las conexiones localmente.
-4. Restaurar paquetes y ejecutar el proyecto.
+1. Clona el repositorio.
+2. Cambia a la rama de desarrollo:
+   ```bash
+   git switch refactor/project-structure
+   git pull origin refactor/project-structure
+   ```
+3. Abre `ChatSimproAI.csproj) o la solución en Visual Studio.
+4. Restaura los paquetes NuGet.
+5. Comprueba que LM Studio esté ejecutándose y tenga un modelo cargado.
+6. Ajusta la configuración local si la dirección del servidor no es la predeterminada.
+7. Compila y ejecuta el proyecto desde Visual Studio.
+
+También puedes compilar desde una terminal de desarrollador:
+
+```powershell
+dotnet restore
+dotnet build .\ChatSimproAI.csproj
+dotnet run --project .\ChatSimproAI.csproj
+```
 
 ## Configuración
 
-La aplicación carga `appsettings.json` desde el directorio de salida. Para valores propios de cada equipo, crear un archivo `appsettings.Local.json` junto al archivo principal. Este archivo local se combina con el principal y está excluido de Git.
-
-Ejemplo de `appsettings.Local.json`:
+La configuración principal está en `appsettings.json`:
 
 ```json
 {
   "AI": {
     "BaseUrl": "http://127.0.0.1:1234/v1",
-    "Model": "nombre-exacto-del-modelo",
     "Temperature": 0.2
   },
-  "DataSources": [
-    {
-      "Name": "Base de datos local",
-      "Provider": "SQLite",
-      "ConnectionString": "Data Source=C:\\Datos\\mi-base.db",
-      "IsEnabled": true,
-      "ReadOnly": true
-    }
-  ]
+  "DataSources": []
 }
 ```
 
-- `AI.BaseUrl`: URL base compatible con la API OpenAI, incluido el segmento `/v1`.
-- `AI.Model`: identificador exacto del modelo; si se deja vacío, se selecciona el primer modelo cargado en LM Studio.
-- `AI.Temperature`: temperatura entre 0 y 2.
-- `DataSources`: fuentes configurables. El conector implementado actualmente es SQLite.
+Para personalizar la instalación sin modificar el archivo versionado, crea `appsettings.Local.json` junto a `appsettings.json`. La aplicación combina ambos archivos y los valores locales tienen prioridad.
 
-No guardar contraseñas ni cadenas de conexión sensibles en el repositorio. Mantenerlas en el archivo local o en un almacén seguro.
+### Configurar LM Studio
 
-## Organización
+Ejemplo para un servidor LM Studio en otro equipo de la red:
 
-- `Application`: contratos y casos de uso.
-- `Core`: modelos y contratos centrales.
-- `Infrastructure`: integración con IA, bases de datos, documentos y Skills.
-- `Presentation`: ventanas, diálogos, estado observable, modelos de presentación y ViewModels.
-- `Configuration`: lectura, combinación y validación de configuración.
+```json
+{
+  "AI": {
+    "BaseUrl": "http://192.168.1.50:1234/v1",
+    "Temperature": 0.2
+  }
+}
+```
 
-## Estado funcional
+Sustituye la dirección por la IP y el puerto reales del servidor. La URL debe incluir `/v1). La aplicación consulta `/models) para detectar los modelos disponibles y selecciona automáticamente el primero que devuelve LM Studio.
 
-- Chat mediante API compatible con OpenAI/LM Studio.
-- Lectura de documentos PDF, DOCX y TXT, con extracción de tablas DOCX y separación de páginas PDF.
-- Fragmentación de documentos y recuperación léxica de fragmentos relevantes para cada pregunta (primera etapa de RAG; todavía sin embeddings vectoriales ni persistencia del índice).
-- Importación y activación de Skills.
-- Descubrimiento de esquema SQLite.
-- La selección de documentos está desacoplada del ViewModel mediante `IDocumentPicker`.
-- El envío completo de documentos al modelo es contexto directo limitado; todavía no constituye un pipeline RAG con indexación y recuperación vectorial.
-- MySQL y SQL Server están contemplados en el diseño, pero sus conectores todavía no están implementados.
-- GitHub Actions compila el proyecto con .NET 8 en Windows.
+### Configurar una fuente SQLite
 
-
-## Consultar bases de datos desde el chat
-
-La primera integración permite consultas conversacionales sobre fuentes SQLite configuradas. El asistente descubre el esquema, propone una consulta, aplica la política SQL de solo lectura, ejecuta un máximo de 100 filas y entrega los resultados al modelo para redactar la respuesta.
-
-Configura las fuentes locales en `appsettings.Local.json` (este archivo no se versiona):
+Añade una entrada a `DataSources` en `appsettings.Local.json`:
 
 ```json
 {
   "DataSources": [
     {
-      "Name": "Mi base SQLite",
+      "Name": "Mi base de datos",
       "Provider": "SQLite",
       "ConnectionString": "Data Source=C:\\Datos\\mi-base.db",
       "IsEnabled": true,
@@ -88,6 +146,36 @@ Configura las fuentes locales en `appsettings.Local.json` (este archivo no se ve
 }
 ```
 
-Usa una ruta absoluta al archivo. La aplicación fuerza el modo de apertura SQLite de solo lectura independientemente de la cadena de conexión. Las consultas generadas deben ser una única sentencia `SELECT`; se rechazan operaciones de escritura, DDL, PRAGMA, comentarios y sentencias múltiples. El resultado se limita a 100 filas y 2.000 caracteres por celda.
+Usa una ruta absoluta al archivo de base de datos. La conexión se abre en modo de solo lectura. Las consultas generadas deben ser una única sentencia `SELECT`; las operaciones de escritura, DDL, PRAGMA, comentarios y sentencias múltiples se rechazan.
 
-**Estado:** SQLite es el primer proveedor conectado al flujo conversacional. MySQL y SQL Server requieren sus conectores antes de poder consultarse desde el chat. No se ejecutan comandos de escritura.
+**Importante:** no incluyas contraseñas, credenciales ni cadenas de conexión sensibles en archivos versionados. Mantén la configuración específica de cada equipo en `appsettings.Local.json`.
+
+## Organización del código
+
+La solución mantiene una separación por responsabilidades:
+
+- `Application/`: contratos y casos de uso de la aplicación.
+- `Core/`: modelos y abstracciones centrales.
+- `Infrastructure/`: integración con LM Studio, bases de datos, documentos y Skills.
+- `Presentation/`: ventanas, diálogos, estado de presentación y ViewModels.
+- `Configuration/`: carga, combinación y validación de configuración.
+- `Skills/`: Skills disponibles para el asistente.
+
+Los nombres internos del proyecto, namespaces y ensamblado conservan la denominación `ChatSimproAI), aunque el producto se presenta al usuario como **Simpro Nexus AI**.
+
+## Limitaciones y trabajo pendiente
+
+- No se implementa todavía RAG vectorial con embeddings ni almacenamiento persistente de índices.
+- La recuperación documental actual es léxica y depende de los fragmentos disponibles en la sesión.
+- MySQL y SQL Server no están conectados al flujo conversacional actual.
+- La selección automática utiliza el primer modelo devuelto por LM Studio; no administra la descarga ni la carga de modelos.
+- La aplicación requiere que LM Studio esté disponible para generar respuestas.
+- Los cambios recientes de interfaz y configuración deben validarse mediante compilación y ejecución en el entorno de desarrollo.
+
+## Estado de desarrollo
+
+El desarrollo activo continúa en la rama `refactor/project-structure`. No se debe asumir que los cambios de esta rama están integrados en `main).
+
+---
+
+**Simpro Nexus AI** · Impulsado por LM Studio
