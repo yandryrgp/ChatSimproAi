@@ -352,9 +352,9 @@
                     Grid.Row="0"
                     x:Name="Bubble"
                     MinWidth="120"
-                    MaxWidth="960"
+                    MaxWidth="1400"
                     Padding="22,16"
-                    HorizontalAlignment="Left"
+                    HorizontalAlignment="Stretch"
                     Background="#FFFFFF"
                     BorderBrush="#E4EAF2"
                     BorderThickness="1"
@@ -637,12 +637,13 @@
     <Grid Margin="12">
 
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="255" />
+            <ColumnDefinition x:Name="SidebarColumn" Width="255" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
         <!--  BARRA LATERAL  -->
         <Border
+            x:Name="SidebarPanel"
             Grid.Column="0"
             Margin="0,0,10,0"
             Padding="20,22"
@@ -659,8 +660,23 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
+                <Button x:Name="SidebarToggleButton"
+                        Grid.Row="0"
+                        Width="30" Height="30"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="0,0,0,8"
+                        Padding="0"
+                        Background="#F0F4F8"
+                        BorderThickness="0"
+                        Click="SidebarToggleButton_Click"
+                        Content="◀"
+                        Foreground="#315F85"
+                        FontSize="13"
+                        ToolTip="Contraer barra lateral" />
+
                 <!--  IDENTIDAD DE LA APLICACIÓN  -->
-                <StackPanel Grid.Row="0" Margin="0,2,0,30">
+                <StackPanel x:Name="SidebarBrandDetails" Grid.Row="0" Margin="0,42,0,30">
                     <Image
                         Width="58"
                         Height="58"
@@ -684,6 +700,7 @@
 
                 <!--  ACCIÓN PRINCIPAL  -->
                 <Button
+                    x:Name="NewChatButton"
                     Grid.Row="1"
                     Height="44"
                     Margin="0,0,0,28"
@@ -693,7 +710,7 @@
 
                 <!--  NAVEGACIÓN  -->
                 <StackPanel Grid.Row="2">
-                    <TextBlock
+                    <TextBlock x:Name="WorkspaceTitle"
                         Margin="5,0,0,12"
                         FontSize="10"
                         FontWeight="Bold"
@@ -724,7 +741,7 @@
                                 Foreground="#1677D2"
                                 Text="◉" />
 
-                            <TextBlock
+                            <TextBlock x:Name="ConversationLabel"
                                 Grid.Column="2"
                                 VerticalAlignment="Center"
                                 FontSize="13"
@@ -734,7 +751,7 @@
                         </Grid>
                     </Border>
 
-                    <Border
+                    <Border x:Name="SidebarHelpCard"
                         Margin="0,22,0,0"
                         Padding="12"
                         Background="#F7F9FC"
@@ -757,7 +774,7 @@
                 </StackPanel>
 
                 <!--  ESTADO DEL ASISTENTE  -->
-                <Border
+                <Border x:Name="SidebarStatusCard"
                     Grid.Row="3"
                     Padding="13"
                     Background="#F7F9FC"
