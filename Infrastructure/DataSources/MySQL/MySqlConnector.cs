@@ -14,7 +14,14 @@ public sealed class MySqlDatabaseConnector : IDatabaseConnector
         if (string.IsNullOrWhiteSpace(connectionString))
             throw new ArgumentException("La cadena de conexión MySQL está vacía.", nameof(connectionString));
 
-        return new MySqlConnection(connectionString);
+        var builder = new MySqlConnectionStringBuilder(connectionString)
+        {
+            AllowLoadLocalInfile = false,
+            ConnectionTimeout = 10,
+            DefaultCommandTimeout = 15
+        };
+
+        return new MySqlConnection(builder.ConnectionString);
     }
 
     public async Task<DatabaseSchema> DiscoverSchemaAsync(
