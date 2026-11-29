@@ -837,5 +837,21 @@ namespace ChatSimproAI.ViewModels
                 SelectedDocument = null;
         }
 
+
+        public void ExportSkills(string outputPath, string password)
+        {
+            _skillService.ExportPortable(outputPath, password);
+        }
+
+        public int ImportSkills(string packagePath, string password)
+        {
+            int imported = _skillService.ImportPortable(packagePath, password);
+            Skills.Clear();
+            foreach (Skill skill in _skillService.GetSkills())
+                Skills.Add(skill);
+            return imported;
+        }
+
+
     }
 }
