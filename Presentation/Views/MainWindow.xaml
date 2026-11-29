@@ -885,108 +885,7 @@
 
                             </ItemsControl>
 
-                            <!--  INDICADOR TEMPORAL DE ESCRITURA  -->
-                            <Border
-                                Margin="0,10,0,5"
-                                Padding="15,10"
-                                HorizontalAlignment="Left"
-                                Background="#FFFFFF"
-                                BorderBrush="#D3DCE6"
-                                BorderThickness="1"
-                                CornerRadius="14">
 
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsBusy}" Value="True">
-                                                <Setter Property="Visibility" Value="Visible" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-
-                                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-
-                                    <TextBlock
-                                        Margin="0,0,10,0"
-                                        VerticalAlignment="Center"
-                                        FontSize="11"
-                                        FontWeight="SemiBold"
-                                        Foreground="#536579"
-                                        Text="Simpro Nexus AI" />
-
-                                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-
-                                        <Ellipse
-                                            Width="7"
-                                            Height="7"
-                                            Margin="2"
-                                            Fill="#1677D2">
-                                            <Ellipse.Triggers>
-                                                <EventTrigger RoutedEvent="Loaded">
-                                                    <BeginStoryboard>
-                                                        <Storyboard RepeatBehavior="Forever">
-                                                            <DoubleAnimation
-                                                                AutoReverse="True"
-                                                                Storyboard.TargetProperty="Opacity"
-                                                                From="0.3"
-                                                                To="1"
-                                                                Duration="0:0:0.5" />
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </EventTrigger>
-                                            </Ellipse.Triggers>
-                                        </Ellipse>
-
-                                        <Ellipse
-                                            Width="7"
-                                            Height="7"
-                                            Margin="2"
-                                            Fill="#1677D2">
-                                            <Ellipse.Triggers>
-                                                <EventTrigger RoutedEvent="Loaded">
-                                                    <BeginStoryboard>
-                                                        <Storyboard RepeatBehavior="Forever">
-                                                            <DoubleAnimation
-                                                                AutoReverse="True"
-                                                                BeginTime="0:0:0.15"
-                                                                Storyboard.TargetProperty="Opacity"
-                                                                From="0.3"
-                                                                To="1"
-                                                                Duration="0:0:0.5" />
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </EventTrigger>
-                                            </Ellipse.Triggers>
-                                        </Ellipse>
-
-                                        <Ellipse
-                                            Width="7"
-                                            Height="7"
-                                            Margin="2"
-                                            Fill="#1677D2">
-                                            <Ellipse.Triggers>
-                                                <EventTrigger RoutedEvent="Loaded">
-                                                    <BeginStoryboard>
-                                                        <Storyboard RepeatBehavior="Forever">
-                                                            <DoubleAnimation
-                                                                AutoReverse="True"
-                                                                BeginTime="0:0:0.3"
-                                                                Storyboard.TargetProperty="Opacity"
-                                                                From="0.3"
-                                                                To="1"
-                                                                Duration="0:0:0.5" />
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </EventTrigger>
-                                            </Ellipse.Triggers>
-                                        </Ellipse>
-
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
 
                         </StackPanel>
                     </ScrollViewer>
@@ -1023,6 +922,93 @@
                         </StackPanel.Style>
 
                     </StackPanel>
+
+                    <!--  BURBUJA FLOTANTE DE ACTIVIDAD  -->
+                    <Border
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Bottom"
+                        Margin="12,0,12,14"
+                        Padding="15,10"
+                        Background="#FFFFFF"
+                        BorderBrush="#DCE6F0"
+                        BorderThickness="1"
+                        CornerRadius="18"
+                        IsHitTestVisible="False">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.13" />
+                        </Border.Effect>
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Setter Property="Opacity" Value="0" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ActivityMessage}" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding ActivityMessage}" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding ActivityMessage.Length}" Value="0">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding ActivityMessage.Length}" Value="1">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Setter Property="Opacity" Value="1" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Setter Property="Opacity" Value="1" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,10,0" VerticalAlignment="Center">
+                                <Ellipse Width="6" Height="6" Margin="1,0,3,0" Fill="#1677D2">
+                                    <Ellipse.Triggers>
+                                        <EventTrigger RoutedEvent="Loaded">
+                                            <BeginStoryboard>
+                                                <Storyboard RepeatBehavior="Forever">
+                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.35" To="1"
+                                                                     AutoReverse="True" Duration="0:0:0.55" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </EventTrigger>
+                                    </Ellipse.Triggers>
+                                </Ellipse>
+                                <Ellipse Width="6" Height="6" Margin="3,0" Fill="#1677D2">
+                                    <Ellipse.Triggers>
+                                        <EventTrigger RoutedEvent="Loaded">
+                                            <BeginStoryboard>
+                                                <Storyboard RepeatBehavior="Forever">
+                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.35" To="1"
+                                                                     AutoReverse="True" BeginTime="0:0:0.16" Duration="0:0:0.55" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </EventTrigger>
+                                    </Ellipse.Triggers>
+                                </Ellipse>
+                                <Ellipse Width="6" Height="6" Margin="3,0,1,0" Fill="#1677D2">
+                                    <Ellipse.Triggers>
+                                        <EventTrigger RoutedEvent="Loaded">
+                                            <BeginStoryboard>
+                                                <Storyboard RepeatBehavior="Forever">
+                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.35" To="1"
+                                                                     AutoReverse="True" BeginTime="0:0:0.32" Duration="0:0:0.55" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </EventTrigger>
+                                    </Ellipse.Triggers>
+                                </Ellipse>
+                            </StackPanel>
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                FontWeight="SemiBold"
+                                Foreground="#34495E"
+                                Text="{Binding ActivityMessage}" />
+                        </StackPanel>
+                    </Border>
 
                 </Grid>
 
