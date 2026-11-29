@@ -939,25 +939,14 @@
                         </Border.Effect>
                         <Border.Style>
                             <Style TargetType="Border">
-                                <Setter Property="Visibility" Value="Collapsed" />
-                                <Setter Property="Opacity" Value="0" />
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Setter Property="Opacity" Value="1" />
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding ActivityMessage}" Value="{x:Null}">
                                         <Setter Property="Visibility" Value="Collapsed" />
                                     </DataTrigger>
-                                    <DataTrigger Binding="{Binding ActivityMessage}" Value="">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                    </DataTrigger>
                                     <DataTrigger Binding="{Binding ActivityMessage.Length}" Value="0">
                                         <Setter Property="Visibility" Value="Collapsed" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding ActivityMessage.Length}" Value="1">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                        <Setter Property="Opacity" Value="1" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding IsBusy}" Value="True">
-                                        <Setter Property="Visibility" Value="Visible" />
-                                        <Setter Property="Opacity" Value="1" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
