@@ -343,7 +343,7 @@
 
         <DataTemplate DataType="{x:Type models:Message}">
 
-            <Grid Margin="0,8" HorizontalAlignment="Stretch" SnapsToDevicePixels="True">
+            <Grid x:Name="MessageRoot" Margin="0,8" HorizontalAlignment="Stretch" SnapsToDevicePixels="True">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -363,49 +363,45 @@
 
                     <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Top">
 
-                        <!--  IDENTIDAD Y ACCIONES COMPACTAS  -->
+                        <!--  IDENTIDAD Y ACCIONES: aparecen al pasar el cursor  -->
                         <DockPanel Margin="0,0,0,8" LastChildFill="True">
-                            <Button
-                                x:Name="ExportMessageButton"
-                                Style="{StaticResource MessageActionButton}"
-                                DockPanel.Dock="Right"
-                                Margin="0,0,5,0"
-                                Padding="9,4"
-                                Background="#EEF5FC"
-                                BorderBrush="#DCE8F4"
-                                BorderThickness="1"
-                                Click="ExportMessagePdf_Click"
-                                Cursor="Hand"
-                                FontSize="10"
-                                FontWeight="SemiBold"
-                                Foreground="#28649B"
-                                ToolTip="Descargar esta respuesta como PDF"
-                                Visibility="Collapsed">
-                                <StackPanel Orientation="Horizontal">
-                                    <ui:SymbolIcon Margin="0,0,5,0" FontSize="12" Symbol="ArrowDownload24" />
-                                    <TextBlock Text="PDF" />
-                                </StackPanel>
-                            </Button>
+                            <StackPanel DockPanel.Dock="Right"
+                                        Orientation="Horizontal"
+                                        VerticalAlignment="Center">
+                                <Button
+                                    x:Name="ExportMessageButton"
+                                    Width="30"
+                                    Height="28"
+                                    Margin="0,0,5,0"
+                                    Padding="0"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Click="ExportMessagePdf_Click"
+                                    Cursor="Hand"
+                                    Foreground="#64748B"
+                                    ToolTip="Exportar respuesta a PDF"
+                                    Opacity="0"
+                                    IsHitTestVisible="False">
+                                    <ui:SymbolIcon FontSize="15" Symbol="ArrowDownload24" />
+                                </Button>
 
-                            <Button
-                                x:Name="CopyMessageButton"
-                                Style="{StaticResource MessageActionButton}"
-                                DockPanel.Dock="Right"
-                                Padding="9,4"
-                                Background="#F4F6F9"
-                                BorderBrush="#E5EAF0"
-                                BorderThickness="1"
-                                Click="CopyMessage_Click"
-                                Cursor="Hand"
-                                FontSize="10"
-                                FontWeight="SemiBold"
-                                Foreground="#536579"
-                                ToolTip="Copiar respuesta">
-                                <StackPanel Orientation="Horizontal">
-                                    <ui:SymbolIcon Margin="0,0,5,0" FontSize="12" Symbol="SaveCopy24" />
-                                    <TextBlock Text="Copiar" />
-                                </StackPanel>
-                            </Button>
+                                <Button
+                                    x:Name="CopyMessageButton"
+                                    Width="30"
+                                    Height="28"
+                                    Padding="0"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Click="CopyMessage_Click"
+                                    Cursor="Hand"
+                                    Foreground="#64748B"
+                                    ToolTip="Copiar respuesta"
+                                    Opacity="0"
+                                    IsHitTestVisible="False">
+                                    <ui:SymbolIcon FontSize="15" Symbol="SaveCopy24" />
+                                </Button>
+                            </StackPanel>
+
                             <TextBlock
                                 VerticalAlignment="Center"
                                 FontSize="10"
@@ -526,9 +522,16 @@
 
             <DataTemplate.Triggers>
 
-                <DataTrigger Binding="{Binding IsUser}" Value="False">
-                    <Setter TargetName="ExportMessageButton" Property="Visibility" Value="Visible" />
-                </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsUser}" Value="False" />
+                        <Condition Binding="{Binding IsMouseOver, ElementName=MessageRoot}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="ExportMessageButton" Property="Opacity" Value="1" />
+                    <Setter TargetName="ExportMessageButton" Property="IsHitTestVisible" Value="True" />
+                    <Setter TargetName="CopyMessageButton" Property="Opacity" Value="1" />
+                    <Setter TargetName="CopyMessageButton" Property="IsHitTestVisible" Value="True" />
+                </MultiDataTrigger>
 
                 <!--  TEXTO PLANO  -->
                 <DataTrigger Binding="{Binding HasMarkdown}" Value="False">
