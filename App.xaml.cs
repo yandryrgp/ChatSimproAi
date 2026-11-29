@@ -65,7 +65,7 @@ public partial class App : System.Windows.Application
         {
             MessageBox.Show(
                 ex.GetBaseException().Message,
-                "Error al iniciar ChatSimproAI",
+                "Error al iniciar Simpro Nexus AI",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             Shutdown(-1);
