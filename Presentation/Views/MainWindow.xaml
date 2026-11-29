@@ -113,6 +113,41 @@
         </Style>
 
 
+        <!--  ACCIONES DE MENSAJE: botones discretos y redondeados  -->
+        <Style x:Key="MessageActionButton" TargetType="Button">
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="9,4" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ActionBorder"
+                                Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ActionBorder" Property="Opacity" Value="0.82" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ActionBorder" Property="Opacity" Value="0.65" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ActionBorder" Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!--  BURBUJAS DEL CHAT  -->
 
         <!--  PLANTILLA DE BLOQUES MARKDOWN Y TABLAS  -->
@@ -331,6 +366,7 @@
                         <DockPanel Margin="0,0,0,8" LastChildFill="True">
                             <Button
                                 x:Name="ExportMessageButton"
+                                Style="{StaticResource MessageActionButton}"
                                 DockPanel.Dock="Right"
                                 Margin="0,0,5,0"
                                 Padding="9,4"
@@ -352,6 +388,7 @@
 
                             <Button
                                 x:Name="CopyMessageButton"
+                                Style="{StaticResource MessageActionButton}"
                                 DockPanel.Dock="Right"
                                 Padding="9,4"
                                 Background="#F4F6F9"
