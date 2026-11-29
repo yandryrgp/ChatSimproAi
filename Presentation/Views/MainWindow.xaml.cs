@@ -287,21 +287,17 @@ public partial class MainWindow : Window
 
         Clipboard.SetText(message.Content);
 
-        if (button.Content is not System.Windows.Controls.StackPanel panel ||
-            panel.Children.Count < 2 ||
-            panel.Children[0] is not SymbolIcon icon ||
-            panel.Children[1] is not System.Windows.Controls.TextBlock label)
-        {
+        // En XAML el contenido del botón es directamente un SymbolIcon.
+        // No se debe buscar un StackPanel ni una etiqueta de texto.
+        if (button.Content is not SymbolIcon icon)
             return;
-        }
 
         if (button.Tag is DispatcherTimer previousTimer)
             previousTimer.Stop();
 
         icon.Symbol = SymbolRegular.Checkmark24;
-        label.Text = "Copiado";
+        icon.Foreground = System.Windows.Media.Brushes.ForestGreen;
         button.Background = System.Windows.Media.Brushes.Honeydew;
-        button.Foreground = System.Windows.Media.Brushes.ForestGreen;
         button.ToolTip = "Mensaje copiado";
 
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
@@ -312,12 +308,10 @@ public partial class MainWindow : Window
                 return;
 
             icon.Symbol = SymbolRegular.SaveCopy24;
-            label.Text = "Copiar";
-            button.Background = new System.Windows.Media.SolidColorBrush(
-                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#F0F4F8"));
-            button.Foreground = new System.Windows.Media.SolidColorBrush(
-                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#536579"));
-            button.ToolTip = "Copiar mensaje";
+            icon.Foreground = new System.Windows.Media.SolidColorBrush(
+                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#64748B"));
+            button.Background = System.Windows.Media.Brushes.Transparent;
+            button.ToolTip = "Copiar respuesta";
             button.Tag = null;
         };
 
