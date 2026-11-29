@@ -78,7 +78,7 @@ public partial class MainWindow : Window
             DefaultExt = ".pdf",
             AddExtension = true,
             OverwritePrompt = true,
-            FileName = $"ChatSimproAI_Respuesta_{message.Timestamp:yyyyMMdd_HHmm}.pdf"
+            FileName = $"SimproNexusAI_Respuesta_{message.Timestamp:yyyyMMdd_HHmm}.pdf"
         };
 
         if (dialog.ShowDialog(this) != true)
