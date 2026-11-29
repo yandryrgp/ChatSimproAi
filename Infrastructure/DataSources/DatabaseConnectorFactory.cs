@@ -1,6 +1,7 @@
 using ChatSimproAI.Core.DataSources;
 using ChatSimproAI.Models.DataSources;
 using ChatSimproAI.Infrastructure.DataSources.SQLite;
+using ChatSimproAI.Infrastructure.DataSources.MySQL;
 
 namespace ChatSimproAI.Infrastructure.DataSources;
 
@@ -11,6 +12,7 @@ public sealed class DatabaseConnectorFactory
     public DatabaseConnectorFactory()
     {
         RegisterConnector(new SQLiteConnector());
+        RegisterConnector(new MySqlConnector());
     }
 
     public IDatabaseConnector GetConnector(DatabaseProvider provider)
