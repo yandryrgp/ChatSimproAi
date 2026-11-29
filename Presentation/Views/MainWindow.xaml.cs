@@ -9,6 +9,11 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Wpf.Ui.Controls;
+using Button = System.Windows.Controls.Button;
+using Image = System.Windows.Controls.Image;
+using MessageBox = System.Windows.MessageBox;
+using MessageBoxButton = System.Windows.MessageBoxButton;
+using TextBlock = System.Windows.Controls.TextBlock;
 
 namespace ChatSimproAI.Presentation.Views;
 
