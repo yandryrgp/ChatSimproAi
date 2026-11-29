@@ -47,7 +47,6 @@ public sealed class AppSettings
         }
 
         settings.AI.BaseUrl = settings.AI.BaseUrl.TrimEnd('/');
-        settings.AI.Model = settings.AI.Model?.Trim() ?? string.Empty;
         settings.AI.Temperature = Math.Clamp(settings.AI.Temperature, 0d, 2d);
 
         return settings;
@@ -73,6 +72,5 @@ public sealed class AppSettings
 public sealed class AISettings
 {
     public string BaseUrl { get; set; } = "http://127.0.0.1:1234/v1";
-    public string Model { get; set; } = string.Empty;
     public double Temperature { get; set; } = 0.2;
 }
