@@ -623,9 +623,10 @@
                         BorderThickness="0"
                         Command="{Binding DataContext.RemoveDocumentCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                         CommandParameter="{Binding}"
-                        Content="×"
                         Foreground="#718397"
-                        ToolTip="Quitar archivo" />
+                        ToolTip="Quitar archivo">
+                        <ui:SymbolIcon Symbol="Dismiss16" FontSize="14" />
+                    </Button>
                 </Grid>
             </Border>
         </DataTemplate>
@@ -1090,9 +1091,10 @@
                                     Background="Transparent"
                                     BorderThickness="0"
                                     Command="{Binding ClearExplicitSelectionCommand}"
-                                    Content="×"
                                     Foreground="#28649B"
-                                    ToolTip="Quitar Skill seleccionado" />
+                                    ToolTip="Quitar Skill seleccionado">
+                                    <ui:SymbolIcon Symbol="Dismiss16" FontSize="14" />
+                                </Button>
                                 <TextBlock
                                     VerticalAlignment="Center"
                                     FontSize="11"
@@ -1133,9 +1135,10 @@
                                     Background="Transparent"
                                     BorderThickness="0"
                                     Command="{Binding ClearExplicitSelectionCommand}"
-                                    Content="×"
                                     Foreground="#39734E"
-                                    ToolTip="Quitar documento seleccionado" />
+                                    ToolTip="Quitar documento seleccionado">
+                                    <ui:SymbolIcon Symbol="Dismiss16" FontSize="14" />
+                                </Button>
                                 <TextBlock
                                     VerticalAlignment="Center"
                                     FontSize="11"
