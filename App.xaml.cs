@@ -35,7 +35,6 @@ public partial class App : System.Windows.Application
             services.AddSingleton<LMStudioService>(_ =>
                 new LMStudioService(
                     settings.AI.BaseUrl,
-                    settings.AI.Model,
                     settings.AI.Temperature));
             services.AddSingleton<ConversationContextService>();
             services.AddSingleton<ChatContextBuilder>();
