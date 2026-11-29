@@ -124,6 +124,9 @@ public sealed class DocumentSearchService
                 ? $"{item.Chunk.FileName} · página {page}"
                 : $"{item.Chunk.FileName} · fragmento {item.Chunk.Index}";
 
+            if (!string.IsNullOrWhiteSpace(item.Chunk.SectionPath))
+                source += $" · {item.Chunk.SectionPath}";
+
             results.Add((source, content));
             usedCharacters += content.Length;
             if (usedCharacters >= MaxContextCharacters)
