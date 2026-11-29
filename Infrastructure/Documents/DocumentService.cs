@@ -179,14 +179,17 @@ public sealed class DocumentService
             return;
 
         int columnCount = rows.Max(row => row.Length);
-        foreach (var row in rows)
+        if (output.Length > 0)
+            output.AppendLine().AppendLine();
+
+        for (int rowIndex = 0; rowIndex < rows.Count; rowIndex++)
         {
             var cells = Enumerable.Range(0, columnCount)
-                .Select(index => index < row.Length ? row[index] : string.Empty);
-            AppendBlock(output, "| " + string.Join(" | ", cells) + " |");
+                .Select(index => index < rows[rowIndex].Length ? rows[rowIndex][index] : string.Empty);
+            output.Append("| ").Append(string.Join(" | ", cells)).AppendLine(" |");
 
-            if (ReferenceEquals(row, rows[0]))
-                AppendBlock(output, "| " + string.Join(" | ", Enumerable.Repeat("---", columnCount)) + " |");
+            if (rowIndex == 0)
+                output.Append("| ").Append(string.Join(" | ", Enumerable.Repeat("---", columnCount))).AppendLine(" |");
         }
     }
 
