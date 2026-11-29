@@ -18,6 +18,8 @@
             <GradientStop Color="#C084FC" Offset="1" />
         </LinearGradientBrush>
 
+        <Pen x:Key="ChatSimproLogoNetwork" Brush="{StaticResource ChatSimproLogoStroke}" Thickness="2.6" />
+
         <DrawingImage x:Key="ChatSimproLogo">
             <DrawingImage.Drawing>
                 <DrawingGroup>
@@ -41,6 +43,5 @@
             </DrawingImage.Drawing>
         </DrawingImage>
 
-        <Pen x:Key="ChatSimproLogoNetwork" Brush="{StaticResource ChatSimproLogoStroke}" Thickness="2.6" />
     </Application.Resources>
 </Application>
