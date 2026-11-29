@@ -13,6 +13,7 @@ using Button = System.Windows.Controls.Button;
 using Image = System.Windows.Controls.Image;
 using MessageBox = System.Windows.MessageBox;
 using MessageBoxButton = System.Windows.MessageBoxButton;
+using PasswordBox = System.Windows.Controls.PasswordBox;
 using TextBlock = System.Windows.Controls.TextBlock;
 
 namespace ChatSimproAI.Presentation.Views;
@@ -408,28 +409,42 @@ public partial class MainWindow : Window
     {
         var dialog = new Window
         {
-            Title = title, Owner = this, Width = 390, Height = 185,
+            Title = title,
+            Owner = this,
+            Width = 390,
+            Height = 185,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            ResizeMode = ResizeMode.NoResize, WindowStyle = WindowStyle.ToolWindow,
+            ResizeMode = ResizeMode.NoResize,
+            WindowStyle = WindowStyle.ToolWindow,
             Background = new SolidColorBrush(Color.FromRgb(248, 250, 252))
         };
         var passwordBox = new PasswordBox
         {
-            Margin = new Thickness(18, 10, 18, 12), Padding = new Thickness(9, 7), FontSize = 14
+            Margin = new Thickness(18, 10, 18, 12),
+            Padding = new Thickness(9, 0, 0, 7),
+            FontSize = 14
         };
         var confirmButton = new Button
         {
-            Content = "Continuar", Width = 100, Height = 34, Margin = new Thickness(0, 0, 8, 0),
-            IsDefault = true, Style = (Style)FindResource("PrimaryButton")
+            Content = "Continuar",
+            Width = 100,
+            Height = 34,
+            Margin = new Thickness(0, 0, 8, 0),
+            IsDefault = true,
+            Style = (Style)FindResource("PrimaryButton")
         };
         var cancelButton = new Button
         {
-            Content = "Cancelar", Width = 90, Height = 34, IsCancel = true,
+            Content = "Cancelar",
+            Width = 90,
+            Height = 34,
+            IsCancel = true,
             Style = (Style)FindResource("SecondaryButton")
         };
         var buttons = new StackPanel
         {
-            Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
             Margin = new Thickness(18, 0, 18, 12)
         };
         buttons.Children.Add(confirmButton);
@@ -437,8 +452,10 @@ public partial class MainWindow : Window
         var layout = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
         layout.Children.Add(new TextBlock
         {
-            Text = "Contraseña (mínimo 8 caracteres)", Margin = new Thickness(18, 0, 18, 0),
-            Foreground = new SolidColorBrush(Color.FromRgb(52, 73, 94)), FontSize = 12
+            Text = "Contraseña (mínimo 8 caracteres)",
+            Margin = new Thickness(18, 0, 18, 0),
+            Foreground = new SolidColorBrush(Color.FromRgb(52, 73, 94)),
+            FontSize = 12
         });
         layout.Children.Add(passwordBox);
         layout.Children.Add(buttons);
