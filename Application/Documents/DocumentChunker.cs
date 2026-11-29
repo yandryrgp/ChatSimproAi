@@ -127,14 +127,14 @@ public sealed class DocumentChunker
                 }
 
                 sectionStart = lineStart;
-                body.AppendLine(line);
+                body.Append(line).Append('\n');
                 continue;
             }
 
             if (body.Length == 0)
                 sectionStart = lineStart;
 
-            body.AppendLine(line);
+            body.Append(line).Append('\n');
         }
 
         FlushSection();
