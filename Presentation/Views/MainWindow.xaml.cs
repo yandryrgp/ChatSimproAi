@@ -3,6 +3,7 @@ using ChatSimproAI.ViewModels;
 using Microsoft.Win32;
 using System.Collections.Specialized;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -37,29 +38,43 @@ public partial class MainWindow : Window
     {
         _isSidebarCollapsed = !_isSidebarCollapsed;
 
-        SidebarColumn.Width = new GridLength(_isSidebarCollapsed ? 68 : 255);
-        SidebarPanel.Padding = _isSidebarCollapsed
+        // Resolver los elementos por nombre evita depender de los campos generados por XAML.
+        var rootGrid = (Grid)Content;
+        var sidebarColumn = rootGrid.ColumnDefinitions[0];
+        var sidebarPanel = (Border)FindName("SidebarPanel");
+        var brandDetails = (StackPanel)FindName("SidebarBrandDetails");
+        var workspaceTitle = (TextBlock)FindName("WorkspaceTitle");
+        var conversationLabel = (TextBlock)FindName("ConversationLabel");
+        var workspaceNavItem = (Border)FindName("WorkspaceNavItem");
+        var conversationIcon = (TextBlock)FindName("ConversationIcon");
+        var helpCard = (Border)FindName("SidebarHelpCard");
+        var statusCard = (Border)FindName("SidebarStatusCard");
+        var newChatButton = (Button)FindName("NewChatButton");
+        var toggleButton = (Button)FindName("SidebarToggleButton");
+
+        sidebarColumn.Width = new GridLength(_isSidebarCollapsed ? 68 : 255);
+        sidebarPanel.Padding = _isSidebarCollapsed
             ? new Thickness(8, 22, 8, 12)
             : new Thickness(20, 22, 20, 22);
-        SidebarPanel.Margin = new Thickness(0, 0, _isSidebarCollapsed ? 6 : 10, 0);
+        sidebarPanel.Margin = new Thickness(0, 0, _isSidebarCollapsed ? 6 : 10, 0);
 
-        SidebarBrandDetails.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
-        WorkspaceTitle.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
-        ConversationLabel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
-        WorkspaceNavItem.Padding = _isSidebarCollapsed
+        brandDetails.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        workspaceTitle.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        conversationLabel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        workspaceNavItem.Padding = _isSidebarCollapsed
             ? new Thickness(6, 10, 6, 10)
             : new Thickness(12, 13, 12, 13);
-        ConversationIcon.Margin = _isSidebarCollapsed
+        conversationIcon.Margin = _isSidebarCollapsed
             ? new Thickness(0)
             : new Thickness(12, 0, 12, 0);
-        SidebarHelpCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
-        SidebarStatusCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        helpCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        statusCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
 
-        NewChatButton.Content = _isSidebarCollapsed ? "+" : "+   Nueva conversación";
-        NewChatButton.ToolTip = _isSidebarCollapsed ? "Nueva conversación" : null;
-        NewChatButton.Padding = _isSidebarCollapsed ? new Thickness(0) : new Thickness(22, 11, 22, 11);
-        SidebarToggleButton.Content = _isSidebarCollapsed ? "▶" : "◀";
-        SidebarToggleButton.ToolTip = _isSidebarCollapsed ? "Expandir barra lateral" : "Contraer barra lateral";
+        newChatButton.Content = _isSidebarCollapsed ? "+" : "+   Nueva conversación";
+        newChatButton.ToolTip = _isSidebarCollapsed ? "Nueva conversación" : null;
+        newChatButton.Padding = _isSidebarCollapsed ? new Thickness(0) : new Thickness(22, 11, 22, 11);
+        toggleButton.Content = _isSidebarCollapsed ? "▶" : "◀";
+        toggleButton.ToolTip = _isSidebarCollapsed ? "Expandir barra lateral" : "Contraer barra lateral";
     }
 
     private void ApplyWindowIcon()
