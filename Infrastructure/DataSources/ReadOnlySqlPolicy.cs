@@ -13,7 +13,11 @@ public static class ReadOnlySqlPolicy
         @"^(SELECT|WITH)\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
-    public static string Validate(string sql)
+    private static readonly Regex MySqlUnsafeSelectFeatures = new(
+        @"\\bINTO\\s+(OUTFILE|DUMPFILE|@)|\\bFOR\\s+UPDATE\\b|\\bLOCK\\s+IN\\s+SHARE\\s+MODE\\b|\\b(LOAD_FILE|GET_LOCK|RELEASE_LOCK|SLEEP|BENCHMARK)\\s*\\(",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+
+    public static string Validate(string sql, DatabaseProvider provider = DatabaseProvider.SQLite)
     {
         if (string.IsNullOrWhiteSpace(sql))
             throw new InvalidOperationException("La IA no generó una consulta SQL.");
@@ -39,6 +43,13 @@ public static class ReadOnlySqlPolicy
 
         if (ForbiddenTokens.IsMatch(queryForValidation))
             throw new InvalidOperationException("La consulta contiene una operación SQL no permitida.");
+
+        if (provider == DatabaseProvider.MySQL &&
+            MySqlUnsafeSelectFeatures.IsMatch(queryForValidation))
+        {
+            throw new InvalidOperationException(
+                "La consulta contiene una operación MySQL no permitida para el acceso de solo lectura.");
+        }
 
         if (query.Contains('\0'))
             throw new InvalidOperationException("La consulta contiene caracteres no válidos.");
