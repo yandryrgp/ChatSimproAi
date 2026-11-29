@@ -883,7 +883,7 @@
                                 FontSize="15"
                                 FontWeight="SemiBold"
                                 Foreground="#172B3A"
-                                Text="ChatSimproAI" />
+                                Text="Simpro Nexus AI" />
 
                             <StackPanel Margin="0,4,0,0" Orientation="Horizontal">
 
@@ -1007,7 +1007,7 @@
                                         FontSize="11"
                                         FontWeight="SemiBold"
                                         Foreground="#536579"
-                                        Text="ChatSimproAI" />
+                                        Text="Simpro Nexus AI" />
 
                                     <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
 
@@ -1093,7 +1093,7 @@
                             FontSize="27"
                             FontWeight="SemiBold"
                             Foreground="#718397"
-                            Text="ChatSimproAI" />
+                            Text="Simpro Nexus AI" />
 
                         <TextBlock
                             Margin="0,8,0,0"
