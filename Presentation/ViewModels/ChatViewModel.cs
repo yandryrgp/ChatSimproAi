@@ -244,6 +244,9 @@ namespace ChatSimproAI.ViewModels
         [ObservableProperty]
         private bool isBusy;
 
+        [ObservableProperty]
+        private string activityMessage = string.Empty;
+
         // Estados de conexión:
         // Connecting | Connected | Error
         [ObservableProperty]
@@ -381,6 +384,7 @@ namespace ChatSimproAI.ViewModels
 
             IsBusy = true;
             GenerationState = "Generating";
+            ActivityMessage = "Analizando la consulta...";
 
             string currentStage = "Inicialización de la consulta";
 
@@ -388,6 +392,7 @@ namespace ChatSimproAI.ViewModels
             {
                 currentStage = "Consulta de fuentes de datos";
                 Status = "Analizando la solicitud...";
+                ActivityMessage = "Analizando la solicitud...";
 
                 string rawQuestion = Messages.LastOrDefault(m => m.IsUser)?.Content ?? string.Empty;
                 var explicitSelection = ResolveExplicitSelection(rawQuestion);
@@ -404,7 +409,11 @@ namespace ChatSimproAI.ViewModels
                         forceDatabase: forceDatabase,
                         explicitlySelectedSkill: explicitSelection.Skill,
                         cancellationToken: cts.Token,
-                        onProgress: message => Status = message,
+                        onProgress: message =>
+                        {
+                            Status = message;
+                            ActivityMessage = message;
+                        },
                         onSkillsSelected: names => databaseUsedSkills = names.ToList())
                     : null;
 
@@ -422,7 +431,8 @@ namespace ChatSimproAI.ViewModels
                 }
 
                 currentStage = "Selección de Skills";
-                Status = "Generando respuesta...";
+                Status = "Analizando instrucciones y Skills...";
+                ActivityMessage = "Analizando instrucciones y Skills...";
                 var relevantSkills = _skillSelector.Select(question, Skills);
                 if (explicitSelection.Skill != null &&
                     !relevantSkills.Any(skill => string.Equals(
@@ -432,11 +442,15 @@ namespace ChatSimproAI.ViewModels
                 }
 
                 currentStage = "Búsqueda de fragmentos documentales";
+                ActivityMessage = explicitSelection.Document != null || AttachedDocuments.Count > 0
+                    ? "Procesando documentos..."
+                    : "Preparando contexto...";
                 var documentContextItems = explicitSelection.Document != null
                     ? BuildSelectedDocumentContext(explicitSelection.Document)
                     : _documentSearch.Search(question, AttachedDocuments.ToList());
 
                 currentStage = "Construcción del contexto";
+                ActivityMessage = "Preparando contexto para el modelo...";
                 var history = Messages.Select(message => (message.Role, message.Content)).ToList();
                 int lastUserIndex = history.FindLastIndex(message => message.Role == "user");
                 if (lastUserIndex >= 0)
@@ -455,6 +469,7 @@ namespace ChatSimproAI.ViewModels
                     documentsInScope);
 
                 currentStage = "Generación de respuesta en LM Studio";
+                ActivityMessage = "Generando respuesta...";
                 string answer = await _ai.SendAsync(
                     prompt.Messages,
                     cts.Token);
@@ -501,6 +516,7 @@ namespace ChatSimproAI.ViewModels
                 cts.Dispose();
 
                 IsBusy = false;
+                ActivityMessage = string.Empty;
             }
         }
 
@@ -670,7 +686,12 @@ namespace ChatSimproAI.ViewModels
         [RelayCommand]
         private async Task AddDocumentAsync()
         {
-            foreach (string filePath in _documentPicker.PickDocuments())
+            var selectedFiles = _documentPicker.PickDocuments();
+            if (selectedFiles.Count == 0)
+                return;
+
+            ActivityMessage = "Procesando documentos...";
+            foreach (string filePath in selectedFiles)
             {
                 if (AttachedDocuments.Any(d =>
                     string.Equals(d.FilePath, filePath, StringComparison.OrdinalIgnoreCase)))
@@ -707,6 +728,8 @@ namespace ChatSimproAI.ViewModels
                     document.Status = "Error: " + ex.GetBaseException().GetType().Name + " - " + ex.GetBaseException().Message;
                 }
             }
+
+            ActivityMessage = string.Empty;
         }
 
         [RelayCommand]
@@ -718,6 +741,7 @@ namespace ChatSimproAI.ViewModels
 
             FolderPath = selectedFolder;
             FolderStatus = "Explorando carpeta...";
+            ActivityMessage = "Procesando documentos de la carpeta...";
 
             // Reemplazar únicamente los documentos procedentes de la carpeta anterior.
             foreach (var previous in AttachedDocuments.Where(d => d.IsFolderDocument).ToList())
@@ -781,6 +805,7 @@ namespace ChatSimproAI.ViewModels
                         d.Status == "Listo"));
                     FolderStatus = $"Indexando {processed}/{files.Count} archivos · " +
                         $"{readySoFar} disponibles";
+                    ActivityMessage = $"Procesando documentos · {processed}/{files.Count}";
                     OnPropertyChanged(nameof(AttachedDocuments));
                 }
 
@@ -793,6 +818,10 @@ namespace ChatSimproAI.ViewModels
             {
                 Debug.WriteLine($"ChatSimproAI [Exploración de carpeta: {selectedFolder}]\\n{ex}");
                 FolderStatus = "Error al explorar carpeta: " + ex.GetBaseException().Message;
+            }
+            finally
+            {
+                ActivityMessage = string.Empty;
             }
         }
 
