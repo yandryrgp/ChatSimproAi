@@ -1,7 +1,7 @@
 ---
 name: generador-informes
 description: Estructura resultados de análisis e investigación en informes claros, profesionales y adaptados al objetivo, con tablas, conclusiones y fuentes.
-triggers: redacta un informe, genera un informe, prepara un informe, elaborar informe, informe ejecutivo, informe técnico, informe académico, presenta los resultados, documento formal, conclusiones y recomendaciones, exportar informe, reporte detallado
+triggers: informe, redacta un informe, genera un informe, prepara un informe, elaborar informe, haz un informe, hazme un informe, crea un informe, necesito un informe, informe ejecutivo, informe técnico, informe académico, presenta los resultados, documento formal, conclusiones y recomendaciones, exportar informe, reporte detallado
 ---
 
 # Generador de informes
