@@ -39,6 +39,7 @@ public partial class MainWindow : Window
     }
 
     private bool _isSidebarCollapsed;
+    private bool _skillTransferActionsUnlocked;
 
     private void SidebarToggleButton_Click(object sender, RoutedEventArgs e)
     {
@@ -100,8 +101,8 @@ public partial class MainWindow : Window
             : new Thickness(12, 0, 12, 0);
         conversationIcon.HorizontalAlignment = HorizontalAlignment.Center;
         helpCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
-        skillExportButton.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
-        skillImportButton.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        skillExportButton.Visibility = !_isSidebarCollapsed && _skillTransferActionsUnlocked ? Visibility.Visible : Visibility.Collapsed;
+        skillImportButton.Visibility = !_isSidebarCollapsed && _skillTransferActionsUnlocked ? Visibility.Visible : Visibility.Collapsed;
         statusCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
 
         newChatButton.Width = _isSidebarCollapsed ? 48 : double.NaN;
@@ -653,5 +654,27 @@ public partial class MainWindow : Window
         dialog.Loaded += (_, _) => passwordBox.Focus();
         return dialog.ShowDialog() == true ? passwordBox.Password : null;
     }
+
+
+    private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        // Atajo reservado para mostrar u ocultar las funciones administrativas.
+        if (e.Key == Key.S &&
+            Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift | ModifierKeys.Alt))
+        {
+            _skillTransferActionsUnlocked = !_skillTransferActionsUnlocked;
+
+            var exportButton = (Button)FindName("SkillExportButton");
+            var importButton = (Button)FindName("SkillImportButton");
+            Visibility visibility = _skillTransferActionsUnlocked && !_isSidebarCollapsed
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+
+            exportButton.Visibility = visibility;
+            importButton.Visibility = visibility;
+            e.Handled = true;
+        }
+    }
+
 
 }
