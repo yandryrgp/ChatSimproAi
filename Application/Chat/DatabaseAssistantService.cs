@@ -15,7 +15,7 @@ public sealed class DatabaseAssistantService
     private readonly DatabaseValueCatalog _valueCatalog;
     private readonly LMStudioService _ai;
     private readonly SkillService _skillService;
-    private readonly SkillMatcher _skillMatcher;
+    private readonly SkillSelector _skillSelector;
 
     public DatabaseAssistantService(
         AppSettings settings,
@@ -24,7 +24,7 @@ public sealed class DatabaseAssistantService
         DatabaseValueCatalog valueCatalog,
         LMStudioService ai,
         SkillService skillService,
-        SkillMatcher skillMatcher)
+        SkillSelector skillSelector)
     {
         _settings = settings;
         _databaseManager = databaseManager;
@@ -32,7 +32,7 @@ public sealed class DatabaseAssistantService
         _valueCatalog = valueCatalog;
         _ai = ai;
         _skillService = skillService;
-        _skillMatcher = skillMatcher;
+        _skillSelector = skillSelector;
     }
 
     public async Task<string?> TryAnswerAsync(
@@ -330,7 +330,7 @@ public sealed class DatabaseAssistantService
 
         // Las Skills se seleccionan después de recuperar los datos.
         // Sus instrucciones pertenecen al análisis de resultados, nunca a la generación SQL.
-        var activeSkills = _skillMatcher.FindRelevantSkills(
+        var activeSkills = _skillSelector.Select(
             question,
             installedSkills.Where(skill => !IsSqlConsultantSkill(skill)));
 
