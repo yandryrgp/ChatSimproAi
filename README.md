@@ -56,14 +56,15 @@ La aplicación incorpora opciones **Exportar Skills** e **Importar Skills** en l
 Este mecanismo permite trasladar Skills entre equipos y perfiles de Windows sin copiar la clave DPAPI original. La importación conserva los archivos auxiliares incluidos dentro de cada carpeta de Skill.
 
 ### Bases de datos
-- Integración conversacional inicial con fuentes **SQLite**.
-- Descubrimiento de esquemas y metadatos para ayudar a construir consultas.
-- Generación y ejecución de consultas SQL de solo lectura.
-- Restricción a una única sentencia `SELECT`.
+- Integración conversacional con fuentes **SQLite**.
+- Conector inicial de **MySQL** en la rama aislada `feature/mysql-provider`; todavía requiere validación de extremo a extremo antes de integrarse en la rama principal de desarrollo.
+- Descubrimiento de tablas, vistas, columnas, claves primarias y foráneas.
+- Generación y ejecución de consultas SQL de lectura mediante el gestor común.
+- Restricción a una única sentencia `SELECT` y controles adicionales para operaciones MySQL incompatibles con lectura.
 - Límite de 100 filas y 2.000 caracteres por celda en los resultados.
-- La conexión SQLite se abre en modo de solo lectura.
+- La conexión SQLite se abre en modo de solo lectura. Para MySQL se debe usar una cuenta del servidor con permisos exclusivamente `SELECT`; la validación de la aplicación no sustituye los permisos del servidor.
 
-**Pendiente:** MySQL y SQL Server están contemplados en la evolución del proyecto, pero sus conectores no están implementados en el flujo actual documentado.
+**Pendiente:** validar conexión, consultas, contexto de IA, informes y regresión de SQLite. SQL Server no está implementado.
 
 ### Interfaz y exportación
 - Aplicación de escritorio WPF con diseño Fluent basado en WPF-UI.
@@ -112,7 +113,7 @@ Para reportar un problema, adjunta el archivo `error-AAAA-MM-DD.log` correspondi
 | Documentos DOCX | DocumentFormat.OpenXml |
 | Lectura PDF | UglyToad.PdfPig |
 | Exportación PDF | QuestPDF |
-| Base de datos | SQLite |
+| Bases de datos | SQLite; MySQL (conector inicial en rama aislada) |
 | Inyección de dependencias | Microsoft.Extensions.DependencyInjection |
 
 ## Requisitos
@@ -196,6 +197,36 @@ Añade una entrada a `DataSources` en `appsettings.Local.json`:
 
 Usa una ruta absoluta al archivo de base de datos. La conexión se abre en modo de solo lectura. Las consultas generadas deben ser una única sentencia `SELECT`; las operaciones de escritura, DDL, PRAGMA, comentarios y sentencias múltiples se rechazan.
 
+
+### Configurar una fuente MySQL
+
+La rama `feature/mysql-provider` incorpora el conector inicial. Para configurarlo, añade una entrada `DataSources` en `appsettings.Local.json`:
+
+```json
+{
+  "DataSources": [
+    {
+      "Name": "MySQL de producción",
+      "Provider": "MySQL",
+      "ConnectionString": "Server=127.0.0.1;Port=3306;Database=nombre_bd;User ID=simpro_readonly;Password=CAMBIAR;SslMode=Preferred",
+      "IsEnabled": true,
+      "ReadOnly": true
+    }
+  ]
+}
+```
+
+Sustituye servidor, puerto, base de datos y credenciales. Crea en MySQL un usuario dedicado con permisos mínimos, por ejemplo:
+
+```sql
+CREATE USER 'simpro_readonly'@'%' IDENTIFIED BY 'una-contraseña-segura';
+GRANT SELECT ON nombre_bd.* TO 'simpro_readonly'@'%';
+```
+
+Restringe el host de origen del usuario siempre que sea posible, utiliza TLS cuando la conexión atraviese redes no confiables y no guardes credenciales en archivos versionados. `appsettings.Local.json` está excluido de Git. El conector deshabilita la carga local de archivos y aplica límites de tiempo de conexión y comandos.
+
+Esta integración aún debe validarse contra una instancia MySQL real antes de considerarse lista para producción.
+
 **Importante:** no incluyas contraseñas, credenciales ni cadenas de conexión sensibles en archivos versionados. Mantén la configuración específica de cada equipo en `appsettings.Local.json`.
 
 ## Organización del código
@@ -215,7 +246,7 @@ Los nombres internos del proyecto, namespaces y ensamblado conservan la denomina
 
 - No se implementa todavía RAG vectorial con embeddings ni almacenamiento persistente de índices.
 - La recuperación documental actual es léxica y depende de los fragmentos disponibles en la sesión.
-- MySQL y SQL Server no están conectados al flujo conversacional actual.
+- El conector MySQL está en fase inicial en `feature/mysql-provider` y requiere validación integral; SQL Server no está implementado.
 - La selección automática utiliza el primer modelo devuelto por LM Studio; no administra la descarga ni la carga de modelos.
 - La aplicación requiere que LM Studio esté disponible para generar respuestas.
 - Los cambios recientes de interfaz y configuración deben validarse mediante compilación y ejecución en el entorno de desarrollo.
