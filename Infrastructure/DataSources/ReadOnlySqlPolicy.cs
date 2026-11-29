@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using ChatSimproAI.Models.DataSources;
 
 namespace ChatSimproAI.Infrastructure.DataSources;
 
@@ -14,7 +15,7 @@ public static class ReadOnlySqlPolicy
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private static readonly Regex MySqlUnsafeSelectFeatures = new(
-        @"\\bINTO\\s+(OUTFILE|DUMPFILE|@)|\\bFOR\\s+UPDATE\\b|\\bLOCK\\s+IN\\s+SHARE\\s+MODE\\b|\\b(LOAD_FILE|GET_LOCK|RELEASE_LOCK|SLEEP|BENCHMARK)\\s*\\(",
+        @"\bINTO\s+(OUTFILE|DUMPFILE|@)|\bFOR\s+UPDATE\b|\bLOCK\s+IN\s+SHARE\s+MODE\b|\b(LOAD_FILE|GET_LOCK|RELEASE_LOCK|SLEEP|BENCHMARK)\s*\(",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     public static string Validate(string sql, DatabaseProvider provider = DatabaseProvider.SQLite)
