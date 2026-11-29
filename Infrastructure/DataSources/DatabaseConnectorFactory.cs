@@ -12,7 +12,7 @@ public sealed class DatabaseConnectorFactory
     public DatabaseConnectorFactory()
     {
         RegisterConnector(new SQLiteConnector());
-        RegisterConnector(new MySqlConnector());
+        RegisterConnector(new MySqlDatabaseConnector());
     }
 
     public IDatabaseConnector GetConnector(DatabaseProvider provider)
