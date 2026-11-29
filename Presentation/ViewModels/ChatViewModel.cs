@@ -580,6 +580,9 @@ namespace ChatSimproAI.ViewModels
                     ? $"{chunk.FileName} · página {page}"
                     : $"{chunk.FileName} · fragmento {chunk.Index}";
 
+                if (!string.IsNullOrWhiteSpace(chunk.SectionPath))
+                    source += $" · {chunk.SectionPath}";
+
                 results.Add((source, content));
                 usedCharacters += content.Length;
             }
