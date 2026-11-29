@@ -1,7 +1,7 @@
 ---
 name: analista-inteligente-datos
 description: Analiza resultados de bases de datos, indicadores, distribuciones, comparaciones, tendencias y conjuntos de datos de cualquier dominio. Explica hallazgos con precisión y lenguaje comprensible.
-triggers: analizar datos, interpreta estos resultados, analiza los resultados, estadísticas, promedio, distribución, tendencia, comparación de resultados, indicadores, rendimiento, evolución, conclusiones de datos, qué significan estos datos
+triggers: analizar datos, analiza datos, analiza estos datos, analiza los datos, analiza resultados, analiza los resultados, análisis de datos, interpretar datos, interpreta los datos, interpreta estos resultados, estadísticas, promedio, distribución, tendencia, comparación de resultados, indicadores, rendimiento, evolución, conclusiones de datos, qué significan estos datos
 ---
 
 # Analista inteligente de datos
