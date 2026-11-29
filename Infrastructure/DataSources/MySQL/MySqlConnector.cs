@@ -5,7 +5,7 @@ using System.Data.Common;
 
 namespace ChatSimproAI.Infrastructure.DataSources.MySQL;
 
-public sealed class MySqlConnector : IDatabaseConnector
+public sealed class MySqlDatabaseConnector : IDatabaseConnector
 {
     public DatabaseProvider Provider => DatabaseProvider.MySQL;
 
