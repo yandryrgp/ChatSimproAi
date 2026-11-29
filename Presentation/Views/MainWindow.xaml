@@ -114,6 +114,13 @@
         </Style>
 
 
+        <!--
+            Evita que el estilo implícito de WPF-UI aplique Storyboards sobre
+            Background.Color cuando el Background del control es null.
+            Los botones de la ventana utilizan una plantilla local sin esa animación.
+        -->
+        <Style TargetType="{x:Type Button}" BasedOn="{StaticResource PrimaryButton}" />
+
         <!--  ACCIONES DE MENSAJE: botones discretos y redondeados  -->
         <Style x:Key="MessageActionButton" TargetType="Button">
             <Setter Property="BorderThickness" Value="1" />
