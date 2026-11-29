@@ -41,7 +41,6 @@ public sealed class DatabaseManager
         if (maxValuesPerColumn is < 1 or > 200)
             throw new ArgumentOutOfRangeException(nameof(maxValuesPerColumn));
 
-
         var connector = _factory.GetConnector(config.Provider);
         await using var connection = connector.CreateConnection(config.ConnectionString);
         await connection.OpenAsync(cancellationToken);
