@@ -5,7 +5,6 @@
     xmlns:markdown="clr-namespace:WpfMarkdown.Controls;assembly=WpfMarkdown.Controls"
     xmlns:models="clr-namespace:ChatSimproAI.Models"
     Title="Simpro Nexus AI"
-    Icon="{StaticResource ChatSimproLogo}"
     Width="1350"
     Height="850"
     MinWidth="950"
