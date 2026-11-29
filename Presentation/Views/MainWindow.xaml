@@ -407,6 +407,23 @@
                                     IsHitTestVisible="False">
                                     <ui:SymbolIcon FontSize="15" Symbol="SaveCopy24" />
                                 </Button>
+
+                                <Button
+                                    x:Name="RegenerateMessageButton"
+                                    Width="30"
+                                    Height="28"
+                                    Margin="5,0,0,0"
+                                    Padding="0"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Click="RegenerateMessage_Click"
+                                    Cursor="Hand"
+                                    Foreground="#64748B"
+                                    ToolTip="Regenerar respuesta"
+                                    Opacity="0"
+                                    IsHitTestVisible="False">
+                                    <ui:SymbolIcon FontSize="15" Symbol="ArrowClockwise24" />
+                                </Button>
                             </StackPanel>
 
                             <TextBlock
@@ -533,11 +550,14 @@
                     <MultiDataTrigger.Conditions>
                         <Condition Binding="{Binding IsUser}" Value="False" />
                         <Condition Binding="{Binding IsMouseOver, ElementName=MessageRoot}" Value="True" />
+                        <Condition Binding="{Binding IsLatestAssistant}" Value="True" />
                     </MultiDataTrigger.Conditions>
                     <Setter TargetName="ExportMessageButton" Property="Opacity" Value="1" />
                     <Setter TargetName="ExportMessageButton" Property="IsHitTestVisible" Value="True" />
                     <Setter TargetName="CopyMessageButton" Property="Opacity" Value="1" />
                     <Setter TargetName="CopyMessageButton" Property="IsHitTestVisible" Value="True" />
+                    <Setter TargetName="RegenerateMessageButton" Property="Opacity" Value="1" />
+                    <Setter TargetName="RegenerateMessageButton" Property="IsHitTestVisible" Value="True" />
                 </MultiDataTrigger>
 
                 <!--  TEXTO PLANO  -->
