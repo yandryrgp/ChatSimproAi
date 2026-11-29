@@ -200,13 +200,20 @@ Usa una ruta absoluta al archivo de base de datos. La conexión se abre en modo 
 
 ### Configurar una fuente MySQL
 
-La rama `feature/mysql-provider` incorpora el conector inicial. Copia `appsettings.Local.example.json` como `appsettings.Local.json` y sustituye los valores de ejemplo, o añade la siguiente entrada `DataSources` a tu configuración local:
+La rama `feature/mysql-provider` incorpora el conector inicial. Copia `appsettings.Local.example.json` como `appsettings.Local.json` y sustituye los valores de ejemplo. El archivo contiene las dos fuentes (SQLite y MySQL); ambas pueden permanecer habilitadas. El asistente recibe los esquemas disponibles y selecciona la fuente mediante el `sourceId` del plan SQL, mientras que el conector se resuelve automáticamente usando `Provider`.
 
 ```json
 {
   "DataSources": [
     {
-      "Name": "MySQL de producción",
+      "Name": "Base local SQLite",
+      "Provider": "SQLite",
+      "ConnectionString": "Data Source=C:\\\\Datos\\\\mi-base.db",
+      "IsEnabled": true,
+      "ReadOnly": true
+    },
+    {
+      "Name": "Servidor MySQL",
       "Provider": "MySQL",
       "ConnectionString": "Server=127.0.0.1;Port=3306;Database=nombre_bd;User ID=simpro_readonly;Password=CAMBIAR;SslMode=Preferred",
       "IsEnabled": true,
