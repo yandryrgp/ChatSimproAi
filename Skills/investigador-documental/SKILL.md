@@ -1,7 +1,7 @@
 ---
 name: investigador-documental
 description: Investiga uno o varios documentos, recupera evidencia relevante, sintetiza contenido y conserva referencias a archivos, páginas y secciones.
-triggers: busca en el documento, según el documento, según los documentos, investiga en los archivos, compara documentos, compara estos archivos, qué dice el documento, encuentra información, localiza en el archivo, resume el documento, evidencia documental, cita la página, contradicciones entre documentos, relaciona los documentos
+triggers: busca en el documento, busca en los documentos, busca en los archivos, según el documento, según los documentos, investiga en los archivos, compara documentos, compara estos archivos, qué dice el documento, consulta el documento, consulta los documentos, revisa el documento, revisa los documentos, lee el archivo, analiza el documento, encuentra información, localiza en el archivo, resume el documento, evidencia documental, cita la página, contradicciones entre documentos, relaciona los documentos
 ---
 
 # Investigador documental
