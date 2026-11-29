@@ -799,6 +799,25 @@
                         </Grid>
                     </Border>
 
+                    <Button x:Name="SkillExportButton" Margin="0,12,0,0" Padding="12,9"
+                            HorizontalContentAlignment="Left" Background="#F0F4F8" BorderThickness="0"
+                            Click="ExportSkills_Click" ToolTip="Exportar Skills para transferirlos a otro equipo">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="ArrowExport24" FontSize="16" Foreground="#315F85" />
+                            <TextBlock Margin="9,0,0,0" VerticalAlignment="Center" FontSize="12"
+                                       Foreground="#34495E" Text="Exportar Skills" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="SkillImportButton" Margin="0,6,0,0" Padding="12,9"
+                            HorizontalContentAlignment="Left" Background="#F0F4F8" BorderThickness="0"
+                            Click="ImportSkills_Click" ToolTip="Importar un paquete .simproskills">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="ArrowImport24" FontSize="16" Foreground="#315F85" />
+                            <TextBlock Margin="9,0,0,0" VerticalAlignment="Center" FontSize="12"
+                                       Foreground="#34495E" Text="Importar Skills" />
+                        </StackPanel>
+                    </Button>
+
                     <Border x:Name="SidebarHelpCard"
                         Margin="0,22,0,0"
                         Padding="12"
