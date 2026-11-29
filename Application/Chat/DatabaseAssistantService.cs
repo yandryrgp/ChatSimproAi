@@ -40,7 +40,8 @@ public sealed class DatabaseAssistantService
         bool forceDatabase = false,
         Skill? explicitlySelectedSkill = null,
         CancellationToken cancellationToken = default,
-        Action<string>? onProgress = null)
+        Action<string>? onProgress = null,
+        Action<IReadOnlyList<string>>? onSkillsSelected = null)
     {
         if (forceDatabase && string.IsNullOrWhiteSpace(question))
             return "Después de /db escribe qué información deseas consultar.";
@@ -365,6 +366,12 @@ public sealed class DatabaseAssistantService
         {
             activeSkills.Add(dataAnalysisSkill);
         }
+
+        var displayedSkills = new List<string>();
+        if (sqlConsultantSkill?.IsEnabled == true)
+            displayedSkills.Add(sqlConsultantSkill.Name);
+        displayedSkills.AddRange(activeSkills.Select(skill => skill.Name));
+        onSkillsSelected?.Invoke(displayedSkills.Distinct(StringComparer.OrdinalIgnoreCase).ToList());
 
         string skillInstructions = BuildSkillInstructions(activeSkills);
 
