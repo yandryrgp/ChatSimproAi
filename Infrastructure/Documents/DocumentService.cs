@@ -1,7 +1,8 @@
 using System.IO;
+using System.Text;
+using ChatSimproAI.Application.Documents;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
-using System.Text;
 using UglyToad.PdfPig;
 
 namespace ChatSimproAI.Services;
@@ -12,6 +13,13 @@ public sealed class DocumentService
     {
         ".pdf", ".docx", ".txt"
     };
+
+    private readonly DocumentMarkdownConverter _markdownConverter;
+
+    public DocumentService(DocumentMarkdownConverter markdownConverter)
+    {
+        _markdownConverter = markdownConverter ?? throw new ArgumentNullException(nameof(markdownConverter));
+    }
 
     public bool IsSupported(string filePath) =>
         SupportedExtensions.Contains(Path.GetExtension(filePath));
@@ -37,7 +45,7 @@ public sealed class DocumentService
             .ToArray();
     }
 
-    public async Task<string> ExtractTextAsync(
+    public async Task<string> ExtractMarkdownAsync(
         string filePath,
         CancellationToken cancellationToken = default)
     {
@@ -50,25 +58,33 @@ public sealed class DocumentService
         if (!IsSupported(filePath))
             throw new NotSupportedException($"El formato '{Path.GetExtension(filePath)}' no es compatible.");
 
-        return await Task.Run(
-            () => ExtractText(filePath, cancellationToken),
+        string markdown = await Task.Run(
+            () => ExtractMarkdown(filePath, cancellationToken),
             cancellationToken);
+
+        return _markdownConverter.Normalize(markdown);
     }
 
-    private static string ExtractText(string filePath, CancellationToken cancellationToken)
+    // Se conserva el método anterior para no romper consumidores existentes.
+    public Task<string> ExtractTextAsync(
+        string filePath,
+        CancellationToken cancellationToken = default) =>
+        ExtractMarkdownAsync(filePath, cancellationToken);
+
+    private static string ExtractMarkdown(string filePath, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         return Path.GetExtension(filePath).ToLowerInvariant() switch
         {
-            ".pdf" => ExtractPdf(filePath, cancellationToken),
-            ".docx" => ExtractDocx(filePath, cancellationToken),
+            ".pdf" => ExtractPdfMarkdown(filePath, cancellationToken),
+            ".docx" => ExtractDocxMarkdown(filePath, cancellationToken),
             ".txt" => ReadTextFile(filePath),
             _ => throw new NotSupportedException("Formato de documento no compatible.")
         };
     }
 
-    private static string ExtractPdf(string filePath, CancellationToken cancellationToken)
+    private static string ExtractPdfMarkdown(string filePath, CancellationToken cancellationToken)
     {
         using var document = PdfDocument.Open(filePath);
         var output = new StringBuilder();
@@ -79,20 +95,22 @@ public sealed class DocumentService
             cancellationToken.ThrowIfCancellationRequested();
             pageNumber++;
 
-            if (string.IsNullOrWhiteSpace(page.Text))
+            string pageText = page.Text?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(pageText))
                 continue;
 
             if (output.Length > 0)
                 output.AppendLine().AppendLine();
 
-            output.AppendLine($"[Página {pageNumber}]");
-            output.Append(page.Text.Trim());
+            output.AppendLine($"## Página {pageNumber}");
+            output.AppendLine();
+            output.Append(pageText);
         }
 
         return output.ToString();
     }
 
-    private static string ExtractDocx(string filePath, CancellationToken cancellationToken)
+    private static string ExtractDocxMarkdown(string filePath, CancellationToken cancellationToken)
     {
         using var document = WordprocessingDocument.Open(filePath, false);
         var body = document.MainDocumentPart?.Document?.Body;
@@ -102,31 +120,78 @@ public sealed class DocumentService
 
         var output = new StringBuilder();
 
-        // Recorrer los elementos en su orden original para no perder las tablas
-        // ni alterar su posición respecto a los párrafos.
+        // Mantiene el orden original de párrafos y tablas del documento.
         foreach (var element in body.ChildElements)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             if (element is Paragraph paragraph)
             {
-                AppendBlock(output, paragraph.InnerText.Trim());
+                string text = paragraph.InnerText.Trim();
+                if (text.Length == 0)
+                    continue;
+
+                int headingLevel = GetHeadingLevel(paragraph);
+                AppendBlock(output, headingLevel > 0
+                    ? $"{new string('#', headingLevel)} {text}"
+                    : text);
             }
             else if (element is DocumentFormat.OpenXml.Wordprocessing.Table table)
             {
-                foreach (var row in table.Elements<TableRow>())
-                {
-                    var cells = row.Elements<TableCell>()
-                        .Select(cell => string.Join(" ", cell.Descendants<Paragraph>()
-                            .Select(p => p.InnerText.Trim())
-                            .Where(text => !string.IsNullOrWhiteSpace(text))));
-
-                    AppendBlock(output, string.Join(" | ", cells));
-                }
+                AppendMarkdownTable(output, table);
             }
         }
 
         return output.ToString();
+    }
+
+    private static int GetHeadingLevel(Paragraph paragraph)
+    {
+        string styleId = paragraph.ParagraphProperties?.ParagraphStyleId?.Val?.Value ?? string.Empty;
+        string normalized = styleId.Replace(" ", string.Empty)
+            .Replace("í", "i", StringComparison.OrdinalIgnoreCase)
+            .ToLowerInvariant();
+
+        foreach (string prefix in new[] { "heading", "titulo", "title" })
+        {
+            if (normalized.StartsWith(prefix, StringComparison.Ordinal) &&
+                int.TryParse(normalized[prefix.Length..], out int level))
+                return Math.Clamp(level, 1, 6);
+        }
+
+        return 0;
+    }
+
+    private static void AppendMarkdownTable(
+        StringBuilder output,
+        DocumentFormat.OpenXml.Wordprocessing.Table table)
+    {
+        var rows = table.Elements<TableRow>()
+            .Select(row => row.Elements<TableCell>()
+                .Select(cell => DocumentMarkdownConverter.EscapeTableCell(
+                    string.Join(" ", cell.Descendants<Paragraph>()
+                        .Select(paragraph => paragraph.InnerText.Trim())
+                        .Where(text => !string.IsNullOrWhiteSpace(text)))))
+                .ToArray())
+            .Where(cells => cells.Length > 0)
+            .ToList();
+
+        if (rows.Count == 0)
+            return;
+
+        int columnCount = rows.Max(row => row.Length);
+        if (output.Length > 0)
+            output.AppendLine().AppendLine();
+
+        for (int rowIndex = 0; rowIndex < rows.Count; rowIndex++)
+        {
+            var cells = Enumerable.Range(0, columnCount)
+                .Select(index => index < rows[rowIndex].Length ? rows[rowIndex][index] : string.Empty);
+            output.Append("| ").Append(string.Join(" | ", cells)).AppendLine(" |");
+
+            if (rowIndex == 0)
+                output.Append("| ").Append(string.Join(" | ", Enumerable.Repeat("---", columnCount))).AppendLine(" |");
+        }
     }
 
     private static string ReadTextFile(string filePath)

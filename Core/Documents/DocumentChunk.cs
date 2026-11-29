@@ -7,4 +7,5 @@ public sealed record DocumentChunk(
     string Content,
     int StartCharacter,
     int EndCharacter,
-    int? PageNumber = null);
+    int? PageNumber = null,
+    string SectionPath = "");

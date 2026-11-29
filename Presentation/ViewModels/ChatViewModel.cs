@@ -580,6 +580,9 @@ namespace ChatSimproAI.ViewModels
                     ? $"{chunk.FileName} · página {page}"
                     : $"{chunk.FileName} · fragmento {chunk.Index}";
 
+                if (!string.IsNullOrWhiteSpace(chunk.SectionPath))
+                    source += $" · {chunk.SectionPath}";
+
                 results.Add((source, content));
                 usedCharacters += content.Length;
             }
@@ -689,7 +692,7 @@ namespace ChatSimproAI.ViewModels
 
                 try
                 {
-                    document.Content = await _documentService.ExtractTextAsync(filePath);
+                    document.Content = await _documentService.ExtractMarkdownAsync(filePath);
                     document.Chunks = _documentChunker
                         .CreateChunks(document.Id, document.FileName, document.Content)
                         .ToList();
@@ -757,7 +760,7 @@ namespace ChatSimproAI.ViewModels
 
                     try
                     {
-                        document.Content = await _documentService.ExtractTextAsync(filePath);
+                        document.Content = await _documentService.ExtractMarkdownAsync(filePath);
                         document.Chunks = _documentChunker
                             .CreateChunks(document.Id, document.FileName, document.Content)
                             .ToList();
