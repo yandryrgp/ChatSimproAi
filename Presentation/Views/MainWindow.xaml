@@ -1171,73 +1171,83 @@
                             </Border>
                         </Expander>
 
-                        <!--  CONTENEDOR DE ESCRITURA  -->
+                        <!--  COMPOSITOR DE MENSAJES: estilo conversacional  -->
                         <Border
-                            Padding="9"
+                            Padding="14,11,12,10"
                             Background="#FFFFFF"
-                            BorderBrush="#DCE4ED"
+                            BorderBrush="#D9E2EC"
                             BorderThickness="1"
-                            CornerRadius="16">
+                            CornerRadius="22"
+                            SnapsToDevicePixels="True">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.08" Color="#64748B" />
+                            </Border.Effect>
 
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="#D9E2EC" />
+                                    <Style.Triggers>
+                                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                            <Setter Property="BorderBrush" Value="#A9C7E8" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
 
                             <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="44" />
-                                    <ColumnDefinition Width="44" />
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="54" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
-                                <!--  BOTÓN ADJUNTAR  -->
-                                <Button
-                                    Grid.Column="0"
-                                    Width="38"
-                                    Height="38"
-                                    Margin="0,0,6,0"
-                                    Padding="0"
-                                    VerticalAlignment="Center"
-                                    Background="#F0F4F8"
-                                    BorderThickness="0"
-                                    Command="{Binding AddDocumentCommand}"
-                                    ToolTip="Adjuntar uno o varios PDF, DOCX o TXT">
-
-                                    <ui:SymbolIcon FontSize="21" Foreground="#536579" Symbol="Add24" />
-                                </Button>
-
-                                <!--  SELECCIONAR CARPETA  -->
-                                <Button
-                                    Grid.Column="1"
-                                    Width="38"
-                                    Height="38"
-                                    Margin="0,0,6,0"
-                                    Padding="0"
-                                    VerticalAlignment="Center"
-                                    Background="#EAF2FA"
-                                    BorderThickness="0"
-                                    Command="{Binding AddFolderCommand}"
-                                    ToolTip="Seleccionar carpeta y buscar documentos en sus subcarpetas">
-                                    <ui:SymbolIcon FontSize="19" Foreground="#174F7A" Symbol="FolderArrowRight24" />
-                                </Button>
-
-                                <!--  CAMPO DE TEXTO  -->
-                                <Grid Grid.Column="2">
+                                <!--  CAMPO DE ESCRITURA  -->
+                                <Grid Grid.Row="0" Grid.ColumnSpan="2" MinHeight="48">
                                     <TextBox
                                         x:Name="MessageInput"
                                         Panel.ZIndex="1"
-                                        MinHeight="46"
-                                        MaxHeight="125"
-                                        Margin="0,0,8,0"
-                                        Padding="12,11"
-                                        VerticalContentAlignment="Center"
+                                        MinHeight="48"
+                                        MaxHeight="160"
+                                        Padding="2,8"
                                         AcceptsReturn="True"
                                         Background="Transparent"
+                                        BorderThickness="0"
+                                        CaretBrush="#1677D2"
                                         PreviewKeyDown="MessageInput_PreviewKeyDown"
                                         Foreground="#172B3A"
-                                        Style="{StaticResource ChatTextBoxStyle}"
+                                        FontSize="14"
                                         Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
                                         TextWrapping="Wrap"
+                                        VerticalContentAlignment="Center"
                                         VerticalScrollBarVisibility="Auto" />
 
+                                    <TextBlock
+                                        Margin="2,8,0,8"
+                                        VerticalAlignment="Top"
+                                        FontSize="14"
+                                        Foreground="#8996A5"
+                                        IsHitTestVisible="False"
+                                        Text="Escribe un mensaje..."
+                                        Visibility="Collapsed">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding InputText}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding InputText}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+
+                                    <!--  AUTOCOMPLETADO  -->
                                     <Popup
                                         DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"
                                         AllowsTransparency="True"
@@ -1269,7 +1279,6 @@
                                                     ScrollViewer.VerticalScrollBarVisibility="Auto">
                                                     <ListBox.ItemContainerStyle>
                                                         <Style TargetType="ListBoxItem">
-                                                            <!-- WPF-UI anima Background.Color al pasar el cursor; se asigna un brush animable. -->
                                                             <Setter Property="Background" Value="#FFFFFF" />
                                                             <Setter Property="Padding" Value="9,8" />
                                                             <Setter Property="Margin" Value="0,1" />
@@ -1300,60 +1309,112 @@
                                     </Popup>
                                 </Grid>
 
-                                <!--  BOTÓN ENVIAR  -->
-                                <Button
-                                    x:Name="SendButton"
-                                    Grid.Column="3"
-                                    Width="54"
-                                    Height="46"
-                                    Padding="0"
+                                <!--  ACCIONES SECUNDARIAS  -->
+                                <StackPanel
+                                    Grid.Row="1"
+                                    Grid.Column="0"
+                                    Margin="0,7,0,0"
                                     VerticalAlignment="Center"
-                                    Command="{Binding SendCommand}"
-                                    ToolTip="Enviar mensaje">
+                                    Orientation="Horizontal">
+                                    <Button
+                                        Width="36"
+                                        Height="36"
+                                        Margin="0,0,7,0"
+                                        Padding="0"
+                                        Background="#F3F6F9"
+                                        BorderThickness="0"
+                                        Command="{Binding AddDocumentCommand}"
+                                        ToolTip="Adjuntar archivos">
+                                        <ui:SymbolIcon FontSize="20" Foreground="#536579" Symbol="Add24" />
+                                    </Button>
+                                    <Button
+                                        Width="36"
+                                        Height="36"
+                                        Padding="0"
+                                        Background="#F3F6F9"
+                                        BorderThickness="0"
+                                        Command="{Binding AddFolderCommand}"
+                                        ToolTip="Seleccionar carpeta y buscar documentos">
+                                        <ui:SymbolIcon FontSize="19" Foreground="#536579" Symbol="FolderArrowRight24" />
+                                    </Button>
+                                </StackPanel>
 
-                                    <Button.Style>
-                                        <Style BasedOn="{StaticResource PrimaryButton}" TargetType="Button">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsBusy}" Value="True">
-                                                    <Setter Property="Visibility" Value="Collapsed" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
+                                <!--  ENVIAR / DETENER  -->
+                                <Grid
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Width="40"
+                                    Height="40"
+                                    Margin="8,6,0,0"
+                                    VerticalAlignment="Center">
+                                    <Button
+                                        x:Name="SendButton"
+                                        Width="40"
+                                        Height="40"
+                                        Padding="0"
+                                        Command="{Binding SendCommand}"
+                                        ToolTip="Enviar mensaje">
+                                        <Button.Style>
+                                            <Style BasedOn="{StaticResource PrimaryButton}" TargetType="Button">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                                <Setter Property="Background" Value="#1677D2" />
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border
+                                                                x:Name="SendBorder"
+                                                                Background="{TemplateBinding Background}"
+                                                                CornerRadius="20">
+                                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="SendBorder" Property="Background" Value="#1268B5" />
+                                                                </Trigger>
+                                                                <Trigger Property="IsPressed" Value="True">
+                                                                    <Setter TargetName="SendBorder" Property="Opacity" Value="0.8" />
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                        <ui:SymbolIcon FontSize="19" Foreground="White" Symbol="Send24" />
+                                    </Button>
 
-                                    <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="21" Foreground="White" Symbol="Send24" />
-                                </Button>
-
-                                <!--  BOTÓN DETENER  -->
-                                <Button
-                                    x:Name="StopButton"
-                                    Grid.Column="3"
-                                    Width="54"
-                                    Height="46"
-                                    Padding="0"
-                                    VerticalAlignment="Center"
-                                    Background="#D94848"
-                                    Command="{Binding StopCommand}"
-                                    ToolTip="Detener generación">
-
-                                    <Button.Style>
-                                        <Style BasedOn="{StaticResource PrimaryButton}" TargetType="Button">
-                                            <Setter Property="Background" Value="#D94848" />
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsBusy}" Value="True">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-
-                                    <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="19" Foreground="White" Symbol="Stop24" />
-                                </Button>
-
+                                    <Button
+                                        x:Name="StopButton"
+                                        Width="40"
+                                        Height="40"
+                                        Padding="0"
+                                        Background="#D94848"
+                                        Command="{Binding StopCommand}"
+                                        ToolTip="Detener generación"
+                                        Visibility="Collapsed">
+                                        <Button.Style>
+                                            <Style BasedOn="{StaticResource PrimaryButton}" TargetType="Button">
+                                                <Setter Property="Width" Value="40" />
+                                                <Setter Property="Height" Value="40" />
+                                                <Setter Property="Padding" Value="0" />
+                                                <Setter Property="Background" Value="#D94848" />
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                        <ui:SymbolIcon FontSize="18" Foreground="White" Symbol="Stop24" />
+                                    </Button>
+                                </Grid>
                             </Grid>
-
                         </Border>
 
                         <!--  AYUDA  -->
