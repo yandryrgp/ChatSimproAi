@@ -31,6 +31,31 @@ public partial class MainWindow : Window
         Closed += MainWindow_Closed;
     }
 
+    private bool _isSidebarCollapsed;
+
+    private void SidebarToggleButton_Click(object sender, RoutedEventArgs e)
+    {
+        _isSidebarCollapsed = !_isSidebarCollapsed;
+
+        SidebarColumn.Width = new GridLength(_isSidebarCollapsed ? 68 : 255);
+        SidebarPanel.Padding = _isSidebarCollapsed
+            ? new Thickness(8, 22, 8, 12)
+            : new Thickness(20, 22, 20, 22);
+        SidebarPanel.Margin = new Thickness(0, 0, _isSidebarCollapsed ? 6 : 10, 0);
+
+        SidebarBrandDetails.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        WorkspaceTitle.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        ConversationLabel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        SidebarHelpCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        SidebarStatusCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+
+        NewChatButton.Content = _isSidebarCollapsed ? "+" : "+   Nueva conversación";
+        NewChatButton.ToolTip = _isSidebarCollapsed ? "Nueva conversación" : null;
+        NewChatButton.Padding = _isSidebarCollapsed ? new Thickness(0) : new Thickness(22, 11, 22, 11);
+        SidebarToggleButton.Content = _isSidebarCollapsed ? "▶" : "◀";
+        SidebarToggleButton.ToolTip = _isSidebarCollapsed ? "Expandir barra lateral" : "Contraer barra lateral";
+    }
+
     private void ApplyWindowIcon()
     {
         if (System.Windows.Application.Current.Resources["ChatSimproLogo"] is not ImageSource logo)
