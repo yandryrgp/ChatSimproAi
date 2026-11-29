@@ -154,11 +154,15 @@ public sealed class DatabaseAssistantService
         {
             System.Diagnostics.Debug.WriteLine(
                 "[ChatSimproAI SQL Skills] No se encontró Skills/consultor-sql-avanzado/SKILL.md.");
+            onSkillsSelected?.Invoke(Array.Empty<string>());
         }
         else
         {
             System.Diagnostics.Debug.WriteLine(
                 $"[ChatSimproAI SQL Skills] Skill aplicada: {sqlConsultantSkill.Name}; instrucciones={sqlConsultantSkill.Instructions.Length} caracteres.");
+            // La Skill interviene desde la planificación, incluso si la consulta
+            // termina solicitando una aclaración antes de ejecutar SQL.
+            onSkillsSelected?.Invoke(new[] { sqlConsultantSkill.Name });
         }
 
         var planningMessages = new List<(string Role, string Content)>
@@ -368,7 +372,7 @@ public sealed class DatabaseAssistantService
         }
 
         var displayedSkills = new List<string>();
-        if (sqlConsultantSkill?.IsEnabled == true)
+        if (sqlConsultantSkill != null)
             displayedSkills.Add(sqlConsultantSkill.Name);
         displayedSkills.AddRange(activeSkills.Select(skill => skill.Name));
         onSkillsSelected?.Invoke(displayedSkills.Distinct(StringComparer.OrdinalIgnoreCase).ToList());
