@@ -8,6 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Wpf.Ui.Controls;
 
 namespace ChatSimproAI.Presentation.Views;
 
@@ -49,7 +50,10 @@ public partial class MainWindow : Window
         var workspaceTitle = (TextBlock)FindName("WorkspaceTitle");
         var conversationLabel = (TextBlock)FindName("ConversationLabel");
         var workspaceNavItem = (Border)FindName("WorkspaceNavItem");
-        var conversationIcon = (TextBlock)FindName("ConversationIcon");
+        var conversationIcon = (SymbolIcon)FindName("ConversationIcon");
+        var sidebarToggleIcon = (SymbolIcon)FindName("SidebarToggleIcon");
+        var newChatIcon = (SymbolIcon)FindName("NewChatIcon");
+        var newChatLabel = (TextBlock)FindName("NewChatLabel");
         var helpCard = (Border)FindName("SidebarHelpCard");
         var statusCard = (Border)FindName("SidebarStatusCard");
         var newChatButton = (Button)FindName("NewChatButton");
@@ -97,8 +101,9 @@ public partial class MainWindow : Window
         newChatButton.Margin = _isSidebarCollapsed
             ? new Thickness(0, 0, 0, 20)
             : new Thickness(0, 0, 0, 28);
-        newChatButton.Content = _isSidebarCollapsed ? "＋" : "+   Nueva conversación";
-        newChatButton.FontSize = _isSidebarCollapsed ? 23 : 13;
+        newChatLabel.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        newChatIcon.FontSize = _isSidebarCollapsed ? 22 : 18;
+        newChatIcon.HorizontalAlignment = HorizontalAlignment.Center;
         newChatButton.ToolTip = _isSidebarCollapsed ? "Nueva conversación" : null;
         newChatButton.Padding = _isSidebarCollapsed ? new Thickness(0) : new Thickness(22, 11, 22, 11);
 
@@ -108,8 +113,9 @@ public partial class MainWindow : Window
             ? new Thickness(0, 0, 0, 8)
             : new Thickness(0, 0, 0, 8);
         toggleButton.HorizontalAlignment = _isSidebarCollapsed ? HorizontalAlignment.Center : HorizontalAlignment.Right;
-        toggleButton.Content = _isSidebarCollapsed ? "›" : "‹";
-        toggleButton.FontSize = 20;
+        sidebarToggleIcon.Symbol = _isSidebarCollapsed
+            ? SymbolRegular.ChevronRight24
+            : SymbolRegular.ChevronLeft24;
         toggleButton.ToolTip = _isSidebarCollapsed ? "Expandir barra lateral" : "Contraer barra lateral";
     }
 
@@ -278,7 +284,7 @@ public partial class MainWindow : Window
 
         if (button.Content is not System.Windows.Controls.StackPanel panel ||
             panel.Children.Count < 2 ||
-            panel.Children[0] is not System.Windows.Controls.TextBlock icon ||
+            panel.Children[0] is not SymbolIcon icon ||
             panel.Children[1] is not System.Windows.Controls.TextBlock label)
         {
             return;
@@ -287,7 +293,7 @@ public partial class MainWindow : Window
         if (button.Tag is DispatcherTimer previousTimer)
             previousTimer.Stop();
 
-        icon.Text = "✓";
+        icon.Symbol = SymbolRegular.Checkmark24;
         label.Text = "Copiado";
         button.Background = System.Windows.Media.Brushes.Honeydew;
         button.Foreground = System.Windows.Media.Brushes.ForestGreen;
@@ -300,7 +306,7 @@ public partial class MainWindow : Window
             if (!ReferenceEquals(button.Tag, timer))
                 return;
 
-            icon.Text = "▢";
+            icon.Symbol = SymbolRegular.SaveCopy24;
             label.Text = "Copiar";
             button.Background = new System.Windows.Media.SolidColorBrush(
                 (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#F0F4F8"));
