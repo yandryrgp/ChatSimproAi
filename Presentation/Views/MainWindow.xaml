@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:markdown="clr-namespace:WpfMarkdown.Controls;assembly=WpfMarkdown.Controls"
     xmlns:models="clr-namespace:ChatSimproAI.Models"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
     Title="Simpro Nexus AI"
     Width="1350"
     Height="850"
@@ -381,7 +382,7 @@
                                 ToolTip="Descargar esta respuesta como PDF"
                                 Visibility="Collapsed">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Margin="0,0,5,0" FontSize="11" Text="↓" />
+                                    <ui:SymbolIcon Margin="0,0,5,0" FontSize="12" Symbol="ArrowDownload24" />
                                     <TextBlock Text="PDF" />
                                 </StackPanel>
                             </Button>
@@ -401,7 +402,7 @@
                                 Foreground="#536579"
                                 ToolTip="Copiar respuesta">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Margin="0,0,5,0" FontSize="11" Text="▢" />
+                                    <ui:SymbolIcon Margin="0,0,5,0" FontSize="12" Symbol="SaveCopy24" />
                                     <TextBlock Text="Copiar" />
                                 </StackPanel>
                             </Button>
@@ -670,10 +671,10 @@
                         Background="#F0F4F8"
                         BorderThickness="0"
                         Click="SidebarToggleButton_Click"
-                        Content="◀"
                         Foreground="#315F85"
-                        FontSize="13"
-                        ToolTip="Contraer barra lateral" />
+                        ToolTip="Contraer barra lateral">
+                    <ui:SymbolIcon x:Name="SidebarToggleIcon" Symbol="ChevronLeft24" FontSize="16" />
+                </Button>
 
                 <!--  IDENTIDAD DE LA APLICACIÓN  -->
                 <StackPanel x:Name="SidebarBrandDetails" Grid.Row="0" Margin="0,42,0,30">
@@ -708,8 +709,12 @@
                     Height="44"
                     Margin="0,0,0,28"
                     Command="{Binding NewChatCommand}"
-                    Content="+   Nueva conversación"
-                    Style="{StaticResource PrimaryButton}" />
+                    Style="{StaticResource PrimaryButton}">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <ui:SymbolIcon x:Name="NewChatIcon" Symbol="Add24" FontSize="18" VerticalAlignment="Center" />
+                        <TextBlock x:Name="NewChatLabel" Margin="9,0,0,0" VerticalAlignment="Center" Text="Nueva conversación" />
+                    </StackPanel>
+                </Button>
 
                 <!--  NAVEGACIÓN  -->
                 <StackPanel Grid.Row="2">
@@ -736,13 +741,13 @@
                                 Background="#1677D2"
                                 CornerRadius="3" />
 
-                            <TextBlock x:Name="ConversationIcon"
-                                Grid.Column="1"
-                                Margin="12,0,12,0"
-                                VerticalAlignment="Center"
-                                FontSize="15"
-                                Foreground="#1677D2"
-                                Text="◉" />
+                            <ui:SymbolIcon x:Name="ConversationIcon"
+                                            Grid.Column="1"
+                                            Margin="12,0,12,0"
+                                            VerticalAlignment="Center"
+                                            FontSize="20"
+                                            Foreground="#1677D2"
+                                            Symbol="Chat24" />
 
                             <TextBlock x:Name="ConversationLabel"
                                 Grid.Column="2"
@@ -1151,11 +1156,11 @@
                             IsExpanded="False">
                             <Expander.Header>
                                 <DockPanel LastChildFill="True">
-                                    <TextBlock
+                                    <ui:SymbolIcon
                                         Margin="0,0,7,0"
-                                        FontSize="11"
+                                        FontSize="15"
                                         Foreground="#536579"
-                                        Text="▤" />
+                                        Symbol="Attach20" />
                                     <TextBlock
                                         FontSize="11"
                                         FontWeight="SemiBold"
@@ -1215,10 +1220,7 @@
                                     Command="{Binding AddDocumentCommand}"
                                     ToolTip="Adjuntar uno o varios PDF, DOCX o TXT">
 
-                                    <TextBlock
-                                        FontSize="21"
-                                        Foreground="#536579"
-                                        Text="＋" />
+                                    <ui:SymbolIcon FontSize="21" Foreground="#536579" Symbol="Add24" />
                                 </Button>
 
                                 <!--  SELECCIONAR CARPETA  -->
@@ -1233,10 +1235,7 @@
                                     BorderThickness="0"
                                     Command="{Binding AddFolderCommand}"
                                     ToolTip="Seleccionar carpeta y buscar documentos en sus subcarpetas">
-                                    <TextBlock
-                                        FontSize="18"
-                                        Foreground="#174F7A"
-                                        Text="▰" />
+                                    <ui:SymbolIcon FontSize="19" Foreground="#174F7A" Symbol="FolderArrowRight24" />
                                 </Button>
 
                                 <!--  CAMPO DE TEXTO  -->
@@ -1340,13 +1339,7 @@
                                         </Style>
                                     </Button.Style>
 
-                                    <TextBlock
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        FontSize="20"
-                                        FontWeight="Bold"
-                                        Foreground="White"
-                                        Text="➤" />
+                                    <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="21" Foreground="White" Symbol="Send24" />
                                 </Button>
 
                                 <!--  BOTÓN DETENER  -->
@@ -1373,13 +1366,7 @@
                                         </Style>
                                     </Button.Style>
 
-                                    <TextBlock
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        FontSize="18"
-                                        FontWeight="Bold"
-                                        Foreground="White"
-                                        Text="■" />
+                                    <ui:SymbolIcon HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="19" Foreground="White" Symbol="Stop24" />
                                 </Button>
 
                             </Grid>
