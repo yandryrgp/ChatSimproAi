@@ -4,6 +4,8 @@ using Microsoft.Win32;
 using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 namespace ChatSimproAI.Presentation.Views;
@@ -16,6 +18,7 @@ public partial class MainWindow : Window
     public MainWindow(ChatViewModel viewModel, ConversationPdfExporter pdfExporter)
     {
         InitializeComponent();
+        ApplyWindowIcon();
 
         _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         _pdfExporter = pdfExporter ?? throw new ArgumentNullException(nameof(pdfExporter));
@@ -26,6 +29,22 @@ public partial class MainWindow : Window
 
         Loaded += MainWindow_Loaded;
         Closed += MainWindow_Closed;
+    }
+
+    private void ApplyWindowIcon()
+    {
+        if (Application.Current.TryFindResource("ChatSimproLogo") is not ImageSource logo)
+            return;
+
+        var visual = new DrawingVisual();
+        using (DrawingContext context = visual.RenderOpen())
+            context.DrawImage(logo, new Rect(0, 0, 256, 256));
+
+        var bitmap = new RenderTargetBitmap(256, 256, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        bitmap.Freeze();
+
+        Icon = bitmap;
     }
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
