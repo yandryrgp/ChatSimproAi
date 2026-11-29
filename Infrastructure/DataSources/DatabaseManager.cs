@@ -134,7 +134,7 @@ public sealed class DatabaseManager
         if (maxRows is < 1 or > 500)
             throw new ArgumentOutOfRangeException(nameof(maxRows), "El límite debe estar entre 1 y 500.");
 
-        string safeSql = ReadOnlySqlPolicy.Validate(sql);
+        string safeSql = ReadOnlySqlPolicy.Validate(sql, config.Provider);
         var connector = _factory.GetConnector(config.Provider);
 
         await using var connection = connector.CreateConnection(config.ConnectionString);
