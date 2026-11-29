@@ -119,9 +119,17 @@ public sealed class ConversationPdfExporter
                 {
                     string heading = trimmed[(headingLevel + 1)..].Trim();
                     float size = headingLevel switch { 1 => 17, 2 => 14, 3 => 12, _ => 11 };
-                    column.Item().PaddingTop(headingLevel == 1 ? 7 : 4)
-                        .Text(text => AddInline(text, heading))
-                        .FontSize(size).Bold().FontColor("#174F7A");
+                    column.Item()
+      .PaddingTop(headingLevel == 1 ? 7 : 4)
+      .Text(text =>
+      {
+          text.DefaultTextStyle(style => style
+              .FontSize(size)
+              .Bold()
+              .FontColor("#174F7A"));
+
+          AddInline(text, heading);
+      });
                     continue;
                 }
 
@@ -129,8 +137,14 @@ public sealed class ConversationPdfExporter
                 {
                     string quote = trimmed.TrimStart('>').Trim();
                     column.Item().PaddingLeft(10).BorderLeft(2).BorderColor("#8CBCE8")
-                        .Text(text => AddInline(text, quote))
-                        .Italic().FontColor("#536579");
+                        .Text(text =>
+                        {
+                            text.DefaultTextStyle(style => style
+                                .Italic()
+                                .FontColor("#536579"));
+
+                            AddInline(text, quote);
+                        });
                     continue;
                 }
 
