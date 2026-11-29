@@ -63,6 +63,8 @@ public partial class MainWindow : Window
         var statusCard = (Border)FindName("SidebarStatusCard");
         var newChatButton = (Button)FindName("NewChatButton");
         var toggleButton = (Button)FindName("SidebarToggleButton");
+        var skillExportButton = (Button)FindName("SkillExportButton");
+        var skillImportButton = (Button)FindName("SkillImportButton");
         var navGrid = (Grid)workspaceNavItem.Child;
         var navAccent = (Border)navGrid.Children[0];
 
@@ -98,6 +100,8 @@ public partial class MainWindow : Window
             : new Thickness(12, 0, 12, 0);
         conversationIcon.HorizontalAlignment = HorizontalAlignment.Center;
         helpCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        skillExportButton.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+        skillImportButton.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
         statusCard.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
 
         newChatButton.Width = _isSidebarCollapsed ? 48 : double.NaN;
@@ -331,4 +335,127 @@ public partial class MainWindow : Window
         button.Tag = timer;
         timer.Start();
     }
+
+    private void ExportSkills_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Exportar Skills",
+            Filter = "Paquete Simpro Skills (*.simproskills)|*.simproskills",
+            DefaultExt = ".simproskills",
+            AddExtension = true,
+            OverwritePrompt = true,
+            FileName = "SimproSkills_Transferencia.simproskills"
+        };
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        string? password = PromptTransferPassword("Crear contraseña del paquete");
+        if (password == null)
+            return;
+        string? confirmation = PromptTransferPassword("Confirmar contraseña del paquete");
+        if (confirmation == null)
+            return;
+        if (!string.Equals(password, confirmation, StringComparison.Ordinal))
+        {
+            MessageBox.Show(this, "Las contraseñas no coinciden.", "Exportar Skills",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        try
+        {
+            _viewModel.ExportSkills(dialog.FileName, password);
+            MessageBox.Show(this, "Los Skills se exportaron correctamente. Conserva el paquete y su contraseña.",
+                "Exportación completada", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.GetBaseException().Message, "No se pudieron exportar los Skills",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void ImportSkills_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Importar Skills",
+            Filter = "Paquete Simpro Skills (*.simproskills)|*.simproskills",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(this) != true)
+            return;
+
+        string? password = PromptTransferPassword("Introduce la contraseña del paquete");
+        if (password == null)
+            return;
+        try
+        {
+            int imported = _viewModel.ImportSkills(dialog.FileName, password);
+            MessageBox.Show(this, $"Se importaron {imported} Skill(s). Ya están cifrados con la clave local de este equipo.",
+                "Importación completada", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.GetBaseException().Message, "No se pudieron importar los Skills",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private string? PromptTransferPassword(string title)
+    {
+        var dialog = new Window
+        {
+            Title = title, Owner = this, Width = 390, Height = 185,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            ResizeMode = ResizeMode.NoResize, WindowStyle = WindowStyle.ToolWindow,
+            Background = new SolidColorBrush(Color.FromRgb(248, 250, 252))
+        };
+        var passwordBox = new PasswordBox
+        {
+            Margin = new Thickness(18, 10, 18, 12), Padding = new Thickness(9, 7), FontSize = 14
+        };
+        var confirmButton = new Button
+        {
+            Content = "Continuar", Width = 100, Height = 34, Margin = new Thickness(0, 0, 8, 0),
+            IsDefault = true, Style = (Style)FindResource("PrimaryButton")
+        };
+        var cancelButton = new Button
+        {
+            Content = "Cancelar", Width = 90, Height = 34, IsCancel = true,
+            Style = (Style)FindResource("SecondaryButton")
+        };
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right,
+            Margin = new Thickness(18, 0, 18, 12)
+        };
+        buttons.Children.Add(confirmButton);
+        buttons.Children.Add(cancelButton);
+        var layout = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
+        layout.Children.Add(new TextBlock
+        {
+            Text = "Contraseña (mínimo 8 caracteres)", Margin = new Thickness(18, 0, 18, 0),
+            Foreground = new SolidColorBrush(Color.FromRgb(52, 73, 94)), FontSize = 12
+        });
+        layout.Children.Add(passwordBox);
+        layout.Children.Add(buttons);
+        dialog.Content = layout;
+        confirmButton.Click += (_, _) =>
+        {
+            if (passwordBox.Password.Length < 8)
+            {
+                MessageBox.Show(dialog, "La contraseña debe contener al menos 8 caracteres.",
+                    "Contraseña no válida", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+            dialog.DialogResult = true;
+            dialog.Close();
+        };
+        dialog.Loaded += (_, _) => passwordBox.Focus();
+        return dialog.ShowDialog() == true ? passwordBox.Password : null;
+    }
+
 }
