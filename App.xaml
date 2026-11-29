@@ -6,5 +6,41 @@
         <SolidColorBrush x:Key="PrimaryColor" Color="#2563EB" />
         <SolidColorBrush x:Key="BackgroundColor" Color="#F3F5F9" />
         <SolidColorBrush x:Key="TextColor" Color="#172033" />
+
+        <LinearGradientBrush x:Key="ChatSimproLogoStroke" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#22D3EE" Offset="0" />
+            <GradientStop Color="#2563EB" Offset="0.55" />
+            <GradientStop Color="#A855F7" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="ChatSimproLogoNodes" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#67E8F9" Offset="0" />
+            <GradientStop Color="#38BDF8" Offset="0.55" />
+            <GradientStop Color="#C084FC" Offset="1" />
+        </LinearGradientBrush>
+
+        <DrawingImage x:Key="ChatSimproLogo">
+            <DrawingImage.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#071B3D"
+                                     Geometry="M 50,7 C 26,7 8,23 8,44 C 8,62 20,76 39,80 L 29,94 L 52,81 C 76,80 92,64 92,44 C 92,23 74,7 50,7 Z">
+                        <GeometryDrawing.Pen>
+                            <Pen Brush="{StaticResource ChatSimproLogoStroke}" Thickness="4" />
+                        </GeometryDrawing.Pen>
+                    </GeometryDrawing>
+                    <GeometryDrawing Brush="{x:Null}" Pen="{StaticResource ChatSimproLogoNetwork}"
+                                     Geometry="M 25,38 L 39,27 L 52,39 L 68,27 L 79,40 M 25,38 L 28,57 L 43,64 L 52,39 L 70,58 L 79,40 M 39,27 L 43,64 M 68,27 L 70,58 M 28,57 L 52,39 L 70,58" />
+                    <GeometryDrawing Brush="#22D3EE" Geometry="M 24,34 A 4,4 0 1 0 32,34 A 4,4 0 1 0 24,34 Z" />
+                    <GeometryDrawing Brush="#38BDF8" Geometry="M 35,23 A 4,4 0 1 0 43,23 A 4,4 0 1 0 35,23 Z" />
+                    <GeometryDrawing Brush="#67E8F9" Geometry="M 48,35 A 5,5 0 1 0 58,35 A 5,5 0 1 0 48,35 Z" />
+                    <GeometryDrawing Brush="#38BDF8" Geometry="M 64,23 A 4,4 0 1 0 72,23 A 4,4 0 1 0 64,23 Z" />
+                    <GeometryDrawing Brush="#A78BFA" Geometry="M 75,36 A 4,4 0 1 0 83,36 A 4,4 0 1 0 75,36 Z" />
+                    <GeometryDrawing Brush="#22D3EE" Geometry="M 24,53 A 4,4 0 1 0 32,53 A 4,4 0 1 0 24,53 Z" />
+                    <GeometryDrawing Brush="#60A5FA" Geometry="M 39,60 A 4,4 0 1 0 47,60 A 4,4 0 1 0 39,60 Z" />
+                    <GeometryDrawing Brush="#A78BFA" Geometry="M 66,54 A 4,4 0 1 0 74,54 A 4,4 0 1 0 66,54 Z" />
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+
+        <Pen x:Key="ChatSimproLogoNetwork" Brush="{StaticResource ChatSimproLogoStroke}" Thickness="2.6" />
     </Application.Resources>
 </Application>
