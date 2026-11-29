@@ -33,7 +33,7 @@ public partial class MainWindow : Window
 
     private void ApplyWindowIcon()
     {
-        if (Application.Current.TryFindResource("ChatSimproLogo") is not ImageSource logo)
+        if (Application.Current.Resources["ChatSimproLogo"] is not ImageSource logo)
             return;
 
         var visual = new DrawingVisual();
