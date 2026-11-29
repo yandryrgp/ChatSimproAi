@@ -452,7 +452,6 @@ public partial class MainWindow : Window
                 return;
             }
             dialog.DialogResult = true;
-            dialog.Close();
         };
         dialog.Loaded += (_, _) => passwordBox.Focus();
         return dialog.ShowDialog() == true ? passwordBox.Password : null;
