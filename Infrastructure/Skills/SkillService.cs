@@ -478,6 +478,167 @@ namespace ChatSimproAI.Services
             private static extern IntPtr LocalFree(IntPtr memory);
         }
 
+
+
+        public void ExportPortable(string outputPath, string password)
+        {
+            ValidateTransferPassword(password);
+            using var archiveStream = new MemoryStream();
+            using (var archive = new ZipArchive(archiveStream, ZipArchiveMode.Create, true, Encoding.UTF8))
+            {
+                foreach (string directory in Directory.GetDirectories(_skillsDirectory))
+                {
+                    string encryptedFile = Path.Combine(directory, "SKILL.enc");
+                    string plainFile = Path.Combine(directory, "SKILL.md");
+                    if (!File.Exists(encryptedFile) && !File.Exists(plainFile))
+                        continue;
+
+                    string instructions = File.Exists(encryptedFile)
+                        ? DecryptSkill(File.ReadAllBytes(encryptedFile))
+                        : File.ReadAllText(plainFile);
+                    string skillName = Path.GetFileName(directory);
+                    ZipArchiveEntry skillEntry = archive.CreateEntry($"{skillName}/SKILL.md", CompressionLevel.Optimal);
+                    using (var entryStream = skillEntry.Open())
+                    using (var writer = new StreamWriter(entryStream, new UTF8Encoding(false)))
+                        writer.Write(instructions);
+
+                    foreach (string file in Directory.GetFiles(directory, "*", SearchOption.AllDirectories))
+                    {
+                        string fileName = Path.GetFileName(file);
+                        if (fileName.Equals("SKILL.md", StringComparison.OrdinalIgnoreCase) ||
+                            fileName.Equals("SKILL.enc", StringComparison.OrdinalIgnoreCase))
+                            continue;
+                        string relativePath = Path.GetRelativePath(directory, file).Replace('\\', '/');
+                        ZipArchiveEntry assetEntry = archive.CreateEntry($"{skillName}/{relativePath}", CompressionLevel.Optimal);
+                        using Stream source = File.OpenRead(file);
+                        using Stream target = assetEntry.Open();
+                        source.CopyTo(target);
+                    }
+                }
+            }
+
+            byte[] payload = archiveStream.ToArray();
+            byte[] salt = RandomNumberGenerator.GetBytes(16);
+            byte[] nonce = RandomNumberGenerator.GetBytes(12);
+            byte[] key = Rfc2898DeriveBytes.Pbkdf2(password, salt, 600_000, HashAlgorithmName.SHA256, 32);
+            byte[] ciphertext = new byte[payload.Length];
+            byte[] tag = new byte[16];
+            try
+            {
+                using var aes = new AesGcm(key, 16);
+                aes.Encrypt(nonce, payload, ciphertext, tag);
+                byte[] magic = Encoding.ASCII.GetBytes("SIMPROSKILLS1");
+                byte[] package = new byte[magic.Length + salt.Length + nonce.Length + tag.Length + ciphertext.Length];
+                int offset = 0;
+                Buffer.BlockCopy(magic, 0, package, offset, magic.Length); offset += magic.Length;
+                Buffer.BlockCopy(salt, 0, package, offset, salt.Length); offset += salt.Length;
+                Buffer.BlockCopy(nonce, 0, package, offset, nonce.Length); offset += nonce.Length;
+                Buffer.BlockCopy(tag, 0, package, offset, tag.Length); offset += tag.Length;
+                Buffer.BlockCopy(ciphertext, 0, package, offset, ciphertext.Length);
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath))!);
+                File.WriteAllBytes(outputPath, package);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(key);
+                CryptographicOperations.ZeroMemory(payload);
+                CryptographicOperations.ZeroMemory(ciphertext);
+            }
+        }
+
+        public int ImportPortable(string packagePath, string password)
+        {
+            ValidateTransferPassword(password);
+            byte[] package = File.ReadAllBytes(packagePath);
+            byte[] magic = Encoding.ASCII.GetBytes("SIMPROSKILLS1");
+            const int headerLength = 57;
+            if (package.Length < headerLength || !package.AsSpan(0, magic.Length).SequenceEqual(magic))
+                throw new InvalidDataException("El archivo no es un paquete .simproskills válido.");
+
+            byte[] salt = package.AsSpan(13, 16).ToArray();
+            byte[] nonce = package.AsSpan(29, 12).ToArray();
+            byte[] tag = package.AsSpan(41, 16).ToArray();
+            byte[] ciphertext = package.AsSpan(headerLength).ToArray();
+            byte[] key = Rfc2898DeriveBytes.Pbkdf2(password, salt, 600_000, HashAlgorithmName.SHA256, 32);
+            byte[] payload = new byte[ciphertext.Length];
+            try
+            {
+                using (var aes = new AesGcm(key, 16))
+                    aes.Decrypt(nonce, ciphertext, tag, payload);
+
+                using var payloadStream = new MemoryStream(payload);
+                using var archive = new ZipArchive(payloadStream, ZipArchiveMode.Read, false, Encoding.UTF8);
+                var groups = new Dictionary<string, List<(ZipArchiveEntry Entry, string RelativePath)>>(StringComparer.OrdinalIgnoreCase);
+                foreach (ZipArchiveEntry entry in archive.Entries)
+                {
+                    string normalized = entry.FullName.Replace('\\', '/');
+                    if (normalized.EndsWith("/", StringComparison.Ordinal))
+                        continue;
+                    string[] segments = normalized.Split('/', StringSplitOptions.RemoveEmptyEntries);
+                    if (segments.Length < 2 || segments.Any(segment => segment is "." or ".." || segment.Contains(':')))
+                        throw new InvalidDataException("El paquete contiene una ruta no permitida.");
+                    if (!groups.TryGetValue(segments[0], out var entries))
+                        groups[segments[0]] = entries = new List<(ZipArchiveEntry, string)>();
+                    entries.Add((entry, string.Join(Path.DirectorySeparatorChar, segments.Skip(1))));
+                }
+
+                int imported = 0;
+                foreach (var group in groups)
+                {
+                    var skillEntry = group.Value.FirstOrDefault(item =>
+                        item.RelativePath.Equals("SKILL.md", StringComparison.OrdinalIgnoreCase));
+                    if (skillEntry.Entry == null)
+                        continue;
+
+                    string destination = CreateUniqueDirectory(group.Key);
+                    Directory.CreateDirectory(destination);
+                    foreach (var item in group.Value)
+                    {
+                        string targetPath = Path.GetFullPath(Path.Combine(destination, item.RelativePath));
+                        string rootPath = Path.GetFullPath(destination) + Path.DirectorySeparatorChar;
+                        if (!targetPath.StartsWith(rootPath, StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidDataException("El paquete contiene una ruta no permitida.");
+
+                        if (item.RelativePath.Equals("SKILL.md", StringComparison.OrdinalIgnoreCase))
+                        {
+                            using var input = item.Entry.Open();
+                            using var reader = new StreamReader(input, Encoding.UTF8, true);
+                            string instructions = reader.ReadToEnd();
+                            File.WriteAllBytes(Path.Combine(destination, "SKILL.enc"),
+                                EncryptSkill(Encoding.UTF8.GetBytes(instructions)));
+                        }
+                        else
+                        {
+                            Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
+                            using Stream input = item.Entry.Open();
+                            using Stream output = File.Create(targetPath);
+                            input.CopyTo(output);
+                        }
+                    }
+                    imported++;
+                }
+                if (imported == 0)
+                    throw new InvalidDataException("El paquete no contiene Skills válidos.");
+                return imported;
+            }
+            catch (CryptographicException)
+            {
+                throw new CryptographicException("No se pudo abrir el paquete. Comprueba la contraseña o la integridad del archivo.");
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(key);
+                CryptographicOperations.ZeroMemory(payload);
+                CryptographicOperations.ZeroMemory(ciphertext);
+            }
+        }
+
+        private static void ValidateTransferPassword(string password)
+        {
+            if (string.IsNullOrWhiteSpace(password) || password.Length < 8)
+                throw new ArgumentException("La contraseña debe contener al menos 8 caracteres.", nameof(password));
+        }
+
         // CARGAR CONFIGURACIÓN
         private Dictionary<string, bool> LoadSettings()
         {
