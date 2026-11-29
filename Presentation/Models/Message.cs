@@ -36,7 +36,7 @@ namespace ChatSimproAI.Models
         public bool IsUser => Role == "user";
 
         public string DisplayRole =>
-            Role == "user" ? "Tú" : "ChatSimproAI";
+            Role == "user" ? "Tú" : "Simpro Nexus AI";
 
         public string MarkdownTheme => IsUser ? "Dark" : "Light";
 
